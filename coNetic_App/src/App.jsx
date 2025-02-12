@@ -17,7 +17,7 @@ function App() {
     {path:"",element:<Layout/>,children:[
       {index:"true",element:<Home />},
       
-      // {path:"*",element:<Notfound/>},
+      
     ]}
    
   ])
