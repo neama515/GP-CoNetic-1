@@ -100,7 +100,7 @@ export default function SignUp() {
             id="fullname"
               type="text"
               placeholder="Enter your name"
-              className="inputField_pass  "
+              className="inputField_pass "
               required
               onChange={formikRegister.handleChange}
               value={formikRegister.values.fullname}
