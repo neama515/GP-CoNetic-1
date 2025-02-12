@@ -7,8 +7,10 @@ import { createBrowserRouter,RouterProvider } from 'react-router-dom';
 import { Button } from "flowbite-react";
 import SignUp from './Pages/SignUp';
 import SignIn from './Pages/SignIn';
-import Home from './Components/Home/Home'
-import Layout from './Components/Layout/Layout';
+import ProfilePage from './Pages/ProfilePage';
+
+
+
 
 function App() {
   const router = createBrowserRouter([
@@ -17,6 +19,7 @@ function App() {
     {path:"",element:<Layout/>,children:[
       {index:"true",element:<Home />},
       
+      // {path:"*",element:<Notfound/>},
     ]}
    
   ])
