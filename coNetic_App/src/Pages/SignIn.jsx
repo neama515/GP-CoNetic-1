@@ -1,5 +1,5 @@
 import React from "react";
-import styles from  "../CSS/Authentication/SignPages.module.scss";
+import styles from  "../CSS/Authenticate/SignPages.module.scss";
 import { FaFacebook, FaFacebookF, FaGoogle, FaLinkedin, FaLinkedinIn } from "react-icons/fa"; // Import Google icon
 import { Link } from "react-router-dom";
 export default function SignIn() {

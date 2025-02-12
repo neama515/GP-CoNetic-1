@@ -1,5 +1,5 @@
  "use client";
- import styles from '../CSS/Authentication/SignPages.module.scss';
+import styles from '../CSS/Authenticate/SignPages.module.scss';
 import React, { useState } from "react";
 import { FaEye, FaEyeSlash,FaSpinner } from "react-icons/fa"; // Import eye icons
 import { Link, useNavigate} from "react-router-dom";

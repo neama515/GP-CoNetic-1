@@ -28,7 +28,7 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.6 }}
-          className="text-[#5DCCDB] font-bold"
+          className="text-[#93cee0] font-bold"
         >
           {words[index]}
         </motion.span>
@@ -44,7 +44,7 @@ export default function Home() {
       {/* Buttons */}
       <div className="flex justify-center mt-6 space-x-4">
         {/* Get Started Button */}
-        <button className="bg-[#5DCCDB] text-white font-bold py-3 px-6 rounded-md text-lg transition ">
+        <button className="bg-[#93cee0] text-white font-bold py-3 px-6 rounded-md text-lg transition ">
           GET STARTED
         </button>
 
