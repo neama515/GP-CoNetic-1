@@ -8,8 +8,8 @@ import '../../CSS/Authentication/SignPages.scss';
 
 export default function ProfileEdit() {
 
-      async function saveChangesHandle (formValues) {
-        const res = await axios.post( "https://jsonplaceholder.typicode.com/posts",formValues, { headers: {"Content-Type": "application/json", },})
+       function saveChangesHandle (formValues) {
+        axios.post( "https://jsonplaceholder.typicode.com/posts",formValues, { headers: {"Content-Type": "application/json", },})
         .then((res) => {
             console.log("Fake API Response:", res.data);
             alert("Profile updated successfully!");
@@ -110,17 +110,24 @@ export default function ProfileEdit() {
     const handleCancel = () => {
         formik.resetForm();
     };
+    // useEffect(() => {
+    //     const savedData = localStorage.getItem('editProfile'); 
+    //     if (savedData) {
+    //       const parsedData = JSON.parse(savedData); 
+    //       formik.setValues(parsedData); 
+    //     }
+    //   }, []); 
 
   return (
     <div className='md:container mx-auto md:px-20 py-5'>
 
         <div className='flex flex-row mb-5 justify-between items-center'>
           <div>
-             <h2 className='text-center font-bold text-2xl text-[#639eb0]'>Edit Profile</h2>
+             <h2 className='text-center font-bold text-2xl text-black'>Edit Profile</h2>
           </div>
           <div className="flex flex-col items-center mt-5">
-             <input type="file" onChange={handleImageUpload} id="profileImageUpload" />
-             {formik.values.profileImage && <img src={formik.values.profileImage} alt="Profile" className="bg-gray-100" />}
+             <input type="file" onChange={handleImageUpload} id="profileImageUpload" hidden />
+             {formik.values.profileImage && <img src={formik.values.profileImage} alt="Profile" className="bg-gray-100 profileImg" />}
              <label htmlFor="profileImageUpload" className="text-black underline cursor-pointer hover:text-[#639eb0] my-3"> Upload your photo</label>
           </div>
           </div>
@@ -133,7 +140,7 @@ export default function ProfileEdit() {
 
     <div className='flex gap-10 mx-auto justify-center'>
     <div className="mb-1">
-      <label htmlFor="firstName" className="block text-sm font-medium text-black">First Name</label>
+      <label htmlFor="firstName" className="label">First Name</label>
       <input  onChange={formik.handleChange} value={formik.values.firstName} onBlur={formik.handleBlur} type="text" id="firstName" name='firstName' className="inputField_pass" placeholder='Enter your firstName' />
       {formik.touched.firstName && formik.errors.firstName && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -148,7 +155,7 @@ export default function ProfileEdit() {
           )}
     </div>
     <div className="mb-1">
-      <label htmlFor="lastName" className="block text-sm font-medium text-black">Last Name</label>
+      <label htmlFor="lastName" className="label">Last Name</label>
       <input onChange={formik.handleChange} value={formik.values.lastName} onBlur={formik.handleBlur} type="text" id="lastName" name='lastName' className="inputField_pass"  placeholder="Enter your lastName" />
       {formik.touched.lastName && formik.errors.lastName && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -165,7 +172,7 @@ export default function ProfileEdit() {
   </div>
   <div className='flex gap-10 mx-auto justify-center'>
     <div className="mb-1">
-      <label htmlFor="jobTitle" className="block text-sm font-medium text-black">Job Title</label>
+      <label htmlFor="jobTitle" className="label">Job Title</label>
       <input onChange={formik.handleChange} value={formik.values.jobTitle} onBlur={formik.handleBlur} type="text" id="jobTitle" name='jobTitle' className="inputField_pass"  placeholder="Enter your jobTitle" />
       {formik.touched.jobTitle && formik.errors.jobTitle && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -180,7 +187,7 @@ export default function ProfileEdit() {
           )}
     </div>
     <div className="flex flex-col">
-      <label htmlFor="gender" className="block text-sm font-medium text-black focus:outline-[#639eb0]">Gender</label>
+      <label htmlFor="gender" className="label focus:outline-[#639eb0]">Gender</label>
       <select onChange={formik.handleChange} value={formik.values.gender} onBlur={formik.handleBlur} id='gender' name='gender' className="selectField_sign1" >
        <option value="" >Select Gender</option>
        <option value="male" >Male</option>
@@ -201,7 +208,7 @@ export default function ProfileEdit() {
 </div>
 <div className="flex gap-10 mx-auto justify-center mb-1">
    <div className="mb-1">
-     <label htmlFor="email" className="block text-sm font-medium text-black">Email</label>
+     <label htmlFor="email" className="label">Email</label>
      <input onChange={formik.handleChange} value={formik.values.email} onBlur={formik.handleBlur} type="email" id="email" name='email' className="inputField_long"  placeholder="Enter your email" />
      {formik.touched.email && formik.errors.email && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -218,7 +225,7 @@ export default function ProfileEdit() {
 </div>
 <div className="flex gap-10 mx-auto justify-center mb-1">
     <div className="mb-1">
-      <label htmlFor="phone" className="block text-sm font-medium text-black">Phone</label>
+      <label htmlFor="phone" className="label">Phone</label>
       <input onChange={formik.handleChange} value={formik.values.phone} onBlur={formik.handleBlur} type="tel" id="phone" name='phone' className="inputField_long"  placeholder="Enter your phone" />
       {formik.touched.phone && formik.errors.phone && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -235,7 +242,7 @@ export default function ProfileEdit() {
 </div>
 <div className='flex gap-10 mx-auto justify-center'>
     <div className="mb-1">
-      <label htmlFor="changePassword" className="block text-sm font-medium text-black">Change Password</label>
+      <label htmlFor="changePassword" className="label">Change Password</label>
       <input onChange={formik.handleChange} value={formik.values.changePassword} onBlur={formik.handleBlur} autoComplete="off" type="password" name='changePassword' id="changePassword" className="inputField_pass"  placeholder='Enter your password' />
       {formik.touched.changePassword && formik.errors.changePassword && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -250,7 +257,7 @@ export default function ProfileEdit() {
           )}
     </div>
     <div className="mb-1">
-      <label htmlFor="confirmPassword" className="block text-sm font-medium text-black">Confirm Password</label>
+      <label htmlFor="confirmPassword" className="label">Confirm Password</label>
       <input onChange={formik.handleChange} value={formik.values.confirmPassword} onBlur={formik.handleBlur} type="password" id="confirmPassword" name='confirmPassword' className="inputField_pass"  placeholder='repeat your password' />
       {formik.touched.confirmPassword && formik.errors.confirmPassword && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -270,7 +277,7 @@ export default function ProfileEdit() {
            <span className='px-5 pt-2 font-bold text-center mb-3'>About Me:  </span>   
            <div className='flex gap-10 mx-auto justify-center mb-1'>
                <div className="mb-1">
-                 <label htmlFor="aboutMe" className="block text-sm font-medium text-black">Tell us about yourself</label>
+                 <label htmlFor="aboutMe" className="label">Tell us about yourself</label>
                  <textarea onChange={formik.handleChange} value={formik.values.aboutMe} onBlur={formik.handleBlur} id="aboutMe" name='aboutMe' rows="5" className="inputField_long" ></textarea>
                  {formik.touched.aboutMe && formik.errors.aboutMe && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -291,7 +298,7 @@ export default function ProfileEdit() {
 
   <div className='flex gap-10 mx-auto justify-center'>
   <div className="mb-1">
-    <label htmlFor="country" className="block text-sm font-medium text-black">Country</label>
+    <label htmlFor="country" className="label">Country</label>
     <select onChange={formik.handleChange} value={formik.values.country} onBlur={formik.handleBlur} id="country" name='country' className="selectField_sign1" >
      <option value="">Select Country</option>
      <option value="us">United States</option>
@@ -316,7 +323,7 @@ export default function ProfileEdit() {
           )}
     </div>
     <div className="mb-1">
-      <label htmlFor="city" className="block text-sm font-medium text-black">City</label>
+      <label htmlFor="city" className="label">City</label>
       <input onChange={formik.handleChange} value={formik.values.city} onBlur={formik.handleBlur} type="text" id="city" name='city' className="inputField_pass" placeholder="Enter your city" />
       {formik.touched.city && formik.errors.city && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -333,7 +340,7 @@ export default function ProfileEdit() {
   </div>
   <div className='flex gap-10 mx-auto justify-center mb-1'>
   <div className="mb-1">
-      <label htmlFor="address" className="block text-sm font-medium text-black">Address</label>
+      <label htmlFor="address" className="label">Address</label>
       <input onChange={formik.handleChange} value={formik.values.address} onBlur={formik.handleBlur} type="text" id="address" name='address' className="inputField_long"  placeholder="Enter your address" />
       {formik.touched.address && formik.errors.address && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -354,7 +361,7 @@ export default function ProfileEdit() {
             <span className='px-5 pt-2 font-bold text-center mb-3'>Add Experience: </span>   
              <div className='flex gap-10 mx-auto justify-center mb-1'>
              <div className="mb-1">
-                  <label htmlFor="experienceName" className="block text-sm font-medium text-black">Experience Name</label>
+                  <label htmlFor="experienceName" className="label">Experience Name</label>
                   <input onChange={formik.handleChange} value={formik.values.experienceName} onBlur={formik.handleBlur} type="text" id="experienceName" name='experienceName' className="inputField_pass"  placeholder="Enter your experience name" />
                   {formik.touched.experienceName && formik.errors.experienceName && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -369,7 +376,7 @@ export default function ProfileEdit() {
           )}
                  </div>
                  <div className="mb-1">
-                  <label htmlFor="experienceTitle" className="block text-sm font-medium text-black">Experience Title</label>
+                  <label htmlFor="experienceTitle" className="label">Experience Title</label>
                   <input onChange={formik.handleChange} value={formik.values.experienceTitle} onBlur={formik.handleBlur} type="text" id="experienceTitle" name='experienceTitle' className="inputField_pass"  placeholder="Enter your experience title" />
                   {formik.touched.experienceTitle && formik.errors.experienceTitle && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -386,7 +393,7 @@ export default function ProfileEdit() {
              </div>
              <div className='flex gap-10 mx-auto justify-center mb-1'>
                  <div className="mb-1">
-                   <label htmlFor="experienceStartDate" className="block text-sm font-medium text-black">Experience Start Date</label>
+                   <label htmlFor="experienceStartDate" className="label">Experience Start Date</label>
                    <input onChange={formik.handleChange} value={formik.values.experienceStartDate} onBlur={formik.handleBlur} type="date" id="experienceStartDate" name='experienceStartDate' className="inputField_pass"  placeholder="Enter your experience startDate" />
                    {formik.touched.experienceStartDate && formik.errors.experienceStartDate && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -401,7 +408,7 @@ export default function ProfileEdit() {
           )}  
                  </div>
                  <div className="mb-1">
-                    <label htmlFor="experienceEndDate" className="block text-sm font-medium text-black">Experience End Date</label>
+                    <label htmlFor="experienceEndDate" className="label">Experience End Date</label>
                     <input onChange={formik.handleChange} value={formik.values.experienceEndDate} onBlur={formik.handleBlur} type="date" id="experienceEndDate" name='experienceEndDate' className="inputField_pass"  placeholder="Enter your experience endDate" />
                     {formik.touched.experienceEndDate && formik.errors.experienceEndDate && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -421,7 +428,7 @@ export default function ProfileEdit() {
             <span className='px-5 pt-2 font-bold text-center mb-3'>Expertise: </span>   
              <div className='flex gap-10 mx-auto justify-center mb-1'>
              <div className="flex flex-col space-y-2 mb-1">
-                 <label htmlFor="languages" className="block text-sm font-medium text-black focus:outline-[#639eb0]">Languages</label>
+                 <label htmlFor="languages" className="label focus:outline-[#639eb0]">Languages</label>
                  <select onChange={formik.handleChange} value={formik.values.languages} onBlur={formik.handleBlur} id="languages" name='languages' className=" selectField_lang" >
                  <option value="">Select a language</option>
                  <option value="en">English</option>
@@ -449,7 +456,7 @@ export default function ProfileEdit() {
 
              <div className='flex gap-10 mx-auto justify-center mb-1'>
                 <div className="mb-1">
-                 <label htmlFor="linkedinProfile" className="block text-sm font-medium text-black">Linkedin Profile</label>
+                 <label htmlFor="linkedinProfile" className="label">Linkedin Profile</label>
                  <input onChange={formik.handleChange} value={formik.values.linkedinProfile} onBlur={formik.handleBlur} type="text" id="linkedinProfile" name='linkedinProfile' className="inputField_pass"  placeholder="Enter your linkedin profile"  />
                  {formik.touched.linkedinProfile && formik.errors.linkedinProfile && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -464,7 +471,7 @@ export default function ProfileEdit() {
           )}
                </div>
              <div className="mb-1">
-                 <label htmlFor="github" className="block text-sm font-medium text-black">GitHub</label>
+                 <label htmlFor="github" className="label">GitHub</label>
                  <input onChange={formik.handleChange} value={formik.values.github} onBlur={formik.handleBlur} type="text" id="github" name='github' className="inputField_pass"  placeholder="Enter your github"  />
                  {formik.touched.github && formik.errors.github && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -481,7 +488,7 @@ export default function ProfileEdit() {
                </div>
                <div className='flex gap-10 mx-auto justify-center mb-1'>
                <div className="mb-1">
-                 <label htmlFor="portfolio" className="block text-sm font-medium text-black">Portfolio</label>
+                 <label htmlFor="portfolio" className="label">Portfolio</label>
                  <input onChange={formik.handleChange} value={formik.values.portfolio} onBlur={formik.handleBlur} type="text" id="portfolio" name='portfolio' className="inputField_pass" placeholder="Enter your portfolio"  />
                  {formik.touched.portfolio && formik.errors.portfolio && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -497,7 +504,7 @@ export default function ProfileEdit() {
                </div>
 
                <div className="mb-1">
-                 <label htmlFor="resume" className="block text-sm font-medium text-black">Resume</label>
+                 <label htmlFor="resume" className="label">Resume</label>
                  <input onChange={formik.handleChange} value={formik.values.resume} onBlur={formik.handleBlur} type="file" id="resume" name='resume' className="inputField_pass" placeholder=""  />
                  {formik.touched.resume && formik.errors.resume && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
