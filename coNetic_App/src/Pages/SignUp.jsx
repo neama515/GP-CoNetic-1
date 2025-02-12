@@ -1,5 +1,5 @@
  "use client";
- import '../CSS/Authentication/SignPages.scss';
+import styles from '../CSS/Authenticate/SignPages.module.scss';
 import React, { useState } from "react";
 import { FaEye, FaEyeSlash,FaSpinner } from "react-icons/fa"; // Import eye icons
 import { Link, useNavigate} from "react-router-dom";
@@ -66,21 +66,21 @@ export default function SignUp() {
 
   return (
     <>
-    <div className=" sign-up-container">
+    <div className={styles.sign_up_container}>
       <div className="bg-white p-8 rounded-xl shadow-lg max-w-lg">
-        <h2 className="text-2xl font-bold text-black text-center primary_text_sign">Become a member!</h2>
-        <p className="text-gray-500 text-center mt-1 font-medium secondary_text_sign">Enter your details below to create your account</p>
+        <h2 className={`text-2xl font-bold text-black text-center ${styles.primary_text_sign}`}>Become a member!</h2>
+        <p className={`text-gray-500 text-center mt-1 font-medium ${styles.secondary_text_sign}`}>Enter your details below to create your account</p>
 
         {/* Google Login Button */}
         <div className="mt-6">
-          <button  className="flex items-center justify-center signGoogle_btn gap-3">
+          <button  className={`flex items-center justify-center ${styles.signGoogle_btn} gap-3`}>
           <img  className='w-6 h-6' src="https://img.freepik.com/free-icon/search_318-265146.jpg?w=2000"></img> Continue with Google
           </button>
         </div>
 
         {/* Divider */}
         <div className="relative flex items-center  justify-center">
-        <div className={"orLight"} >
+        <div className={styles.orLight} >
                             ━━━━━━━ or ━━━━━━━
                         </div>
         
@@ -93,14 +93,14 @@ export default function SignUp() {
         <form onSubmit={formikRegister.handleSubmit} className="space-y-4 ">
           {/* Full Name */}
           <div>
-            <label htmlFor="fullname" className="label ">Full Name</label>
+            <label htmlFor="fullname" className={styles.label}>Full Name</label>
        
             <input
              name="fullname"
             id="fullname"
               type="text"
               placeholder="Enter your name"
-              className="inputField_pass  "
+              className={styles.inputField_pass}
               required
               onChange={formikRegister.handleChange}
               value={formikRegister.values.fullname}
@@ -115,13 +115,13 @@ export default function SignUp() {
 
           {/* Email */}
           <div>
-            <label  htmlFor="email" className="label ">Email</label>
+            <label  htmlFor="email" className={styles.label}>Email</label>
             <input
               type="email"
                name="email"
             id="email"
               placeholder="m@example.com"
-              className="inputField_pass"
+              className={styles.inputField_pass}
               required
               onChange={formikRegister.handleChange}
             onBlur={formikRegister.handleBlur}
@@ -136,7 +136,7 @@ export default function SignUp() {
 
          {/* Password */}
          <div className="relative">
-            <label htmlFor="password" className="label">Password</label>
+            <label htmlFor="password" className={styles.label}>Password</label>
             <input
               type={showPassword ? "text" : "password"} // Toggle password visibility
               name="password"
@@ -165,13 +165,13 @@ export default function SignUp() {
 
           {/* Confirm Password */}
           <div>
-            <label htmlFor="rePassword" className="label">Confirm Password</label>
+            <label htmlFor="rePassword" className={styles.label}>Confirm Password</label>
             <input
               type="password"
                name="rePassword"
             id="rePassword"
               placeholder="Enter your password again"
-              className="inputField_pass"
+              className={styles.inputField_pass}
               required
               onChange={formikRegister.handleChange}
               value={formikRegister.values.rePassword}
@@ -185,15 +185,15 @@ export default function SignUp() {
         )}
 
            {/* Submit Button with Spinner */}
-           <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className="sign_btn">
+           <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className={styles.sign_btn}>
                  {isLoading ? <FaSpinner className="animate-spin" size={20} /> : "Create account"}
               </button>
 
 
 
-          <p className="text-gray-600  text-center mt-4 font-medium helper-txt-sign">
+          <p className={`text-gray-600  text-center mt-4 font-medium ${styles.helper_txt_sign}`}>
       By signing up, I agree to our{" "}
-      <Link to="/privacy-policy" className="underline ">
+      <Link to="/privacy-policy" className="underline">
         Privacy Policy
       </Link>{" "}
       &{" "}

@@ -45,8 +45,7 @@ body{
     margin: 0;
     padding: 0;
     font-family: $primary_font;
-    font-size: $header6;
-    
+    // font-size: $header6; 
 }
 .sign-up-container,.sign_in_container {
   // background-image: url(https://images.unsplash.com/photo-1502945015378-0e284ca1a5be?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D);
@@ -80,22 +79,19 @@ body{
     box-shadow: rgba(0, 0, 0, 0.22) 0px 2px 7px;
   }
 }
-// .btnc{
-//   background-color: $green300;
-// }
+
 .primary_btn {
   @include btn(219px, 62px, $white, $black, $header4, transparent, $blue400);
 }
 
 .nav_btn {
-  @include btn(167px, 50px, $white, $black, $header4, transparent, $blue400);
+  @include btn(167px, 50px, $white, $blue400, $header4, transparent,$blue500 );
 }
 
 .outline_btn{
   @include btn(219px, 62px, $black,$white , $header4, $grey200 , $grey100)
   
 }
-
 .sign_btn{
   @include btn(395px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
 }
@@ -113,45 +109,6 @@ body{
 }
 
 
-
-//Input Fields
-// @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive){
-//   font-family: $primary_font;
-//   border-radius: 10px;
-//   width: $width;
-//   height:$height;
-//   color: $color;
-//   background-color: $bg;
-//   font-size: $paragraph;
-//   font-weight: 400;
-//   border: 1px solid $border;
-//   cursor: pointer;
-//   padding-left: 20px;
-//   margin-top: 4px;
-  
-
-//   &::placeholder{
-//     color: $grey200;
-//     font-size: $copyRightText;
-//   }
-
-//   &:hover{
-//     transition: 0.04s ease-out;
-//     transition-delay: 0.04s;
-//     background-color: $bgHover;
-//   }
-
-//   &:focus{
-//     cursor:text;
-//     background-color: #{$bgActive};
-//   border-radius: 10px;
-
-//     border:  2px solid black;
-
-    
-//   }
-
-// }
 
 // Input Fields
 @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive) {
@@ -253,7 +210,6 @@ body{
   font-size: 22px;
 }
 
-
 .secondary_text_sign{
   font-size: 10px;
 }
@@ -263,4 +219,35 @@ body{
   margin-top: 12px;
   margin-bottom: 12px;
 }
+#con {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  
+  }
+  #con li{
+      list-style: none;
+      padding: 0 20px;
+      position: relative;
+  }
+  #con li .active{
+      text-decoration: none;
+      font-family: $primary_font;
+      font-size:$header6 ;
+      color: $black;
+      transition: 0.3s ease-in-out;
+      cursor: pointer;
+
+      &:hover{
+          text-decoration: underline;
+        
+
+        }   
+  }
+ .txt_home_anim{
+  font-family:$primary_font ;
+  
+
+  }
  
