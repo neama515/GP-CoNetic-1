@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { RxResume } from "react-icons/rx";
 import "../../CSS/Navbar/NavbarHome.scss";
+import collaborationImg from "../../Images/collaboration6.png"; 
 export default function Home() {
   const words = ["work", "collaboration", "project management","integration","AI" ]; // Words to cycle through
   // const colors = ["text-purple-600", "text-blue-600", "text-green-600", "text-red-600"]; // Colors to switch
@@ -54,8 +55,81 @@ export default function Home() {
   </button>
 </div>
       </div>
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <section className="flex flex-col md:flex-row items-center justify-center gap-8 px-6 md:px-16 py-16 bg-gray-100">
+      {/* Left Side: Text Content */}
+      <div className="w-full md:w-1/2 text-center md:text-left">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center">
+          Instant Messaging
+        </h2>
+        <p className="text-gray-600 mt-4 text-lg text-center">
+          Stay connected and collaborate in real-time with our instant messaging
+          features. Send and receive messages instantly, facilitating quick
+          communication, efficient decision-making, and seamless teamwork.
+        </p>
+      </div>
+      
+      {/* Right Side: Messaging UI Image */}
+      <div className="w-full md:w-1/2">
+        <img
+          src={collaborationImg}
+          alt="Messaging UI"
+          className="w-full h-auto rounded-lg shadow-lg"
+        />
+      </div>
+    </section>
+    <section className="flex flex-col md:flex-row items-center justify-center gap-8 px-6 md:px-16 py-16 bg-white">
+      {/* Left Side: Text Content */}
+      <div className="w-full md:w-1/2 text-center md:text-left">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center">
+          Instant Messaging
+        </h2>
+        <p className="text-gray-600 mt-4 text-lg text-center">
+          Stay connected and collaborate in real-time with our instant messaging
+          features. Send and receive messages instantly, facilitating quick
+          communication, efficient decision-making, and seamless teamwork.
+        </p>
+      </div>
+      
+      {/* Right Side: Messaging UI Image */}
+      <div className="w-full md:w-1/2">
+        <img
+          src={collaborationImg}
+          alt="Messaging UI"
+          className="w-full h-auto rounded-lg shadow-lg"
+        />
+      </div>
+    </section>
+    <section className="flex flex-col md:flex-row items-center justify-center gap-8 px-6 md:px-16 py-16 bg-gray-100">
+      {/* Left Side: Text Content */}
+      <div className="w-full md:w-1/2 text-center md:text-left">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center">
+          Instant Messaging
+        </h2>
+        <p className="text-gray-600 mt-4 text-lg text-center">
+          Stay connected and collaborate in real-time with our instant messaging
+          features. Send and receive messages instantly, facilitating quick
+          communication, efficient decision-making, and seamless teamwork.
+        </p>
+      </div>
+      
+      {/* Right Side: Messaging UI Image */}
+      <div className="w-full md:w-1/2">
+        <img
+          src={collaborationImg}
+          alt="Messaging UI"
+          className="w-full h-auto rounded-lg shadow-lg"
+        />
+      </div>
+    </section>
       
     </div>
+
     {/* <div className="flex justify-center space-x-4 mt-6 fixed end-0 start-0 ">
       <button className="border border-gray-400 text-gray-600 px-6 py-2 rounded-full font-medium hover:bg-gray-100 transition">
         Communication
