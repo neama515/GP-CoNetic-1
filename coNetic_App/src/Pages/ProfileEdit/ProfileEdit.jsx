@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import {useFormik} from 'formik'
 import * as Yup from 'yup';
 import axios from 'axios';
@@ -110,13 +110,13 @@ export default function ProfileEdit() {
     const handleCancel = () => {
         formik.resetForm();
     };
-    // useEffect(() => {
-    //     const savedData = localStorage.getItem('editProfile'); 
-    //     if (savedData) {
-    //       const parsedData = JSON.parse(savedData); 
-    //       formik.setValues(parsedData); 
-    //     }
-    //   }, []); 
+    useEffect(() => {
+        const savedData = localStorage.getItem('editProfile'); 
+        if (savedData) {
+          const parsedData = JSON.parse(savedData); 
+          formik.setValues(parsedData); 
+        }
+      }, []); 
 
   return (
     <div className='md:container mx-auto md:px-20 py-5'>
@@ -503,7 +503,7 @@ export default function ProfileEdit() {
           )}
                </div>
 
-               <div className="mb-1">
+               {/* <div className="mb-1">
                  <label htmlFor="resume" className="label">Resume</label>
                  <input onChange={formik.handleChange} value={formik.values.resume} onBlur={formik.handleBlur} type="file" id="resume" name='resume' className="inputField_pass" placeholder=""  />
                  {formik.touched.resume && formik.errors.resume && (
@@ -517,7 +517,7 @@ export default function ProfileEdit() {
                 </div>
                </div>
           )}
-               </div>
+               </div> */}
              </div>
             </div>
 
