@@ -12,10 +12,6 @@ import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
 
-
-
-
-
 function App() {
 
   const router = createBrowserRouter([

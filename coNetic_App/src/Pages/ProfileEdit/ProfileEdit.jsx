@@ -2,9 +2,7 @@ import React, { useEffect } from 'react'
 import {useFormik} from 'formik'
 import * as Yup from 'yup';
 import axios from 'axios';
-import '../../CSS/Authentication/SignPages.scss';
-
-
+import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 
 export default function ProfileEdit() {
 
@@ -20,8 +18,6 @@ export default function ProfileEdit() {
             alert("An error occurred while updating the profile.");
         })  
         } 
-        
-     
     const validationSchema = Yup.object({
         firstName: Yup.string()
             .min(2, "First name must be at least 2 characters")
@@ -522,7 +518,7 @@ export default function ProfileEdit() {
             </div>
 
             <div className='my-10 flex justify-center items-center sm:flex-col md:flex-row'>
-            <button type="button" onClick={handleCancel} className="edit-btn sm:mt-4 md:me-4">Cancel</button>
+            <button type="button" onClick={handleCancel} className={`${style.edit_btn} sm:mt-4 md:me-4`}>Cancel</button>
             <button type="submit" className="edit-btn sm:mt-4">Save Changes</button>
            </div>
             </form>          
