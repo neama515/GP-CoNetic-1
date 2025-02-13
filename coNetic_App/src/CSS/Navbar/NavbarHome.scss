@@ -45,8 +45,7 @@ body{
     margin: 0;
     padding: 0;
     font-family: $primary_font;
-    font-size: $header6;
-    
+    // font-size: $header6; 
 }
 .sign-up-container,.sign_in_container {
   // background-image: url(https://images.unsplash.com/photo-1502945015378-0e284ca1a5be?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D);
@@ -80,28 +79,21 @@ body{
     box-shadow: rgba(0, 0, 0, 0.22) 0px 2px 7px;
   }
 }
-// .btnc{
-//   background-color: $green300;
-// }
+
 .primary_btn {
   @include btn(219px, 62px, $white, $black, $header4, transparent, $blue400);
 }
 
 .nav_btn {
-  @include btn(167px, 50px, $white, $black, $header4, transparent, $blue400);
+  @include btn(167px, 50px, $white, $blue400, $header4, transparent,$blue500 );
 }
 
 .outline_btn{
   @include btn(219px, 62px, $black,$white , $header4, $grey200 , $grey100)
   
 }
-
 .sign_btn{
   @include btn(395px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
-}
-.edit-btn{
-  @include btn(219px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
-
 }
 
 .signGoogle_btn{
@@ -117,45 +109,6 @@ body{
 }
 
 
-
-//Input Fields
-// @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive){
-//   font-family: $primary_font;
-//   border-radius: 10px;
-//   width: $width;
-//   height:$height;
-//   color: $color;
-//   background-color: $bg;
-//   font-size: $paragraph;
-//   font-weight: 400;
-//   border: 1px solid $border;
-//   cursor: pointer;
-//   padding-left: 20px;
-//   margin-top: 4px;
-  
-
-//   &::placeholder{
-//     color: $grey200;
-//     font-size: $copyRightText;
-//   }
-
-//   &:hover{
-//     transition: 0.04s ease-out;
-//     transition-delay: 0.04s;
-//     background-color: $bgHover;
-//   }
-
-//   &:focus{
-//     cursor:text;
-//     background-color: #{$bgActive};
-//   border-radius: 10px;
-
-//     border:  2px solid black;
-
-    
-//   }
-
-// }
 
 // Input Fields
 @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive) {
@@ -201,23 +154,9 @@ body{
   @include inputField(394px, 38px, $black,$white , $grey200 , $grey100, $blue100, $blue100);
 
 }
-.inputField_long {
-  @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $white, $blue300);
-}
 
 .selectField_sign1{
   @include inputField(394px, 38px, $black,$white , $grey200 , $grey100, $blue100, $blue100);
-  font-size: 15px;
-	appearance:none;
-	-webkit-appearance:none;
-	-moz-appearance:none;
-	-ms-appearance:none;
-    background-position: calc(100% - 12px) center !important;
-    background: url("data:image/svg+xml,<svg height='10px' width='10px' viewBox='0 0 16 16' fill='%23000000' xmlns='http://www.w3.org/2000/svg'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>") no-repeat;
-    padding: 8px 32px 8px 16px;
-}
-.selectField_lang{
-  @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $white, $blue300);
   font-size: 15px;
 	appearance:none;
 	-webkit-appearance:none;
@@ -271,7 +210,6 @@ body{
   font-size: 22px;
 }
 
-
 .secondary_text_sign{
   font-size: 10px;
 }
@@ -281,8 +219,35 @@ body{
   margin-top: 12px;
   margin-bottom: 12px;
 }
-.profileImg {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-}
+#con {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  
+  }
+  #con li{
+      list-style: none;
+      padding: 0 20px;
+      position: relative;
+  }
+  #con li .active{
+      text-decoration: none;
+      font-family: $primary_font;
+      font-size:$header6 ;
+      color: $black;
+      transition: 0.3s ease-in-out;
+      cursor: pointer;
+
+      &:hover{
+          text-decoration: underline;
+        
+
+        }   
+  }
+ .txt_home_anim{
+  font-family:$primary_font ;
+  
+
+  }
+ 

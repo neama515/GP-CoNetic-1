@@ -1,0 +1,27 @@
+$blue500: #639eb0; //darker
+$blue400: #87C2D4;
+$blue300: #93cee0;
+$blue200: #9fdaed;
+$blue100: #abe7f9; //lighter
+nav{
+    background-color: $blue300;
+    color: white;
+    
+}
+nav i{
+    font-size: 30px;
+}
+
+p.connections{
+    color:$blue400 ;
+    font-weight: 700;
+}
+.list{
+    border:50px $blue500 solid;
+}
+div h5,div a ,li i{
+     color: $blue400 !important;
+}
+Button{
+    background-color: $blue400 !important;
+}
