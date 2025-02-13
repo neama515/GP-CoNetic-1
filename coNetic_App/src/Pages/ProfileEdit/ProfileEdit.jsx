@@ -521,9 +521,9 @@ export default function ProfileEdit() {
              </div>
             </div>
 
-            <div className='my-10 text-center'>
-            <button type="button" onClick={handleCancel} className="edit-btn mr-4">Cancel</button>
-            <button type="submit" className="edit-btn">Save Changes</button>
+            <div className='my-10 flex justify-center items-center sm:flex-col md:flex-row'>
+            <button type="button" onClick={handleCancel} className="edit-btn sm:mt-4 md:me-4">Cancel</button>
+            <button type="submit" className="edit-btn sm:mt-4">Save Changes</button>
            </div>
             </form>          
             </div>
