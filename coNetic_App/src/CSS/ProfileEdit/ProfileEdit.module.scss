@@ -81,79 +81,13 @@ body{
   }
 }
 
-.primary_btn {
-  @include btn(219px, 62px, $white, $black, $header4, transparent, $blue400);
-}
-
-.nav_btn {
-  @include btn(167px, 50px, $white, $black, $header4, transparent, $blue400);
-}
-
-.outline_btn{
-  @include btn(219px, 62px, $black,$white , $header4, $grey200 , $grey100)
-  
-}
-
-.sign_btn{
-  @include btn(395px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
-}
 .edit_btn{
   @include btn(219px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
 
 }
 
-.signGoogle_btn{
-  @include btn(395px, 45px, $black,$white , $paragraph, $grey200 , $grey100)
-}
-
-.continue_btn{
-  @include btn(400px, 45px, $white,$blue400 , $header4, transparent , $blue300)
-}
-
-.other_btn{
-  @include btn(167px, 50px, $white, $blue400, $header4, transparent, $blue300);
-}
 
 
-
-//Input Fields
-// @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive){
-//   font-family: $primary_font;
-//   border-radius: 10px;
-//   width: $width;
-//   height:$height;
-//   color: $color;
-//   background-color: $bg;
-//   font-size: $paragraph;
-//   font-weight: 400;
-//   border: 1px solid $border;
-//   cursor: pointer;
-//   padding-left: 20px;
-//   margin-top: 4px;
-  
-
-//   &::placeholder{
-//     color: $grey200;
-//     font-size: $copyRightText;
-//   }
-
-//   &:hover{
-//     transition: 0.04s ease-out;
-//     transition-delay: 0.04s;
-//     background-color: $bgHover;
-//   }
-
-//   &:focus{
-//     cursor:text;
-//     background-color: #{$bgActive};
-//   border-radius: 10px;
-
-//     border:  2px solid black;
-
-    
-//   }
-
-// }
 
 // Input Fields
 @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive) {
@@ -195,12 +129,10 @@ body{
   @include inputField(394px, 38px, $black, $white, $grey200, $grey100, $white, $blue300);
 }
 
-.inputField_sign{
-  @include inputField(394px, 38px, $black,$white , $grey200 , $grey100, $blue100, $blue100);
 
-}
 .inputField_long {
   @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $white, $blue300);
+  @apply sm:w-[394px] md:w-[calc(394px+394px+40px)];
 }
 
 .selectField_sign1{
@@ -215,7 +147,7 @@ body{
     padding: 8px 32px 8px 16px;
 }
 .selectField_lang{
-  @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $white, $blue300);
+  @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $blue100, $blue300);
   font-size: 15px;
 	appearance:none;
 	-webkit-appearance:none;
@@ -224,39 +156,10 @@ body{
     background-position: calc(100% - 12px) center !important;
     background: url("data:image/svg+xml,<svg height='10px' width='10px' viewBox='0 0 16 16' fill='%23000000' xmlns='http://www.w3.org/2000/svg'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>") no-repeat;
     padding: 8px 32px 8px 16px;
-}
-/* To remove the arrow of select element in IE */
-.select1::-ms-expand {
-  display: none;
+   @apply sm:w-[394px] md:w-[calc(394px+394px+40px)];
+
 }
 
-
-
-.selectField_sign{
- 
-  @include inputField(395px, 40px, $black,$white , $grey200 , $grey100, $blue100, $black);
-  font-size: $helperText;
-  color:$grey200;
-  margin-right: 20px;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background: transparent;
-  background-image: url("data:image/svg+xml;utf8,<svg fill='black' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
-  background-repeat: no-repeat;
-  background-position-x: 97%;
-  background-position-y: 8px;
-  cursor: pointer;
-
-  &:focus{
-    color:$grey500;
-  }
- 
-  
-/*text privacy and sign */
-}
-.helper_txt_sign{
-  font-size: 12px;
-}
 /* labels */
 
 .label{
@@ -265,19 +168,7 @@ body{
   color: $grey500;
   padding-left:2px;
 }
-.primary_text_sign{
-  font-size: 22px;
-}
 
-.secondary_text_sign{
-  font-size: 10px;
-}
-.orLight{
-  color: #b3b3b3;
-  font-weight: lighter;
-  margin-top: 12px;
-  margin-bottom: 12px;
-}
 .profileImg {
   width: 100px;
   height: 100px;
