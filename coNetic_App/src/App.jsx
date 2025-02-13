@@ -13,17 +13,18 @@ import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 
 
-
-
 function App() {
+
   const router = createBrowserRouter([
-    
+
     {path:"signin",element:<SignIn/>},
     {path:"profile",element:<ProfilePage/>},
     {path:"signup",element:<SignUp/>},
+    
     {path:"",element:<Layout/>,children:[
-      {index:"true",element:<Home />},
+    {index:"true",element:<Home />},
       
+
       // {path:"*",element:<Notfound/>},
     ]}
    

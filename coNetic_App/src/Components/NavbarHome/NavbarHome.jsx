@@ -1,9 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import { IoIosNotifications, IoMdArrowDropdown } from "react-icons/io";
-import { SiGoogletranslate } from "react-icons/si";
+import { SiGoogletranslate  } from "react-icons/si";
+import  {FaGlobe} from "react-icons/fa";
 import { MdArrowDropDown } from "react-icons/md";
 import  "../../CSS/Navbar/NavbarHome.scss";
+import logoH from "../../Images/LogoHome.jpg";
 // import { useAuthContext } from "../../../Contexts/AuthContext";
 // import { useNavigate } from "react-router-dom";
 // import Cookies from "js-cookie";
@@ -25,11 +27,11 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="bg-white shadow-md border-b border-gray-200">
+      <nav className="bg-white shadow-md border-b border-gray-200 ">
         <div className="flex  justify-between px-6 py-3  ml-auto">
           {/* Logo */}
           <a href="/">
-            <img src="" alt="logo" className="h-8 " />
+            <img src={logoH} alt="logo" className="h-14" />
           </a>
           
           <ul id="con" className={clicked ? "#con active" : "#con"} >
@@ -52,9 +54,9 @@ export default function Navbar() {
                         Communication
                       </h3>
                       <ul className="mt-2 space-y-2 text-sm text-gray-700">
-                        <li><a href="/features#msg" className="hover:text-[#5DCCDB]">Instant messaging</a></li>
-                        <li><a href="/features#convo" className="hover:text-[#5DCCDB]">Project conversation</a></li>
-                        <li><a href="/features#vid" className="hover:text-[#5DCCDB]">Video conference</a></li>
+                        <li><a href="#msg" className="hover:text-[#5DCCDB]">Instant messaging</a></li>
+                        <li><a href="#convo" className="hover:text-[#5DCCDB]">Project conversation</a></li>
+                        <li><a href="#vid" className="hover:text-[#5DCCDB]">Video conference</a></li>
                       </ul>
                     </div>
 
@@ -65,8 +67,8 @@ export default function Navbar() {
                         Collaboration
                       </h3>
                       <ul className="mt-2 space-y-2 text-sm text-gray-700">
-                        <li><a href="/features#wboard" className="hover:text-[#5DCCDB]">Shared whiteboard</a></li>
-                        <li><a href="/features#wiki" className="hover:text-[#5DCCDB]">Wikis</a></li>
+                        <li><a href="#wboard" className="hover:text-[#5DCCDB]">Shared whiteboard</a></li>
+                        <li><a href="#wiki" className="hover:text-[#5DCCDB]">Wikis</a></li>
                       </ul>
                     </div>
 
@@ -77,13 +79,13 @@ export default function Navbar() {
                         Coordination
                       </h3>
                       <ul className="mt-2 space-y-2 text-sm text-gray-700  grid grid-cols-2 gap-3">
-                        <li><a href="/features#calendar" className="hover:text-[#5DCCDB]">Group calendar</a></li>
-                        <li><a href="/features#dashboard" className="hover:text-[#5DCCDB]">Dashboard</a></li>
-                        <li><a href="/features#board" className="hover:text-[#5DCCDB]">Board view</a></li>
-                        <li><a href="/features#list" className="hover:text-[#5DCCDB]">List view</a></li>
-                        <li><a href="/features#gantt" className="hover:text-[#5DCCDB]">Gantt chart</a></li>
-                        <li><a href="/features#report" className="hover:text-[#5DCCDB]">Reports</a></li>
-                        <li><a href="/features#files" className="hover:text-[#5DCCDB]">Files Archive</a></li>
+                        <li><a href="#calendar" className="hover:text-[#5DCCDB]">Group calendar</a></li>
+                        <li><a href="#dashboard" className="hover:text-[#5DCCDB]">Dashboard</a></li>
+                        <li><a href="#board" className="hover:text-[#5DCCDB]">Board view</a></li>
+                        <li><a href="#list" className="hover:text-[#5DCCDB]">List view</a></li>
+                        <li><a href="#gantt" className="hover:text-[#5DCCDB]">Gantt chart</a></li>
+                        <li><a href="#report" className="hover:text-[#5DCCDB]">Reports</a></li>
+                        <li><a href="#files" className="hover:text-[#5DCCDB]">Files Archive</a></li>
                       </ul>
                     </div>
                   </div>
@@ -100,7 +102,7 @@ export default function Navbar() {
                 onClick={() => setIsLanguageOpen(!isLanguageOpen)}
                 className="flex items-center text-gray-700 hover:text-black px-4 py-2 active"
               >
-                <SiGoogletranslate className="mr-2 " /> English <IoMdArrowDropdown className="ml-1" />
+                <FaGlobe className="mr-2 " /> English <IoMdArrowDropdown className="ml-1" />
               </button>
 
               {isLanguageOpen && (

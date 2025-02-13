@@ -7,6 +7,7 @@ import { Avatar, Dropdown, Navbar } from "flowbite-react";
 import { MdOutlineFileDownload } from "react-icons/md";
 import styles from "../CSS/Profile.module.scss";
 
+
 export default function ProfilePage() {
   return (
     <>
@@ -46,7 +47,7 @@ export default function ProfilePage() {
           <p className={`place-self-center ${styles.connections} `}>
             77 Connections
           </p>
-          <Button pill className="place-self-center">
+          <Button  pill className={`place-self-center ${styles.profbtn}`}>
             Edit Profile
           </Button>
           <Card className=" mt-4">
