@@ -10,7 +10,9 @@ import SignIn from './Pages/SignIn';
 import ProfilePage from './Pages/ProfilePage';
 import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
-import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
+import ProfilePage from './Pages/ProfilePage';
+
+
 
 
 function App() {
@@ -20,13 +22,11 @@ function App() {
     {path:"signin",element:<SignIn/>},
     {path:"profile",element:<ProfilePage/>},
     {path:"signup",element:<SignUp/>},
-    {path:'ProfileEdit',element:<ProfileEdit/>},
-    
     {path:"",element:<Layout/>,children:[
-    {index:"true",element:<Home />},
-    // {path:"*",element:<Notfound/>},
-    
-  ]}
+      {index:"true",element:<Home />},
+      
+      // {path:"*",element:<Notfound/>},
+    ]}
    
 ])
 
