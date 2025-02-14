@@ -8,7 +8,7 @@ import { MdOutlineFileDownload } from "react-icons/md";
 import styles from "../CSS/Profile.module.scss";
 import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
-
+import Profile_nav from "../Components/Profile_nav/Profile_nav";
 
 
 export default function ProfilePage() {
@@ -16,34 +16,7 @@ export default function ProfilePage() {
   //  const [modalSize, setModalSize] = useState < string > "md";
   return (
     <>
-      <nav
-        className={`flex  py-2 items-center justify-between ${styles.profile_nav} `}
-      >
-        <div className="flex justify-between items-center">
-          <i className={`fa-solid fa-bars  px-3 ${styles.profile_nav_i} `}></i>
-
-          <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white">
-            Profile
-          </span>
-        </div>
-        <div className=" md:order-2 flex justify-between px-2 drop">
-          <img
-            src={profile}
-            alt="profilePic"
-            className="rounded-full w-10 h-10"
-          />
-          <Dropdown arrowIcon={true} inline className="px-2">
-            <Dropdown.Item className="rounded-sm justify-center">
-              <a href="/profile">Profile</a>
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item className="rounded-sm">
-              <a href="/signin">Sign out</a>
-            </Dropdown.Item>
-          </Dropdown>
-          {/* <Navbar.Toggle /> */}
-        </div>
-      </nav>
+     <Profile_nav />
       <section className="grid grid-cols-4 ">
         <div className="col-span-1 p-2">
           <img
@@ -110,7 +83,7 @@ export default function ProfilePage() {
           </Card>
         </div>
         <div className="col-span-2 px-4">
-          {" "}
+        
           <Card className=" mt-4">
             <div className="mb-4 flex items-center justify-between">
               <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
