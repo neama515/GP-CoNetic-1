@@ -3,12 +3,12 @@ $blue400: #87C2D4;
 $blue300: #93cee0;
 $blue200: #9fdaed;
 $blue100: #abe7f9; //lighter
-nav{
+.profile_nav{
     background-color: $blue300;
     color: white;
     
 }
-nav i{
+.profile_nav_i{
     font-size: 30px;
 }
 
@@ -19,9 +19,9 @@ p.connections{
 .list{
     border:50px $blue500 solid;
 }
-div h5,div a ,li i{
+.profile_h5,.profile_a ,.profile_li_i{
      color: $blue400 !important;
 }
-Button{
+.profile_Button{
     background-color: $blue400 !important;
 }
