@@ -15,22 +15,22 @@ export default function SignUp() {
   const [isLoading,setIsLoading] =useState(false)
     const [errorApi,setErrorApi] =useState(null)
     let navigate = useNavigate();
-    
   
-    async function handleRegister(values) {
-        setIsLoading(true)
-      
-        try {
-            let { data } = await axios.post(`https://ecommerce.routemisr.com/api/v1/auth/signup`, values);
-            console.log(data);
-            navigate("/");
-          } catch (error) {
-            setErrorApi(error.response?.data?.message || "An error occurred");
-          } finally {
-            setIsLoading(false); 
-          }
+  async function handleRegister(values) {
+    setIsLoading(true);
   
+    try {
+        let { data } = await axios.post(`http://localhost:5017/api/Account/register`, values);
+        console.log("API Response:", data); // Log the response
+        navigate("/signin");
+    } catch (error) {
+        console.error("API Error:", error.response?.data); // Log error response
+        setErrorApi(error.response?.data?.message || "An error occurred");
+    } finally {
+        setIsLoading(false); 
     }
+}
+
     
   let validationSchema = Yup.object().shape({
     fullname: Yup.string()
@@ -40,13 +40,10 @@ export default function SignUp() {
     email: Yup.string()
       .email("Invalid email format")
       .required("Email is required"),
-    phone: Yup.string()
-      .matches(/^01[1250][0-9]{8}$/, "Invalid Egyptian phone number")
-      .required("Phone is required"),
     password: Yup.string()
-      .matches(/^[A-Za-z0-9]{6,10}$/, "Password must include letters and numbers")
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/, "Password must include letters and numbers")
       .required("Password is required"),
-    rePassword: Yup.string()
+    confirmPassword: Yup.string()
       .oneOf([Yup.ref("password")], "Passwords must match")
       .required("Confirm password is required"),
   });
@@ -56,7 +53,7 @@ export default function SignUp() {
       fullname: "",
       email: "",
       password: "",
-      rePassword: "",
+      confirmPassword: "",
     },
     validationSchema,
     onSubmit: handleRegister,
@@ -165,22 +162,22 @@ export default function SignUp() {
 
           {/* Confirm Password */}
           <div>
-            <label htmlFor="rePassword" className={styles.label}>Confirm Password</label>
+            <label htmlFor="confirmPassword" className={styles.label}>Confirm Password</label>
             <input
               type="password"
-               name="rePassword"
-            id="rePassword"
+               name="confirmPassword"
+            id="confirmPassword"
               placeholder="Enter your password again"
               className={styles.inputField_pass}
               required
               onChange={formikRegister.handleChange}
-              value={formikRegister.values.rePassword}
+              value={formikRegister.values.confirmPassword}
               onBlur={formikRegister.handleBlur}
             />
           </div>
-          {formikRegister.errors.rePassword && formikRegister.touched.rePassword && (
+          {formikRegister.errors.confirmPassword && formikRegister.touched.confirmPassword && (
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50">
-            {formikRegister.errors.rePassword}
+            {formikRegister.errors.confirmPassword}
             </div>
         )}
 
@@ -188,8 +185,6 @@ export default function SignUp() {
            <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className={styles.sign_btn}>
                  {isLoading ? <FaSpinner className="animate-spin" size={20} /> : "Create account"}
               </button>
-
-
 
           <p className={`text-gray-600  text-center mt-4 font-medium ${styles.helper_txt_sign}`}>
       By signing up, I agree to our{" "}
