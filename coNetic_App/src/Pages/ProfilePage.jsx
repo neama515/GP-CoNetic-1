@@ -59,7 +59,6 @@ export default function ProfilePage() {
             77 Connections
           </p>
           <Button pill className={`place-self-center ${styles.profile_Button}`}>
-          <Button  pill className={`place-self-center ${styles.profbtn}`}>
             Edit Profile
           </Button>
           <Card className=" mt-2">
