@@ -123,7 +123,7 @@ export default function SignIn() {
 
             {/* Submit Button */}
             <button
-              disabled={!formik.isValid || !formik.dirty ? true : false}
+              
               type="submit"
               className={styles.sign_btn}
             >
