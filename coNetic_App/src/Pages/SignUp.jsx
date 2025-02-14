@@ -22,26 +22,25 @@ export default function SignUp() {
     try {
         let { data } = await axios.post(`http://localhost:5017/api/Account/register`, values);
         console.log("API Response:", data); // Log the response
-        navigate("/signin");
+        navigate("/");
     } catch (error) {
         console.error("API Error:", error.response?.data); // Log error response
-        setErrorApi(error.response?.data?.message || "An error occurred");
+        setErrorApi(error.response?.data || "An error occurred");
     } finally {
         setIsLoading(false); 
     }
 }
 
-    
   let validationSchema = Yup.object().shape({
     fullname: Yup.string()
-      .min(3, "Name must be at least 3 characters")
-      .max(10, "Name cannot exceed 10 characters")
+      .min(3, "Name must be at least 5 characters")
+      .max(10, "Name cannot exceed 50 characters")
       .required("Name is required"),
     email: Yup.string()
       .email("Invalid email format")
       .required("Email is required"),
     password: Yup.string()
-      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/, "Password must include letters and numbers")
+      .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/, "Password must be between 8 and 15 characters long and include at least one uppercase letter, one lowercase letter, one digit, and one special character.")
       .required("Password is required"),
     confirmPassword: Yup.string()
       .oneOf([Yup.ref("password")], "Passwords must match")
@@ -182,11 +181,11 @@ export default function SignUp() {
         )}
 
            {/* Submit Button with Spinner */}
-           <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className={styles.sign_btn}>
-                 {isLoading ? <FaSpinner className="animate-spin" size={20} /> : "Create account"}
+           <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className={`${styles.sign_btn} flex items-center justify-center`}>
+                 {isLoading ? <FaSpinner className="animate-spin" size={20}  /> : "Create account"}
               </button>
 
-          <p className={`text-gray-600  text-center mt-4 font-medium ${styles.helper_txt_sign}`}>
+          <p className={`text-gray-600 text-center mt-4 font-medium ${styles.helper_txt_sign}`}>
       By signing up, I agree to our{" "}
       <Link to="/privacy-policy" className="underline">
         Privacy Policy
