@@ -10,15 +10,14 @@ import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
 
-
 export default function ProfilePage() {
   //  const [openModal, setOpenModal] = useState(true);
   //  const [modalSize, setModalSize] = useState < string > "md";
   return (
     <>
-     <Profile_nav />
-      <section className="grid grid-cols-4 ">
-        <div className="col-span-1 p-2">
+      <Profile_nav />
+      <section className="grid lg:grid-cols-4 sm:grid-cols-1">
+        <div className="lg:col-span-1  p-2 sm:col-span-1 ">
           <img
             src={profile}
             alt="profilePic"
@@ -32,11 +31,13 @@ export default function ProfilePage() {
             77 Connections
           </p>
           <Button pill className={`place-self-center ${styles.profile_Button}`}>
-            Edit Profile
+            <a href="/ProfileEdit">Edit Profile</a>
           </Button>
-          <Card className=" mt-2">
+          <Card className=" mt-2 h-60  flex justify-start">
             <div className=" flex items-center justify-between">
-              <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
+              <h5
+                className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
+              >
                 Skills
               </h5>
               <a
@@ -46,8 +47,8 @@ export default function ProfilePage() {
                 View all
               </a>
             </div>
-            <div className="flow-root">
-              <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+            <div className="flow-root overflow-hidden">
+              <ul className="divide-y divide-gray-200 dark:divide-gray-700 overflow-hidden">
                 <li className="py-2 sm:py-4">
                   <div className="flex items-center space-x-4">
                     <div className="shrink-0"></div>
@@ -68,6 +69,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 </li>
+
                 <li className="py-2 sm:py-4">
                   <div className="flex items-center space-x-4">
                     <div className="shrink-0"></div>
@@ -82,28 +84,34 @@ export default function ProfilePage() {
             </div>
           </Card>
         </div>
-        <div className="col-span-2 px-4">
-        
-          <Card className=" mt-4">
-            <div className="mb-4 flex items-center justify-between">
-              <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
+        <div className="lg:col-span-2 lg:px-4 p-2 sm:col-span-1">
+          <Card className=" lg:mt-4 h-72 justify-start items-start ">
+            <div className=" justify-self-start ">
+              <h5
+                className={`h-10 text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
+              >
                 About me
               </h5>
             </div>
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Illum,
-              harum dignissimos, nostrum ad aliquam Lorem ipsum dolor sit amet,
-              consectetur adipisicing elit. Consequuntur commodi corporis quia
-              inventore possimus id a cum est eaque fugit. Lorem ipsum dolor
-              sit, amet consectetur adipisicing elit. Cumque ratione rem in
-              consectetur enim quia a, temporibus ducimus vel dolorem. Lorem
-              ipsum, dolor sit amet consectetur adipisicing elit. Omnis, atque.
-            </p>
+            <div className="overflow-hidden">
+              <p>
+                Lorem ipsum dolor sit amet consectetur adipisicing elit. Illum,
+                harum dignissimos, nostrum ad aliquam Lorem ipsum dolor sit
+                amet, consectetur adipisicing elit. Consequuntur commodi
+                corporis quia inventore possimus id a cum est eaque fugit. Lorem
+                ipsum dolor sit, amet consectetur adipisicing elit. Cumque
+                ratione rem in consectetur enim quia a, temporibus ducimus vel
+                dolorem. Lorem ipsum, dolor sit amet consectetur adipisicing
+                elit. Omnis, atque.
+              </p>
+            </div>
           </Card>
-          <div className="px-10">
-            <Card className=" mt-9">
-              <div className="mb-4 flex items-center justify-between">
-                <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
+          <div className="lg:px-10 ">
+            <Card className="lg:mt-9 mt-2 justify-start h-[17rem]">
+              <div className="lg:mb-4 flex  justify-between">
+                <h5
+                  className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
+                >
                   Experience
                 </h5>
                 <a
@@ -206,9 +214,11 @@ export default function ProfilePage() {
             </Card>
           </div>
         </div>
-        <div className="col-span-1 px-4">
-          <Card className=" mt-3">
-            <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
+        <div className="lg:col-span-1 lg:px-4 px-2 sm:col-span-1">
+          <Card className="lg:mt-3 sm:mt-2 justify-start h-56">
+            <h5
+              className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
+            >
               Personal Information
             </h5>
 
@@ -261,23 +271,20 @@ export default function ProfilePage() {
               </li>
             </ul>
           </Card>
-          <Card className=" mt-4">
+          <Card className=" mt-4 justify-start h-44">
             <div className="mb-4 flex items-center justify-between">
-              <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
+              <h5
+                className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
+              >
                 Links
               </h5>
-              <a
-                href="#"
-                className={`text-sm font-medium text-cyan-600 hover:underline dark:text-cyan-500 ${styles.profile_a}`}
-              >
-                View all
-              </a>
+              
             </div>
-            <ul>
+            <ul className="overflow-hidden">
               {" "}
               <li className="py-2  flex">
                 <i
-                  class={`fa-brands fa-linkedin pr-2 ${styles.profile_li_i}`}
+                  class={`fa-brands fa-linkedin pr-2 ${styles.profile_li_i_linked}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
@@ -289,11 +296,11 @@ export default function ProfilePage() {
               </li>
               <li className="py-2  flex">
                 <i
-                  class={`fa-brands fa-square-github pr-2 ${styles.profile_li_i}`}
+                  class={`fa-brands fa-square-github pr-2 ${styles.profile_li_i_git}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white ">
                       Github
                     </p>
                   </div>
@@ -301,13 +308,15 @@ export default function ProfilePage() {
               </li>
             </ul>
           </Card>
-          <Card className=" mt-4">
+          <Card className=" mt-4 justify-start h-44 mb-2">
             <div className="mb-4 flex items-center justify-between">
-              <h5 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}>
+              <h5
+                className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
+              >
                 Resume
               </h5>
             </div>
-            <ul>
+            <ul className="overflow-hidden">
               {" "}
               <li className="py-2  flex">
                 <i class={`fa-regular fa-eye pr-2 ${styles.profile_li_i}`}></i>{" "}
