@@ -13,14 +13,20 @@ $blue100: #abe7f9; //lighter
 }
 
 p.connections{
-    color:$blue400 ;
+   // color:$blue400 ;
     font-weight: 700;
 }
 .list{
     border:50px $blue500 solid;
 }
-.profile_h5,.profile_a ,.profile_li_i{
+.profile_a ,.profile_li_i{
      color: $blue400 !important;
+}
+.profile_li_i_linked{
+        color: #0077B5 !important;
+}
+.profile_li_i_git{
+            color: black !important;
 }
 .profile_Button{
     background-color: $blue400 !important;
