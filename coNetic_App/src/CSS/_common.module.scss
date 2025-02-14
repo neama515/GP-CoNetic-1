@@ -47,3 +47,12 @@ body{
     font-family: $primary_font;
     font-size: $header6;   
 }
+.home_custom_shadow {
+    box-shadow: rgba(89, 159, 173, 0.4) 5px 5px, rgba(89, 159, 173, 0.3) 10px 10px, rgba(89, 159, 173, 0.2) 15px 15px, rgba(89, 159, 173, 0.1) 20px 20px, rgba(89, 159, 173, 0.05) 25px 25px;
+    border-radius: 10px;
+    -webkit-border-radius: 10px;
+    -moz-border-radius: 10px;
+    -ms-border-radius: 10px;
+    -o-border-radius: 10px;
+}
+  

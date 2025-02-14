@@ -1,4 +1,3 @@
-
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
@@ -7,32 +6,34 @@ import { createBrowserRouter,RouterProvider } from 'react-router-dom';
 import { Button } from "flowbite-react";
 import SignUp from './Pages/SignUp';
 import SignIn from './Pages/SignIn';
+
+import ProfilePage from './Pages/ProfilePage';
 import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
-import ProfilePage from './Pages/ProfilePage';
-
-
-
+import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
 
 function App() {
+
   const router = createBrowserRouter([
+
     {path:"signin",element:<SignIn/>},
     {path:"profile",element:<ProfilePage/>},
     {path:"signup",element:<SignUp/>},
+    {path:'ProfileEdit',element:<ProfileEdit/>},
     {path:"",element:<Layout/>,children:[
       {index:"true",element:<Home />},
       
       // {path:"*",element:<Notfound/>},
     ]}
    
-  ])
-  
-  return (
-    <>
-    <RouterProvider router={router}> </RouterProvider>
+])
 
-    </>
-  )
+return (
+  <>
+  <RouterProvider router={router}> </RouterProvider>
+
+  </>
+)
 }
 
-export default App
+export default App

@@ -8,6 +8,9 @@ import { MdOutlineFileDownload } from "react-icons/md";
 import styles from "../CSS/Profile.module.scss";
 import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
+
+
+
 export default function ProfilePage() {
   //  const [openModal, setOpenModal] = useState(true);
   //  const [modalSize, setModalSize] = useState < string > "md";
@@ -56,6 +59,7 @@ export default function ProfilePage() {
             77 Connections
           </p>
           <Button pill className={`place-self-center ${styles.profile_Button}`}>
+          <Button  pill className={`place-self-center ${styles.profbtn}`}>
             Edit Profile
           </Button>
           <Card className=" mt-2">
