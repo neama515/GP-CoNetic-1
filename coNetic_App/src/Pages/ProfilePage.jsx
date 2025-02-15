@@ -14,14 +14,16 @@ import { usercontext } from "../Components/UserContext/UserContext";
 import { Navigate } from "react-router-dom";
 export default function ProfilePage() {
     let {setToken} = useContext(usercontext);
-  
+  let token = localStorage.getItem("token");
 const [openModal, setOpenModal] = useState(false);
 const [openModal1, setOpenModal1] = useState(false);
 async function getProfile() {
  function profileInfo(){
    axios
-     .get(`http://localhost:5017/api/Profile/GetProfile`)
+     .get(`http://localhost:5017/api/Profile/GetProfile`,{
+    headers: { Authorization: `Bearer ${token}` }})
      .then((res) => {
+        setToken(token);
        console.log(res);
      })
      .catch((res) => {
