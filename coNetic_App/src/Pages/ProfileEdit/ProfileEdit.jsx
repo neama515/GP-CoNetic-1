@@ -1,13 +1,16 @@
-import React, { useEffect } from 'react'
+import React, { useEffect ,useContext} from 'react'
 import {useFormik} from 'formik'
 import * as Yup from 'yup';
 import axios from 'axios';
 import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 import { toast } from 'react-toastify';
+import {usercontext} from "../../Components/UserContext/UserContext";
 
 // import { WithContext as ReactTagInput } from 'react-tag-input';
 
 export default function ProfileEdit() {
+    let {token,setToken} = useContext(usercontext);
+    
         
   const saveChangesHandle = (formValues) => {
     const formData = new FormData();
