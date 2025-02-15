@@ -26,7 +26,7 @@ export default function SignUp() {
         let { data } = await axios.post(`http://localhost:5017/api/Account/register`, values);
         console.log("API Response:", data); // Log the response
         setToken(data.token);
-        localStorage.setItem('token', data.token);
+        localStorage.setItem('token',data.token);
         navigate("/addinfo");
     } catch (error) {
         console.error("API Error:", error.response?.data); // Log error response

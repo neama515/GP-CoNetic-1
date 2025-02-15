@@ -24,6 +24,7 @@ function App() {
     { path: "/profile", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
     { path: "/signup", element: <SignUp /> },
     { path: "/addinfo", element: <AddInformation /> },
+
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },

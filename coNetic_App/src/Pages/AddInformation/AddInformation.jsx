@@ -5,31 +5,34 @@ import { Plus } from 'lucide-react';
 import { Button, Textarea } from 'flowbite-react';
 import styles from '../../CSS/Authenticate/SignPages.module.scss';
 import { FaSpinner } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 
 export default function AddInformation() {
     const [isLoading,setIsLoading] =useState(false);
-    const handleSubmit = async (values, {setErrors }) => {
+    const navigate = useNavigate();
+    const handleSubmit = async (values, { setErrors }) => {
         setIsLoading(true);
         try {
           const token = localStorage.getItem('token'); // Get the token from local storage
           console.log('Form Data:', values);
-
+      
           const { data } = await axios.post(
-            'http://localhost:5017/api/Profile/AddInformation',
-            values,
+            'http://localhost:5017/api/Profile/AddInformation',values,
             {
-              headers: {
-                Authorization: `Bearer ${token}` // Include the token in the headers
-              }
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
             }
-          );
+          );  
           console.log('Success:', data);
-          localStorage.setItem('token', data.token);
+          navigate('/profile');
+      
         } catch (error) {
           console.error('Error:', error.response?.data);
-          setErrors({ api: error.response?.data?.message || 'Submission failed' });
+          setErrors({ api: error.response?.data || 'Submission failed' });
         } finally {
-            setIsLoading(false); 
+          setIsLoading(false); 
         }
       };
       
