@@ -65,7 +65,6 @@ export default function ProfileEdit() {
             
             setToken(token);
             toast.success("Profile updated successfully!");
-            
         })
         .catch((err) => {
             if (err.response) {
