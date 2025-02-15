@@ -12,20 +12,21 @@ import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
 import UserContext from './Components/UserContext/UserContext';
+import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
 
 function App() {
 
   const router = createBrowserRouter([
 
-    {path:"signin",element:<SignIn/>},
-    {path:"profile",element:<ProfilePage/>},
-    {path:"signup",element:<SignUp/>},
-    {path:'ProfileEdit',element:<ProfileEdit/>},
-    {path:"",element:<Layout/>,children:[
-      {index:"true",element:<Home />},
-      
-      // {path:"*",element:<Notfound/>},
+    { path: "/signin", element: <SignIn /> },
+    { path: "/profile", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
+    { path: "/signup", element: <SignUp /> },
+    { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "/", element: <Layout />, children: [
+        { index: true, element: <Home /> },
+        // { path: "*", element: <NotFound /> },
     ]}
+  
    
 ])
 
