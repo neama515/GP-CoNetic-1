@@ -11,6 +11,7 @@ import ProfilePage from './Pages/ProfilePage';
 import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
+import { ToastContainer } from 'react-toastify';
 
 function App() {
 
@@ -31,6 +32,7 @@ function App() {
 return (
   <>
   <RouterProvider router={router}> </RouterProvider>
+  <ToastContainer />
 
   </>
 )
