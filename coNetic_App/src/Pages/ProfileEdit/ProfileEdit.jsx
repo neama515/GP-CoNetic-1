@@ -9,87 +9,136 @@ import {usercontext} from "../../Components/UserContext/UserContext";
 // import { WithContext as ReactTagInput } from 'react-tag-input';
 
 export default function ProfileEdit() {
-    let {token,setToken} = useContext(usercontext);
+    let {setToken} = useContext(usercontext);
+    let token = localStorage.getItem("token");
+          
+    function saveChangesHandle(formValues) {    
+        const formData = new FormData();
     
-        
-  const saveChangesHandle = (formValues) => {
-    const formData = new FormData();
-
-    Object.keys(formValues).forEach(key => {
-        if (key === "Skills") {
-            formValues.Skills.forEach((skill, index) => {
-                formData.append(`Skills[${index}]`, skill);
-            });
-        } else if (key === "Experiences") {
-            formValues.Experiences.forEach((experience, index) => {
-                Object.keys(experience).forEach(expKey => {
-                    formData.append(`Experiences[${index}][${expKey}]`, experience[expKey]);
+        Object.keys(formValues).forEach(key => {
+            if (key === "Skills") {
+                formValues.Skills.forEach((skill, index) => {
+                    formData.append(`Skills[${index}]`, skill);
                 });
-            });
-        } else if (key === "Image" || key === "CVFile") {
-            if (formValues[key]) {
+            } else if (key === "Experiences") {
+                formValues.Experiences.forEach((experience, index) => {
+                    Object.keys(experience).forEach(expKey => {
+                        formData.append(`Experiences[${index}][${expKey}]`, experience[expKey]);
+                    });
+                });
+            } else if (key === "Image" || key === "CVFile") {
+                if (formValues[key]) {
+                    formData.append(key, formValues[key]);
+                }
+            } else {
                 formData.append(key, formValues[key]);
             }
-        } else {
-            formData.append(key, formValues[key]);
-        }
-    });
+        });
+    
+    
+        axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
+            headers: {
+                'Authorization': `Bearer ${token}` 
+            }
+        })
+        .then((res) => {
+            setToken(token);
+            console.log(res);
+            toast.success("Profile updated successfully!");
+        })
+        .catch((err) => {
+            if (err.response) {
+                console.error("Response Data:", err.response.data);  
+                toast.error(`Error: ${err.response.data}`);}
+        });
+    }
+   
+const validationSchema = Yup.object({
+    FullName: Yup.string()
+    .required("Full Name is required"),
 
-    axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
-      headers: {
-          'Content-Type': 'multipart/form-data',
-          'Authorization': `Bearer ${localStorage.getItem("token")}` 
-      }
-  })
-    .then((res) => {
-        console.log(res);
-        toast.success("Profile updated successfully!");
-    })
-    .catch((err) => {
-      console.log(err);
-        toast.error("An error occurred while updating the profile.");
-    });
-};
-    const validationSchema = Yup.object({
-        FullName: Yup.string()
-            .min(2, "First name must be at least 2 characters")
-            .max(50, "First name must be less than 20 characters")
-            .required("First name is required"),
-        JobRole: Yup.string()
-            .required("Job title is required"),
-        Gender: Yup.string()
-            .required("Gender is required"),
-        BirthDate: Yup.string()
-        .required("Birth date is required"),
-        PhoneNumber: Yup.string()
-            .matches(/^01[1250][0-9]{8}$/, "Phone number must be only digits")
-            .min(10, "Phone number must be at least 10 digits"),
-        changePassword: Yup.string()
-            .min(6, "Password must be at least 6 characters"),
-        confirmPassword: Yup.string()
-            .oneOf([Yup.ref('changePassword'), null], "Passwords must match"),
-        AboutMe: Yup.string()
-            .max(500, "About me must be less than 500 characters"),
-        Country: Yup.string().required("Country is required"),
-        City: Yup.string().required("City is required"),
-        Skills: Yup.array().of(Yup.string()),
-        Experiences: Yup.array().of(
-          Yup.object({
-              experienceName: Yup.string(),
-              experienceTitle: Yup.string(),
-              ExperiencestartDate: Yup.date(),
-              experienceEndDate: Yup.date()
-                  .min(Yup.ref('ExperiencestartDate'), "End date must be after start date")
-          })
-      ),
-        Language: Yup.string(),
-        linkedIn: Yup.string()
-            .url("Invalid LinkedIn URL"),       
-        Github: Yup.string()
-            .url("Invalid Github URL"),
-        Protofilo: Yup.string()
-            .url("Invalid Protofilo URL"),
-            CVFile: Yup.mixed()
+JobRole: Yup.string()
+    .required("Job Role is required"),
+
+Gender: Yup.number()
+    .oneOf([0, 1], "Invalid gender selection") // 0 = Male, 1 = Female
+    .required("Gender is required"),
+
+BirthDate: Yup.date()
+    .required("Birth Date is required")
+    .typeError("Invalid Birth Date format (YYYY-MM-DD)"),
+
+PhoneNumber: Yup.string()
+    .matches(/^01[1250][0-9]{8}$/, "Phone number must be a valid Egyptian number")
+    .nullable(),
+
+AboutMe: Yup.string()
+    .max(500, "About Me must be less than 500 characters")
+    .nullable(),
+
+Country: Yup.string()
+    .required("Country is required"),
+
+City: Yup.string()
+    .required("City is required"),
+
+Language: Yup.string().nullable(),
+
+linkedIn:  Yup.string()
+          .url("Invalid Linkedin URL")
+          .nullable(),
+
+Github: Yup.string()
+    .url("Invalid Github URL")
+    .nullable(),
+
+Protofilo: Yup.string()
+    .url("Invalid Protofilo URL")
+    .nullable(),
+
+Password: Yup.string()
+    .matches(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
+        "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
+    )
+    .nullable(),
+
+ConfirmPassword: Yup.string()
+    .oneOf([Yup.ref("Password"), null], "Passwords do not match")
+    .nullable(),
+
+Image: Yup.mixed()
+    .nullable()
+    .test(
+        "fileType",
+        "Only image files are allowed",
+        (value) => !value || (value && ["image/jpeg", "image/png"].includes(value.type))
+    ),
+
+CVFile: Yup.mixed()
+    .nullable()
+    .test(
+        "fileType",
+        "Only PDF files are allowed",
+        (value) => !value || (value && value.type === "application/pdf")
+    ),
+
+Experiences: Yup.array()
+    .of(
+        Yup.object({
+            experienceName: Yup.string().required("Experience Name is required"),
+            experienceTitle: Yup.string().required("Experience Title is required"),
+            ExperiencestartDate: Yup.date().required("Start Date is required"),
+            experienceEndDate: Yup.date()
+                .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
+                .required("End Date is required"),
+        })
+    )
+    .min(1, "At least one experience is required"),
+
+Skills: Yup.array()
+    .of(Yup.string().required("Skill is required"))
+    .min(1, "At least one skill is required"),
     });
 
     let formik = useFormik({
@@ -99,8 +148,8 @@ export default function ProfileEdit() {
             Gender: "",
             BirthDate: "",
             PhoneNumber: "",
-            changePassword: "",
-            confirmPassword: "",
+            Password: "",
+            ConfirmPassword: "",
             AboutMe: "",
             Country: "",
             City: "",
@@ -141,17 +190,21 @@ export default function ProfileEdit() {
         formik.resetForm();
     };
  
-    // useEffect(() => {
-      
-  //     axios.get('')
-  //         .then((res) => {
-  //             const userData = res.data;
-  //             formik.setValues(userData); 
-  //         })
-  //         .catch((err) => {
-  //             console.error("Error fetching profile data:", err);
-  //         });
-  // }, []);
+    useEffect(() => {
+        axios.get(`http://localhost:5017/api/Profile/GetProfile`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        })
+        .then((res) => {
+            formik.setValues(res.data);
+            localStorage.setItem("profileData", JSON.stringify(res.data)); 
+        })
+        .catch((err) => {
+            console.error("Error fetching profile:", err);
+        });
+    }, []);
+    
 
   return (
     <div className='container mx-auto px-10 py-5'>
@@ -208,10 +261,10 @@ export default function ProfileEdit() {
     </div>
     <div className="">
       <label htmlFor="Gender" className={`${style.label}`}>Gender</label>
-      <select onChange={formik.handleChange} value={formik.values.Gender} onBlur={formik.handleBlur} id='Gender' name='Gender' className={`${style.selectField_sign1}`} >
+      <select onChange={(e) => formik.setFieldValue("Gender", Number(e.target.value))} value={formik.values.Gender} onBlur={formik.handleBlur} id='Gender' name='Gender' className={`${style.selectField_sign1}`} >
        <option value="" >Select Gender</option>
-       <option value="male" >Male</option>
-       <option value="female" >Female</option>
+       <option value="0" >Male</option>
+       <option value="1" >Female</option>
       </select>
       {formik.touched.Gender && formik.errors.Gender && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
@@ -262,31 +315,31 @@ export default function ProfileEdit() {
 </div>
 <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center'>
     <div className="mb-1">
-      <label htmlFor="changePassword" className={`${style.label}`}>Change Password</label>
-      <input onChange={formik.handleChange} value={formik.values.changePassword} onBlur={formik.handleBlur} autoComplete="off" type="password" name='changePassword' id="changePassword" className="inputField_pass"  placeholder='Enter your password' />
-      {formik.touched.changePassword && formik.errors.changePassword && (
+      <label htmlFor="Password" className={`${style.label}`}>Change Password</label>
+      <input onChange={formik.handleChange} value={formik.values.Password} onBlur={formik.handleBlur} autoComplete="off" type="password" name='Password' id="Password" className="inputField_pass"  placeholder='Enter your password' />
+      {formik.touched.Password && formik.errors.Password && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
                  <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
                 </svg>
                 <span className="sr-only">Info</span>
                 <div>
-                <span className="font-medium">{formik.errors.changePassword}</span> 
+                <span className="font-medium">{formik.errors.Password}</span> 
                 </div>
                </div>
           )}
     </div>
     <div className="mb-1">
-      <label htmlFor="confirmPassword" className={`${style.label}`}>Confirm Password</label>
-      <input onChange={formik.handleChange} value={formik.values.confirmPassword} onBlur={formik.handleBlur} type="password" id="confirmPassword" name='confirmPassword' className="inputField_pass"  placeholder='repeat your password' />
-      {formik.touched.confirmPassword && formik.errors.confirmPassword && (
+      <label htmlFor="ConfirmPassword" className={`${style.label}`}>Confirm Password</label>
+      <input onChange={formik.handleChange} value={formik.values.ConfirmPassword} onBlur={formik.handleBlur} type="password" id="ConfirmPassword" name='ConfirmPassword' className="inputField_pass"  placeholder='repeat your password' />
+      {formik.touched.ConfirmPassword && formik.errors.ConfirmPassword && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
                  <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
                 </svg>
                 <span className="sr-only">Info</span>
                 <div>
-                <span className="font-medium">{formik.errors.confirmPassword}</span> 
+                <span className="font-medium">{formik.errors.ConfirmPassword}</span> 
                 </div>
                </div>
           )}
@@ -361,76 +414,9 @@ export default function ProfileEdit() {
   
            </div>
              
-            {/* <div>
-            <span className='px-5 pt-2 font-bold text-center mb-3'>Add Experience: </span>   
-             <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
-             <div className="mb-1">
-                  <label htmlFor="experienceName" className={`${style.label}`}>Experience Name</label>
-                  <input onChange={formik.handleChange} value={formik.values.experienceName} onBlur={formik.handleBlur} type="text" id="experienceName" name='experienceName' className={`${style.inputField_pass}`}  placeholder="Enter your experience name" />
-                  {formik.touched.experienceName && formik.errors.experienceName && (
-                <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                 <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span className="sr-only">Info</span>
-                <div>
-                <span className="font-medium">{formik.errors.experienceName}</span> 
-                </div>
-               </div>
-          )}
-                 </div>
-                 <div className="mb-1">
-                  <label htmlFor="experienceTitle" className={`${style.label}`}>Experience Title</label>
-                  <input onChange={formik.handleChange} value={formik.values.experienceTitle} onBlur={formik.handleBlur} type="text" id="experienceTitle" name='experienceTitle' className={`${style.inputField_pass}`}   placeholder="Enter your experience title" />
-                  {formik.touched.experienceTitle && formik.errors.experienceTitle && (
-                <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                 <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span className="sr-only">Info</span>
-                <div>
-                <span className="font-medium">{formik.errors.experienceTitle}</span> 
-                </div>
-               </div>
-          )}
-                 </div>
-             </div>
-             <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
-                 <div className="mb-1">
-                   <label htmlFor="ExperiencestartDate" className={`${style.label}`}>Experience Start Date</label>
-                   <input onChange={formik.handleChange} value={formik.values.ExperiencestartDate} onBlur={formik.handleBlur} type="date" id="ExperiencestartDate" name='ExperiencestartDate' className={`${style.inputField_pass}`}   placeholder="Enter your experience startDate" />
-                   {formik.touched.ExperiencestartDate && formik.errors.ExperiencestartDate && (
-                <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                 <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span className="sr-only">Info</span>
-                <div>
-                <span className="font-medium">{formik.errors.ExperiencestartDate}</span> 
-                </div>
-               </div>
-          )}  
-                 </div>
-                 <div className="mb-1">
-                    <label htmlFor="experienceEndDate" className={`${style.label}`}>Experience End Date</label>
-                    <input onChange={formik.handleChange} value={formik.values.experienceEndDate} onBlur={formik.handleBlur} type="date" id="experienceEndDate" name='experienceEndDate' className={`${style.inputField_pass}`}  placeholder="Enter your experience endDate" />
-                    {formik.touched.experienceEndDate && formik.errors.experienceEndDate && (
-                <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                 <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span className="sr-only">Info</span>
-                <div>
-                <span className="font-medium">{formik.errors.experienceEndDate}</span> 
-                </div>
-               </div>
-          )}
-                </div>
-             </div>
-            </div> */}
             <div>
     <span className='px-5 pt-2 font-bold text-center mb-3'>Add Experience: </span>
-    {formik.values.Experiences.map((experience, index) => (
+    {formik.values.Experiences?.map((experience, index) => (
         <div key={index} className="mb-5">
             <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
                 <div className="mb-1">
@@ -541,7 +527,7 @@ export default function ProfileEdit() {
 <div>
     <span className='px-5 pt-2 font-bold text-center mb-3'>Skills: </span>
     <div className="flex justify-center flex-wrap gap-10"> 
-        {formik.values.Skills.map((skill, index) => (
+        {formik.values.Skills?.map((skill, index) => (
             <div key={index} className=""> 
                 <label htmlFor={`skill-${index}`} className={`${style.label}`}>Skill {index + 1}</label>
                 <input
@@ -602,9 +588,9 @@ export default function ProfileEdit() {
              </div>
 
              <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
-                <div className="mb-1">
-                 <label htmlFor="linkedIn" className={`${style.label}`}>Linkedin Profile</label>
-                 <input onChange={formik.handleChange} value={formik.values.linkedIn} onBlur={formik.handleBlur} type="text" id="linkedIn" name='linkedIn' className={`${style.inputField_pass}`}  placeholder="Enter your linkedin profile"  />
+             <div className="mb-1">
+                 <label htmlFor="linkedIn" className={`${style.label}`}>linkedIn</label>
+                 <input onChange={formik.handleChange} value={formik.values.linkedIn} onBlur={formik.handleBlur} type="text" id="linkedIn" name='linkedIn' className={`${style.inputField_pass}`}  placeholder="Enter your linkedIn"  />
                  {formik.touched.linkedIn && formik.errors.linkedIn && (
                 <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
                  <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
@@ -617,6 +603,7 @@ export default function ProfileEdit() {
                </div>
           )}
                </div>
+               
              <div className="mb-1">
                  <label htmlFor="Github" className={`${style.label}`}>Github</label>
                  <input onChange={formik.handleChange} value={formik.values.Github} onBlur={formik.handleBlur} type="text" id="Github" name='Github' className={`${style.inputField_pass}`}  placeholder="Enter your Github"  />
