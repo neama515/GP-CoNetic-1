@@ -9,13 +9,15 @@ import {
 } from "react-icons/fa"; // Import Google icon
 import { Link } from "react-router-dom";
 import * as Yup from "yup";
-import { useState } from "react";
+import { useState , useContext} from "react";
 import logo from "../Images/search.png";
 import { useNavigate } from "react-router-dom";
-
 import axios from "axios";
 import { useFormik } from "formik";
+import {usercontext} from "../Components/UserContext/UserContext";
+
 export default function SignIn() {
+  let {setToken} = useContext(usercontext);
   let navigate = useNavigate();
   const [errorApi, setErrorApi] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,7 +27,9 @@ export default function SignIn() {
     let { data } = await axios
       .post(`http://localhost:5017/api/Account/login`, values)
       .then((res) => {
-        console.log(res);
+        console.log(res.data.token);
+        setToken(res.data.token)
+        localStorage.setItem("token",res.data.token)
         navigate("/");
         setIsLoading(false);
       })
@@ -124,12 +128,20 @@ export default function SignIn() {
 
             {/* Submit Button */}
             <button
-              disabled={!formik.isValid || !formik.dirty ? true : false}
+              disabled={!formik.isValid || !formik.dirty}
               type="submit"
               className={styles.sign_btn}
             >
               {isLoading ? <i className="fas fa-spin fa-spinner"></i> : "Login"}
             </button>
+            <div className="text-center flex flex-col">
+              <a href="/" className="underline text-gray-600">
+                Forget Password
+              </a>
+              <a href="/signup" className="underline text-gray-600">
+                Register
+              </a>
+            </div>
           </form>
 
           {/* Divider */}
@@ -137,16 +149,16 @@ export default function SignIn() {
             <div className={styles.orLight}>━━━━━━━ or ━━━━━━━</div>
           </div>
           {/* Google Login Button */}
-          <div className="mt-6 flex items-center justify-evenly">
+          <div className="mt-2 flex items-center justify-evenly">
             <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition">
               <img src={logo} className="w-5" alt="" />
             </button>
-            <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition text-[#4267B2]">
+            {/* <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition text-[#4267B2]">
               <FaFacebookF className="" />
             </button>
             <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition text-[#0077B5]">
               <FaLinkedinIn className="" />
-            </button>
+            </button> */}
           </div>
           <p
             className={`text-gray-600  text-center mt-4 font-medium ${styles.helper_txt_sign}`}

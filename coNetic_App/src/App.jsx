@@ -11,6 +11,7 @@ import ProfilePage from './Pages/ProfilePage';
 import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
+import UserContext from './Components/UserContext/UserContext';
 
 function App() {
 
@@ -28,12 +29,11 @@ function App() {
    
 ])
 
-return (
-  <>
-  <RouterProvider router={router}> </RouterProvider>
-
-  </>
-)
+return <UserContext>
+      <RouterProvider router={router}> </RouterProvider>
+    </UserContext>
+  
+;
 }
 
 export default App
