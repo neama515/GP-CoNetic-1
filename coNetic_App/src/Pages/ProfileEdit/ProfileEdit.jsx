@@ -27,7 +27,9 @@ export default function ProfileEdit() {
         formData.append("github", formValues.Github);
         formData.append("protofilo", formValues.Protofilo);
     
-        if (formValues.Image) formData.append("image", formValues.Image);
+        if (formValues.Image instanceof File) { 
+            formData.append("image", formValues.Image); 
+        }
         if (formValues.CVFile) formData.append("cvFile", formValues.CVFile);
     
         formValues.Skills.forEach((skill, index) => {
@@ -199,8 +201,7 @@ export default function ProfileEdit() {
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
         if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            formik.setFieldValue("Image", imageUrl);
+            formik.setFieldValue("Image", file);
         }
     };
 
@@ -263,9 +264,12 @@ export default function ProfileEdit() {
 
         <div className='flex flex-row mb-5 justify-between items-center sm:px-4 md:px-0'>
           <div className="flex flex-col items-center mt-5">
-             <input type="file" onChange={handleImageUpload} id="ImageUpload" hidden />
-             {formik.values.Image && <img src={formik.values.Image} alt="Profile" className={`${style.profileImg} bg-gray-100`} />}
-             <label htmlFor="ImageUpload" className="text-black underline cursor-pointer hover:text-[#639eb0] my-3"> Upload your photo</label>
+          <input type="file" onChange={handleImageUpload} id="ImageUpload" hidden />
+          {formik.values.Image && typeof formik.values.Image === "string" ? (
+          <img src={formik.values.Image} alt="Profile" className={`${style.profileImg} bg-gray-100`} /> ) : formik.values.Image instanceof File ? (
+          <img src={URL.createObjectURL(formik.values.Image)} alt="Profile" className={`${style.profileImg} bg-gray-100`} />) : null}
+          <label htmlFor="ImageUpload" className="text-black underline cursor-pointer hover:text-[#639eb0] my-3">Upload your photo </label>
+
           </div>
           </div>
 
