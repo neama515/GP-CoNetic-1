@@ -1,3 +1,4 @@
+
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
@@ -12,7 +13,6 @@ import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
 import UserContext from './Components/UserContext/UserContext';
-import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
 
 function App() {
 
@@ -28,13 +28,16 @@ function App() {
     ]}
   
    
-])
-
-return <UserContext>
-      <RouterProvider router={router}> </RouterProvider>
-    </UserContext>
+  ])
   
-;
+  return (
+    <>
+    <UserContext>
+    <RouterProvider router={router}> </RouterProvider>
+    <ToastContainer/>
+    </UserContext>
+    </>
+  )
 }
 
-export default App
+export default App
