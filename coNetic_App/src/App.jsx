@@ -12,6 +12,8 @@ import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
 import UserContext from './Components/UserContext/UserContext';
+import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
+import { ToastContainer } from 'react-toastify';
 
 function App() {
 
