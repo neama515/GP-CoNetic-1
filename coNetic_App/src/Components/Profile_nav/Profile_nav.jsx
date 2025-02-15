@@ -1,10 +1,18 @@
 import { Button, Card } from "flowbite-react";
-import React from "react";
+import React ,{useContext} from "react";
 import styles from "../../CSS/Profile.module.scss";
 import profile from "../../Images/profilePic.jpg";
 import { Avatar, Dropdown, Navbar } from "flowbite-react";
-
+import { usercontext } from "../../Components/UserContext/UserContext";
+import {  useNavigate } from "react-router-dom";
 export default function Profile_nav() {
+    let { setToken, token } = useContext(usercontext);
+let navigate=useNavigate()
+  function logout() {
+    localStorage.removeItem("token")
+    setToken(null)
+    navigate("/signin")
+  }
   return (
     <div>
       <nav
@@ -28,8 +36,8 @@ export default function Profile_nav() {
               <a href="/profile">Profile</a>
             </Dropdown.Item>
             <Dropdown.Divider />
-            <Dropdown.Item className="rounded-sm">
-              <a href="/signin">Sign out</a>
+            <Dropdown.Item className="rounded-sm" onClick={logout}>
+              Sign out
             </Dropdown.Item>
           </Dropdown>
           {/* <Navbar.Toggle /> */}

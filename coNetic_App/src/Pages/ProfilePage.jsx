@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import profile from "../Images/profilePic.jpg";
 import Logo from "../Images/Logo.jpg";
 import { Button } from "flowbite-react";
@@ -10,6 +10,8 @@ import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
 import axios from "axios";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
+import { usercontext } from "../Components/UserContext/UserContext";
+import { Navigate } from "react-router-dom";
 export default function ProfilePage() {
   //  const [openModal, setOpenModal] = useState(true);
   //  const [modalSize, setModalSize] = useState < string > "md";
@@ -29,6 +31,7 @@ async function getProfile() {
   console.log(res);
 }
 getProfile();
+
   return (
     <>
       <Profile_nav />
