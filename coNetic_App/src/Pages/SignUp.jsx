@@ -1,15 +1,18 @@
  "use client";
 import styles from '../CSS/Authenticate/SignPages.module.scss';
-import React, { useState } from "react";
+import React, { useState ,useContext } from "react";
 import { FaEye, FaEyeSlash,FaSpinner } from "react-icons/fa"; // Import eye icons
 import { Link, useNavigate} from "react-router-dom";
 import { useFormik } from 'formik';
 import axios from 'axios';
 import * as Yup from 'yup';
 import "@fortawesome/fontawesome-free/css/all.min.css"
+import usercontext from "../Components/UserContext/UserContext";
 
 
 export default function SignUp() {
+  let {setToken} = useContext(usercontext);
+  
         // State to toggle password visibility
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading,setIsLoading] =useState(false)
@@ -22,6 +25,8 @@ export default function SignUp() {
     try {
         let { data } = await axios.post(`http://localhost:5017/api/Account/register`, values);
         console.log("API Response:", data); // Log the response
+        setToken(res.data.token);
+        localStorage.setItem("token", res.data.token);
         navigate("/");
     } catch (error) {
         console.error("API Error:", error.response?.data); // Log error response

@@ -8,11 +8,27 @@ import { MdOutlineFileDownload } from "react-icons/md";
 import styles from "../CSS/Profile.module.scss";
 import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
+import axios from "axios";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
-
 export default function ProfilePage() {
   //  const [openModal, setOpenModal] = useState(true);
   //  const [modalSize, setModalSize] = useState < string > "md";
+const [openModal, setOpenModal] = useState(false);
+const [openModal1, setOpenModal1] = useState(false);
+async function getProfile() {
+  //setIsLoading(true);
+  let { data } = await axios
+    .get(`http://localhost:5017/api/Profile/GetProfile`)
+    .then((res) => {
+      console.log(res.data);
+    })
+    .catch((res) => {
+      console.log(res);
+    });
+  console.log(data);
+  console.log(res);
+}
+getProfile();
   return (
     <>
       <Profile_nav />
@@ -41,11 +57,33 @@ export default function ProfilePage() {
                 Skills
               </h5>
               <a
+                onClick={() => setOpenModal(true)}
                 href="#"
-                className={`text-sm font-medium text-cyan-600 hover:underline dark:text-cyan-500 ${styles.profile_a}`}
+                className={`text-sm font-medium  hover:underline dark:text-cyan-500 ${styles.profile_a}`}
               >
                 View all
               </a>
+              <Modal show={openModal} onClose={() => setOpenModal(false)}>
+                <Modal.Header>Skills</Modal.Header>
+                <Modal.Body>
+                  <div className="space-y-6">
+                    <p className="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+                      With less than a month to go before the European Union
+                      enacts new consumer privacy laws for its citizens,
+                      companies around the world are updating their terms of
+                      service agreements to comply.
+                    </p>
+                    <p className="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+                      The European Union’s General Data Protection Regulation
+                      (G.D.P.R.) goes into effect on May 25 and is meant to
+                      ensure a common set of data rights in the European Union.
+                      It requires organizations to notify users as soon as
+                      possible of high-risk data breaches that could personally
+                      affect them.
+                    </p>
+                  </div>
+                </Modal.Body>
+              </Modal>
             </div>
             <div className="flow-root overflow-hidden">
               <ul className="divide-y divide-gray-200 dark:divide-gray-700 overflow-hidden">
@@ -115,11 +153,27 @@ export default function ProfilePage() {
                   Experience
                 </h5>
                 <a
+                  onClick={() => setOpenModal1(true)}
                   href="#"
-                  className={`text-sm font-medium text-cyan-600 hover:underline dark:text-cyan-500 ${styles.profile_a}`}
+                  className={`text-sm font-medium  hover:underline dark:text-cyan-500 ${styles.profile_a}`}
                 >
                   View all
                 </a>
+                <Modal show={openModal1} onClose={() => setOpenModal1(false)}>
+                  <Modal.Header>Experience</Modal.Header>
+                  <Modal.Body>
+                    <div className="space-y-6">
+                      <p className="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+                        exper
+                      </p>
+                      <p className="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+                        The European Union’s General Data Protection Regulation
+                        (G.D.P.R.) goes into effect on May 25 and is meant to
+                        ensure a c
+                      </p>
+                    </div>
+                  </Modal.Body>
+                </Modal>
               </div>
               <ul className="grid grid-cols-2">
                 <li className="py-3 sm:py-4">
@@ -225,7 +279,7 @@ export default function ProfilePage() {
             <ul>
               <li className="py-2  flex">
                 <i
-                  class={`fa-brands fa-google pr-2 ${styles.profile_li_i}`}
+                  className={`fa-brands fa-google pr-2 ${styles.profile_li_i}`}
                 ></i>
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
@@ -248,7 +302,7 @@ export default function ProfilePage() {
                 </div>
               </li>
               <li className="py-2  flex">
-                <i class={`fa-solid fa-phone pr-2 ${styles.profile_li_i}`}></i>{" "}
+                <i className={`fa-solid fa-phone pr-2 ${styles.profile_li_i}`}></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
@@ -259,7 +313,7 @@ export default function ProfilePage() {
               </li>
               <li className="py-2  flex">
                 <i
-                  class={`fa-solid fa-location-dot pr-2 ${styles.profile_li_i}`}
+                  className={`fa-solid fa-location-dot pr-2 ${styles.profile_li_i}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
@@ -278,13 +332,12 @@ export default function ProfilePage() {
               >
                 Links
               </h5>
-              
             </div>
             <ul className="overflow-hidden">
               {" "}
               <li className="py-2  flex">
                 <i
-                  class={`fa-brands fa-linkedin pr-2 ${styles.profile_li_i_linked}`}
+                  className={`fa-brands fa-linkedin pr-2 ${styles.profile_li_i_linked}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
@@ -296,7 +349,7 @@ export default function ProfilePage() {
               </li>
               <li className="py-2  flex">
                 <i
-                  class={`fa-brands fa-square-github pr-2 ${styles.profile_li_i_git}`}
+                  className={`fa-brands fa-square-github pr-2 ${styles.profile_li_i_git}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
@@ -319,7 +372,7 @@ export default function ProfilePage() {
             <ul className="overflow-hidden">
               {" "}
               <li className="py-2  flex">
-                <i class={`fa-regular fa-eye pr-2 ${styles.profile_li_i}`}></i>{" "}
+                <i className={`fa-regular fa-eye pr-2 ${styles.profile_li_i}`}></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
@@ -330,7 +383,7 @@ export default function ProfilePage() {
               </li>
               <li className="py-2  flex">
                 <i
-                  class={`fa-solid fa-download pr-2 ${styles.profile_li_i}`}
+                  className={`fa-solid fa-download pr-2 ${styles.profile_li_i}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
