@@ -14,6 +14,7 @@ import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
 import Usercontext from './Components/UserContext/UserContext';
 import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
 import { ToastContainer } from 'react-toastify';
+import AddInformation from './Pages/AddInformation/AddInformation';
 
 function App() {
 
@@ -22,6 +23,7 @@ function App() {
     { path: "/signin", element: <SignIn /> },
     { path: "/profile", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
     { path: "/signup", element: <SignUp /> },
+    { path: "/addinfo", element: <AddInformation /> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },

@@ -25,9 +25,9 @@ export default function SignUp() {
     try {
         let { data } = await axios.post(`http://localhost:5017/api/Account/register`, values);
         console.log("API Response:", data); // Log the response
-        setToken(res.data.token);
-        localStorage.setItem("token", res.data.token);
-        navigate("/");
+        setToken(data.token);
+        localStorage.setItem('token', data.token);
+        navigate("/addinfo");
     } catch (error) {
         console.error("API Error:", error.response?.data); // Log error response
         setErrorApi(JSON.stringify(error.response?.data) || "An error occurred");
@@ -100,10 +100,9 @@ export default function SignUp() {
           {/* Full Name */}
           <div>
             <label htmlFor="fullname" className={styles.label}>Full Name</label>
-       
             <input
              name="fullname"
-            id="fullname"
+             id="fullname"
               type="text"
               placeholder="Enter your name"
               className="inputField_pass  "

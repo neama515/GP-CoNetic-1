@@ -90,14 +90,14 @@ body{
 }
 
 .outline_btn{
-  @include btn(219px, 62px, $black,$white , $header4, $grey200 , $grey100)
+  @include btn(119px, 62px, $black,$white , $header4, $grey200 , $grey100)
   
 }
 
 .sign_btn{
   @include btn(395px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
 }
-.edit-btn{
+.edit_btn{
   @include btn(219px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
 
 }
@@ -114,46 +114,6 @@ body{
   @include btn(167px, 50px, $white, $blue400, $header4, transparent, $blue300);
 }
 
-
-
-//Input Fields
-// @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive){
-//   font-family: $primary_font;
-//   border-radius: 10px;
-//   width: $width;
-//   height:$height;
-//   color: $color;
-//   background-color: $bg;
-//   font-size: $paragraph;
-//   font-weight: 400;
-//   border: 1px solid $border;
-//   cursor: pointer;
-//   padding-left: 20px;
-//   margin-top: 4px;
-  
-
-//   &::placeholder{
-//     color: $grey200;
-//     font-size: $copyRightText;
-//   }
-
-//   &:hover{
-//     transition: 0.04s ease-out;
-//     transition-delay: 0.04s;
-//     background-color: $bgHover;
-//   }
-
-//   &:focus{
-//     cursor:text;
-//     background-color: #{$bgActive};
-//   border-radius: 10px;
-
-//     border:  2px solid black;
-
-    
-//   }
-
-// }
 
 // Input Fields
 @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive) {
@@ -282,4 +242,17 @@ body{
   width: 100px;
   height: 100px;
   border-radius: 50%;
+}
+.InfoPlus{
+  font-size: $paragraph;
+  font-weight: bold;
+  color: $blue400;
+  padding-right: 5px;
+
+}
+.Infolabel{
+  font-size: $helperText;
+  font-weight: bold;
+  color: $grey500;
+  padding-left:2px;
 }
