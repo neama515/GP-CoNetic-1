@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import profile from "../Images/profilePic.jpg";
 import Logo from "../Images/Logo.jpg";
 import { Button } from "flowbite-react";
@@ -10,28 +10,31 @@ import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
 import axios from "axios";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
-import { usercontext } from "../Components/UserContext/UserContext";
+import { userContext } from "../Components/UserContext/UserContext";
 import { Navigate } from "react-router-dom";
 export default function ProfilePage() {
-  //  const [openModal, setOpenModal] = useState(true);
-  //  const [modalSize, setModalSize] = useState < string > "md";
+    let {setToken} = useContext(userContext);
+  
 const [openModal, setOpenModal] = useState(false);
 const [openModal1, setOpenModal1] = useState(false);
 async function getProfile() {
-  //setIsLoading(true);
-  let { data } = await axios
-    .get(`http://localhost:5017/api/Profile/GetProfile`)
-    .then((res) => {
-      console.log(res.data);
-    })
-    .catch((res) => {
-      console.log(res);
-    });
-  console.log(data);
-  console.log(res);
+ function profileInfo(){
+   axios
+     .get(`http://localhost:5017/api/Profile/GetProfile`)
+     .then((res) => {
+       console.log(res);
+     })
+     .catch((res) => {
+       console.log(res);
+     });
+  
+ }
+ useEffect(()=>{
+profileInfo();
+ },[])
 }
-getProfile();
 
+getProfile();
   return (
     <>
       <Profile_nav />
