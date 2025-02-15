@@ -1,10 +1,12 @@
 import React, { createContext, useState ,useContext, useEffect} from 'react'
-export let usercontext= createContext();
-export default function UserContext({children}) {
+export let userContext= createContext();
+export default function UserContext({ children }) {
+  console.log(children);
+  
     const[token,setToken]=useState(localStorage.getItem("token"));
     
-  return <usercontext.Provider value={{token,setToken}}>
-{children}
-  </usercontext.Provider>
+  return <userContext.Provider value={{token,setToken}}>
+       { children }
+  </userContext.Provider>
   
 }
