@@ -7,7 +7,6 @@ import { createBrowserRouter,RouterProvider } from 'react-router-dom';
 import { Button } from "flowbite-react";
 import SignUp from './Pages/SignUp';
 import SignIn from './Pages/SignIn';
-
 import ProfilePage from './Pages/ProfilePage';
 import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
