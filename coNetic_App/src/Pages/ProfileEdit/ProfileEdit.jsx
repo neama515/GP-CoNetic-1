@@ -5,142 +5,160 @@ import axios from 'axios';
 import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 import { toast } from 'react-toastify';
 import {usercontext} from "../../Components/UserContext/UserContext";
-
-// import { WithContext as ReactTagInput } from 'react-tag-input';
+import Profile_nav from "../../Components/Profile_nav/Profile_nav";
 
 export default function ProfileEdit() {
     let {setToken} = useContext(usercontext);
     let token = localStorage.getItem("token");
-          
+ 
     function saveChangesHandle(formValues) {    
         const formData = new FormData();
+
+        formData.append("fullName", formValues.FullName);
+        formData.append("jobRole", formValues.JobRole);
+        formData.append("gender", formValues.Gender);
+        formData.append("birthDate", formValues.BirthDate);
+        formData.append("phoneNumber", formValues.PhoneNumber);
+        formData.append("aboutMe", formValues.AboutMe);
+        formData.append("country", formValues.Country);
+        formData.append("city", formValues.City);
+        formData.append("language", formValues.Language);
+        formData.append("linkedIn", formValues.linkedIn);
+        formData.append("github", formValues.Github);
+        formData.append("protofilo", formValues.Protofilo);
     
-        Object.keys(formValues).forEach(key => {
-            if (key === "Skills") {
-                formValues.Skills.forEach((skill, index) => {
-                    formData.append(`Skills[${index}]`, skill);
-                });
-            } else if (key === "Experiences") {
-                formValues.Experiences.forEach((experience, index) => {
-                    Object.keys(experience).forEach(expKey => {
-                        formData.append(`Experiences[${index}][${expKey}]`, experience[expKey]);
-                    });
-                });
-            } else if (key === "Image" || key === "CVFile") {
-                if (formValues[key]) {
-                    formData.append(key, formValues[key]);
-                }
-            } else {
-                formData.append(key, formValues[key]);
+        if (formValues.Image instanceof File) { 
+            formData.append("image", formValues.Image); 
+        }
+        if (formValues.CVFile instanceof File) { 
+            formData.append("cvFile", formValues.CVFile); 
+        }
+        console.log("Final FormData to API:", [...formData.entries()]);
+            
+        formValues.Skills.forEach((skill, index) => {
+            if (skill) { 
+                formData.append(`skills[${index}][name]`, skill);
             }
         });
     
-    
-        axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
-            headers: {
-                'Authorization': `Bearer ${token}` 
+        formValues.Experiences.forEach((exp, index) => {
+            if (exp.experienceName && exp.experienceTitle && exp.ExperiencestartDate && exp.experienceEndDate) {
+                formData.append(`experiences[${index}][name]`, exp.experienceName);
+                formData.append(`experiences[${index}][title]`, exp.experienceTitle);
+                formData.append(`experiences[${index}][startDate]`, exp.ExperiencestartDate);
+                formData.append(`experiences[${index}][endDate]`, exp.experienceEndDate);
+            } else {
+                console.warn(`Skipping empty experience at index ${index}`);
             }
+        });
+    
+       
+        axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
+            headers: { 'Authorization': `Bearer ${token}` }
         })
         .then((res) => {
+            console.log(res.data);
+            
             setToken(token);
-            console.log(res);
             toast.success("Profile updated successfully!");
         })
         .catch((err) => {
             if (err.response) {
-                console.error("Response Data:", err.response.data);  
-                toast.error(`Error: ${err.response.data}`);}
+                console.error("Response Data:", err.response.data);
+                toast.error(`Error: ${JSON.stringify(err.response.data.errors)}`);
+            }
         });
     }
-   
-const validationSchema = Yup.object({
-    FullName: Yup.string()
-    .required("Full Name is required"),
-
-JobRole: Yup.string()
-    .required("Job Role is required"),
-
-Gender: Yup.number()
-    .oneOf([0, 1], "Invalid gender selection") // 0 = Male, 1 = Female
-    .required("Gender is required"),
-
-BirthDate: Yup.date()
-    .required("Birth Date is required")
-    .typeError("Invalid Birth Date format (YYYY-MM-DD)"),
-
-PhoneNumber: Yup.string()
-    .matches(/^01[1250][0-9]{8}$/, "Phone number must be a valid Egyptian number")
-    .nullable(),
-
-AboutMe: Yup.string()
-    .max(500, "About Me must be less than 500 characters")
-    .nullable(),
-
-Country: Yup.string()
-    .required("Country is required"),
-
-City: Yup.string()
-    .required("City is required"),
-
-Language: Yup.string().nullable(),
-
-linkedIn:  Yup.string()
-          .url("Invalid Linkedin URL")
-          .nullable(),
-
-Github: Yup.string()
-    .url("Invalid Github URL")
-    .nullable(),
-
-Protofilo: Yup.string()
-    .url("Invalid Protofilo URL")
-    .nullable(),
-
-Password: Yup.string()
-    .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
-        "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
-    )
-    .nullable(),
-
-ConfirmPassword: Yup.string()
-    .oneOf([Yup.ref("Password"), null], "Passwords do not match")
-    .nullable(),
-
-Image: Yup.mixed()
-    .nullable()
-    .test(
-        "fileType",
-        "Only image files are allowed",
-        (value) => !value || (value && ["image/jpeg", "image/png"].includes(value.type))
-    ),
-
-CVFile: Yup.mixed()
-    .nullable()
-    .test(
-        "fileType",
-        "Only PDF files are allowed",
-        (value) => !value || (value && value.type === "application/pdf")
-    ),
-
-Experiences: Yup.array()
+    
+  
+    const validationSchema = Yup.object({
+        FullName: Yup.string()
+        .required("Full Name is required"),
+    
+    JobRole: Yup.string()
+        .required("Job Role is required"),
+    
+    Gender: Yup.number()
+        .oneOf([0, 1], "Invalid gender selection") // 0 = Male, 1 = Female
+        .required("Gender is required"),
+    
+    BirthDate: Yup.date()
+        .required("Birth Date is required")
+        .typeError("Invalid Birth Date format (YYYY-MM-DD)"),
+    
+    PhoneNumber: Yup.string()
+        .matches(/^01[1250][0-9]{8}$/, "Phone number must be a valid Egyptian number")
+        .nullable(),
+    
+    AboutMe: Yup.string()
+        .max(500, "About Me must be less than 500 characters")
+        .nullable(),
+    
+    Country: Yup.string()
+        .required("Country is required"),
+    
+    City: Yup.string()
+        .required("City is required"),
+    
+    Language: Yup.string().nullable(),
+    
+    linkedIn:  Yup.string()
+              .url("Invalid Linkedin URL")
+              .nullable(),
+    
+    Github: Yup.string()
+        .url("Invalid Github URL")
+        .nullable(),
+    
+    Protofilo: Yup.string()
+        .url("Invalid Protofilo URL")
+        .nullable(),
+    
+    Password: Yup.string()
+        .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
+            "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
+        )
+        .nullable(),
+    
+    ConfirmPassword: Yup.string()
+        .oneOf([Yup.ref("Password"), null], "Passwords do not match")
+        .nullable(),
+    
+    Image: Yup.mixed()
+        .nullable()
+        .test(
+            "fileType",
+            "Only image files are allowed",
+            (value) => !value || (value && ["image/jpeg", "image/png"].includes(value.type))
+        ),
+    
+    CVFile: Yup.mixed()
+        .nullable()
+        .test(
+            "fileType",
+            "Only PDF files are allowed",
+            (value) => !value || (value && value.type === "application/pdf")
+        ),
+    
+        Experiences: Yup.array()
     .of(
         Yup.object({
-            experienceName: Yup.string().required("Experience Name is required"),
-            experienceTitle: Yup.string().required("Experience Title is required"),
-            ExperiencestartDate: Yup.date().required("Start Date is required"),
+            experienceName: Yup.string(),
+            experienceTitle: Yup.string(),
+            ExperiencestartDate: Yup.date(),
             experienceEndDate: Yup.date()
-                .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
-                .required("End Date is required"),
+            .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
         })
     )
     .min(1, "At least one experience is required"),
 
-Skills: Yup.array()
-    .of(Yup.string().required("Skill is required"))
+    Skills: Yup.array()
+    .of(Yup.string())
     .min(1, "At least one skill is required"),
-    });
 
+        });
+   
     let formik = useFormik({
         initialValues:{
             FullName: "",
@@ -165,55 +183,112 @@ Skills: Yup.array()
         validationSchema,
         onSubmit: saveChangesHandle,
     })
+
+     //handle experience array
     const addExperience = () => {
-      const newExperience = {
-          experienceName: "",
-          experienceTitle: "",
-          ExperiencestartDate: "",
-          experienceEndDate: "",
-      };
-      formik.setFieldValue("Experiences", [...formik.values.Experiences, newExperience]);
-  };
-  const addSkill = () => {
-    const newSkill = ""; 
-    formik.setFieldValue("Skills", [...formik.values.Skills, newSkill]);
-};
+        const newExperience = {
+            experienceName: "",
+            experienceTitle: "",
+            ExperiencestartDate: "",
+            experienceEndDate: "",
+        };
+        formik.setFieldValue("Experiences", [...(formik.values.Experiences || []), newExperience]);
+    };
+
+    //handle skills array
+    const addSkill = () => {
+        formik.setFieldValue("Skills", [...formik.values.Skills, ""]); 
+    };
     
+    // handle profile img
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
         if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            formik.setFieldValue("Image", imageUrl);
+            formik.setFieldValue("Image", file);
         }
     };
+    // handle cvFile 
+    const handleCVUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.type !== "application/pdf") {
+                toast.error("Only PDF files are allowed.");
+                return;
+            }
+            formik.setFieldValue("CVFile", file);
+            formik.setFieldValue("CVFileName", file.name);
+            formik.setFieldValue("CVFileURL", ""); 
+        }
+    };
+    
+    
+    // handle cancel button
     const handleCancel = () => {
         formik.resetForm();
     };
- 
+
     useEffect(() => {
         axios.get(`http://localhost:5017/api/Profile/GetProfile`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: { 'Authorization': `Bearer ${token}` }
         })
         .then((res) => {
-            formik.setValues(res.data);
-            localStorage.setItem("profileData", JSON.stringify(res.data)); 
+            const profileData = res.data;
+            console.log(res.data);
+            
+            formik.setValues({
+                FullName: profileData.fullName || "",
+                JobRole: profileData.jobRole || "",
+                Gender: profileData.gender ?? 0,
+                BirthDate: profileData.birthDate || "",
+                PhoneNumber: profileData.phoneNumber || "",
+                AboutMe: profileData.aboutMe || "",
+                Country: profileData.country || "",
+                City: profileData.city || "",
+                Experiences: Array.isArray(profileData.experiences) && profileData.experiences.length > 0
+                    ? profileData.experiences.map(exp => ({
+                        experienceName: exp.name || "",
+                        experienceTitle: exp.title || "",
+                        ExperiencestartDate: exp.startDate || "",
+                        experienceEndDate: exp.endDate || "",
+                    }))
+                    : [{ experienceName: "", experienceTitle: "", ExperiencestartDate: "", experienceEndDate: "" }], 
+    
+                Skills: Array.isArray(profileData.skills) && profileData.skills.length > 0
+                    ? profileData.skills.map(skill => skill.name || "")
+                    : [""], 
+    
+                Language: profileData.language || "",
+                linkedIn: profileData.linkedIn || "",
+                Github: profileData.github || "",
+                Protofilo: profileData.protofilo || "",
+                Image: profileData.image || "",
+                CVFile: null,
+                CVFileName: profileData.cvFile ? profileData.cvFile.split('/').pop() : "",
+                CVFileURL: profileData.cvFile || "",
+            });
         })
         .catch((err) => {
+            console.log(err);
+            
             console.error("Error fetching profile:", err);
         });
     }, []);
     
-
+    
+    
   return (
+    <>
+    <Profile_nav />
     <div className='container mx-auto px-10 py-5'>
 
         <div className='flex flex-row mb-5 justify-between items-center sm:px-4 md:px-0'>
           <div className="flex flex-col items-center mt-5">
-             <input type="file" onChange={handleImageUpload} id="ImageUpload" hidden />
-             {formik.values.Image && <img src={formik.values.Image} alt="Profile" className={`${style.profileImg} bg-gray-100`} />}
-             <label htmlFor="ImageUpload" className="text-black underline cursor-pointer hover:text-[#639eb0] my-3"> Upload your photo</label>
+          <input type="file" onChange={handleImageUpload} id="ImageUpload" hidden />
+          {formik.values.Image && typeof formik.values.Image === "string" ? (
+          <img src={formik.values.Image} alt="Profile" className={`${style.profileImg} bg-gray-100`} /> ) : formik.values.Image instanceof File ? (
+          <img src={URL.createObjectURL(formik.values.Image)} alt="Profile" className={`${style.profileImg} bg-gray-100`} />) : null}
+          <label htmlFor="ImageUpload" className="text-black underline cursor-pointer hover:text-[#639eb0] my-3">Upload your photo </label>
+
           </div>
           </div>
 
@@ -638,30 +713,53 @@ Skills: Yup.array()
                </div>
 
                <div className="mb-1">
-                 <label htmlFor="CVFile" className={`${style.label}`}>CVFile</label>
-                 <input 
-                 type="file" 
-                 id="CVFile" 
-                 name="CVFile" 
-                 className={`${style.inputField_pass}`}
-                 onChange={(event) => {
-                    const file = event.currentTarget.files[0];
-                    formik.setFieldValue("CVFile", file);
-                }} 
-                onBlur={formik.handleBlur} 
-                />              
-                {formik.touched.CVFile && formik.errors.CVFile && (
-                <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                 <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span className="sr-only">Info</span>
-                <div>
-                <span className="font-medium">{formik.errors.CVFile}</span> 
-                </div>
-               </div>
-          )}
-               </div>
+    <label htmlFor="CVFile" className={`${style.label}`}>Upload CV</label>
+    <input 
+        type="file" 
+        id="CVFile" 
+        name="CVFile" 
+        accept=".pdf"
+        className={`${style.inputField_pass}`} 
+        onChange={handleCVUpload} 
+        onBlur={formik.handleBlur} 
+    />
+
+{formik.values.CVFile && (
+    <div className="mt-2 flex items-center space-x-3">
+        <span className="text-gray-700">{formik.values.CVFileName}</span>
+        <button 
+            type="button" 
+            className="text-red-600 hover:underline" 
+            onClick={() => {
+                formik.setFieldValue("CVFile", null);
+                formik.setFieldValue("CVFileName", "");
+                formik.setFieldValue("CVFileURL", "");
+            }}
+        >
+            Remove
+        </button>
+    </div>
+)}
+
+
+    {formik.values.CVFileURL && !formik.values.CVFile && (
+        <div className="mt-2">
+            <a 
+                href={formik.values.CVFileURL} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="text-blue-600 hover:underline"
+            >
+                Download CV
+            </a>
+        </div>
+    )}
+
+    {formik.touched.CVFile && formik.errors.CVFile && (
+        <div className="text-red-600 text-sm">{formik.errors.CVFile}</div>
+    )}
+</div>
+
              </div>
             </div>
             <div className='my-10 flex justify-center items-center sm:flex-col md:flex-row'>
@@ -672,6 +770,8 @@ Skills: Yup.array()
             </div>
         </div>
     </div>
+    </>
   )
+ 
 }
 
