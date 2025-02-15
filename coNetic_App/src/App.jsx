@@ -1,3 +1,4 @@
+
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
@@ -11,7 +12,6 @@ import ProfilePage from './Pages/ProfilePage';
 import Layout from './Components/Layout/Layout';
 import Home from './Components/Home/Home';
 import ProfileEdit from './Pages/ProfileEdit/ProfileEdit';
-import { ToastContainer } from 'react-toastify';
 
 function App() {
 
@@ -27,15 +27,14 @@ function App() {
       // {path:"*",element:<Notfound/>},
     ]}
    
-])
+  ])
+  
+  return (
+    <>
+    <RouterProvider router={router}> </RouterProvider>
 
-return (
-  <>
-  <RouterProvider router={router}> </RouterProvider>
-  <ToastContainer />
-
-  </>
-)
+    </>
+  )
 }
 
-export default App
+export default App
