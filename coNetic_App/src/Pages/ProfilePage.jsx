@@ -30,7 +30,6 @@ export default function ProfilePage() {
           console.log(res.data);
 
           setObj(res.data);
-          
         })
         .catch((res) => {
           console.log(res);
@@ -237,14 +236,14 @@ export default function ProfilePage() {
                   className={`fa-regular fa-calendar-days pr-2 ${styles.profile_li_i}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
-                    {obj?.birthDate && obj?.city ? (
-                      <p>{obj.birthDate + "-" + obj.city}</p>
-                    ) : (
-                      <a href="/ProfileEdit" className="flex items-center">
-                        <i className="fa-solid fa-plus flex self-center"></i>{" "}
-                        Add your Birthdate
-                      </a>
-                    )}
+                  {obj?.birthDate && obj?.city ? (
+                    <p>{obj.birthDate + "-" + obj.city}</p>
+                  ) : (
+                    <a href="/ProfileEdit" className="flex items-center">
+                      <i className="fa-solid fa-plus flex self-center"></i> Add
+                      your Birthdate
+                    </a>
+                  )}
                 </div>
               </li>
               <li className="py-2  flex  items-center">
@@ -299,9 +298,14 @@ export default function ProfilePage() {
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                      LinkedIn
-                    </p>
+                    {obj?.linkedIn ? (
+                      <p>{obj.linkedIn}</p>
+                    ) : (
+                      <a href="/ProfileEdit" className="flex items-center">
+                        <i className="fa-solid fa-plus flex self-center"></i>{" "}
+                        Add your LinkedIn
+                      </a>
+                    )}{" "}
                   </div>
                 </div>
               </li>
@@ -311,9 +315,14 @@ export default function ProfilePage() {
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white ">
-                      Github
-                    </p>
+                    {obj?.github ? (
+                      <p>{obj.github}</p>
+                    ) : (
+                      <a href="/ProfileEdit" className="flex items-center">
+                        <i className="fa-solid fa-plus flex self-center"></i>{" "}
+                        Add your LinkedIn
+                      </a>
+                    )}{" "}
                   </div>
                 </div>
               </li>
