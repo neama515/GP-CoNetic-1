@@ -3,10 +3,10 @@ import React ,{useContext} from "react";
 import styles from "../../CSS/Profile.module.scss";
 import profile from "../../Images/profilePic.jpg";
 import { Avatar, Dropdown, Navbar } from "flowbite-react";
-import { usercontext } from "../../Components/UserContext/UserContext";
+import { userContext } from "../../Components/UserContext/UserContext";
 import {  useNavigate } from "react-router-dom";
 export default function Profile_nav() {
-    let { setToken, token } = useContext(usercontext);
+    let { setToken, token } = useContext(userContext);
 let navigate=useNavigate()
   function logout() {
     localStorage.removeItem("token")
