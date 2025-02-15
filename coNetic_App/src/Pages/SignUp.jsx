@@ -30,11 +30,13 @@ export default function SignUp() {
         navigate("/");
     } catch (error) {
         console.error("API Error:", error.response?.data); // Log error response
-        setErrorApi(error.response?.data || "An error occurred");
+        setErrorApi(JSON.stringify(error.response?.data) || "An error occurred");
+
     } finally {
         setIsLoading(false); 
     }
 }
+
 
   let validationSchema = Yup.object().shape({
     fullname: Yup.string()
@@ -63,7 +65,10 @@ export default function SignUp() {
     onSubmit: handleRegister,
   });
 
-
+//   const HandleGoogle = (e) => {
+//     e.preventDefault();
+//     window.location.replace("http://localhost:5017/api/Account/google-login");
+// };
 
   return (
     <>

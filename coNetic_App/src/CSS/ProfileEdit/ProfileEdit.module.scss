@@ -159,6 +159,26 @@ body{
    @apply sm:w-[394px] md:w-[calc(394px+394px+40px)];
 
 }
+.skillInputField{
+  background-color:#87C2D4;
+  margin: 7px;
+  padding: 7px;
+  display: block;
+  width: fit-content;
+  border-radius: 5px;
+}
+.removeButton{
+  color: black;
+  margin-left: 10px;
+}
+.tagInput {
+  width: 828px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  outline: none;
+}
 
 /* labels */
 
@@ -170,7 +190,7 @@ body{
 }
 
 .profileImg {
-  width: 100px;
-  height: 100px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
 }

@@ -41,6 +41,7 @@ export default function SignIn() {
       });
     console.log(data);
   }
+  
 
   let validation = Yup.object().shape({
     email: Yup.string().email("Email is invalid").required(),
