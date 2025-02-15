@@ -7,11 +7,11 @@ import { useFormik } from 'formik';
 import axios from 'axios';
 import * as Yup from 'yup';
 import "@fortawesome/fontawesome-free/css/all.min.css"
-import userContext from "../Components/UserContext/UserContext";
+import {usercontext} from "../Components/UserContext/UserContext";
 
 
 export default function SignUp() {
-  let {setToken} = useContext(userContext);
+  let {setToken} = useContext(usercontext);
   
         // State to toggle password visibility
   const [showPassword, setShowPassword] = useState(false);

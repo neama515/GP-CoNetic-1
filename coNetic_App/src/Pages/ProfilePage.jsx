@@ -10,10 +10,10 @@ import { Modal, Select } from "flowbite-react";
 import { useState } from "react";
 import axios from "axios";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
-import { userContext } from "../Components/UserContext/UserContext";
+import { usercontext } from "../Components/UserContext/UserContext";
 import { Navigate } from "react-router-dom";
 export default function ProfilePage() {
-    let {setToken} = useContext(userContext);
+    let {setToken} = useContext(usercontext);
   
 const [openModal, setOpenModal] = useState(false);
 const [openModal1, setOpenModal1] = useState(false);
