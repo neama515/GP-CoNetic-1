@@ -5,142 +5,155 @@ import axios from 'axios';
 import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 import { toast } from 'react-toastify';
 import {usercontext} from "../../Components/UserContext/UserContext";
-
-// import { WithContext as ReactTagInput } from 'react-tag-input';
+import Profile_nav from "../../Components/Profile_nav/Profile_nav";
 
 export default function ProfileEdit() {
     let {setToken} = useContext(usercontext);
     let token = localStorage.getItem("token");
-          
+ 
     function saveChangesHandle(formValues) {    
         const formData = new FormData();
     
-        Object.keys(formValues).forEach(key => {
-            if (key === "Skills") {
-                formValues.Skills.forEach((skill, index) => {
-                    formData.append(`Skills[${index}]`, skill);
-                });
-            } else if (key === "Experiences") {
-                formValues.Experiences.forEach((experience, index) => {
-                    Object.keys(experience).forEach(expKey => {
-                        formData.append(`Experiences[${index}][${expKey}]`, experience[expKey]);
-                    });
-                });
-            } else if (key === "Image" || key === "CVFile") {
-                if (formValues[key]) {
-                    formData.append(key, formValues[key]);
-                }
-            } else {
-                formData.append(key, formValues[key]);
+        formData.append("fullName", formValues.FullName);
+        formData.append("jobRole", formValues.JobRole);
+        formData.append("gender", formValues.Gender);
+        formData.append("birthDate", formValues.BirthDate);
+        formData.append("phoneNumber", formValues.PhoneNumber);
+        formData.append("aboutMe", formValues.AboutMe);
+        formData.append("country", formValues.Country);
+        formData.append("city", formValues.City);
+        formData.append("language", formValues.Language);
+        formData.append("linkedIn", formValues.linkedIn);
+        formData.append("github", formValues.Github);
+        formData.append("protofilo", formValues.Protofilo);
+    
+        if (formValues.Image) formData.append("image", formValues.Image);
+        if (formValues.CVFile) formData.append("cvFile", formValues.CVFile);
+    
+        formValues.Skills.forEach((skill, index) => {
+            if (skill) { 
+                formData.append(`skills[${index}][name]`, skill);
             }
         });
     
-    
-        axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
-            headers: {
-                'Authorization': `Bearer ${token}` 
+        formValues.Experiences.forEach((exp, index) => {
+            if (exp.experienceName && exp.experienceTitle && exp.ExperiencestartDate && exp.experienceEndDate) {
+                formData.append(`experiences[${index}][name]`, exp.experienceName);
+                formData.append(`experiences[${index}][title]`, exp.experienceTitle);
+                formData.append(`experiences[${index}][startDate]`, exp.ExperiencestartDate);
+                formData.append(`experiences[${index}][endDate]`, exp.experienceEndDate);
+            } else {
+                console.warn(`Skipping empty experience at index ${index}`);
             }
+        });
+    
+       
+        axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
+            headers: { 'Authorization': `Bearer ${token}` }
         })
         .then((res) => {
+            console.log(res.data);
+            
             setToken(token);
-            console.log(res);
             toast.success("Profile updated successfully!");
         })
         .catch((err) => {
             if (err.response) {
-                console.error("Response Data:", err.response.data);  
-                toast.error(`Error: ${err.response.data}`);}
+                console.error("Response Data:", err.response.data);
+                toast.error(`Error: ${JSON.stringify(err.response.data.errors)}`);
+            }
         });
     }
-   
-const validationSchema = Yup.object({
-    FullName: Yup.string()
-    .required("Full Name is required"),
-
-JobRole: Yup.string()
-    .required("Job Role is required"),
-
-Gender: Yup.number()
-    .oneOf([0, 1], "Invalid gender selection") // 0 = Male, 1 = Female
-    .required("Gender is required"),
-
-BirthDate: Yup.date()
-    .required("Birth Date is required")
-    .typeError("Invalid Birth Date format (YYYY-MM-DD)"),
-
-PhoneNumber: Yup.string()
-    .matches(/^01[1250][0-9]{8}$/, "Phone number must be a valid Egyptian number")
-    .nullable(),
-
-AboutMe: Yup.string()
-    .max(500, "About Me must be less than 500 characters")
-    .nullable(),
-
-Country: Yup.string()
-    .required("Country is required"),
-
-City: Yup.string()
-    .required("City is required"),
-
-Language: Yup.string().nullable(),
-
-linkedIn:  Yup.string()
-          .url("Invalid Linkedin URL")
-          .nullable(),
-
-Github: Yup.string()
-    .url("Invalid Github URL")
-    .nullable(),
-
-Protofilo: Yup.string()
-    .url("Invalid Protofilo URL")
-    .nullable(),
-
-Password: Yup.string()
-    .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
-        "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
-    )
-    .nullable(),
-
-ConfirmPassword: Yup.string()
-    .oneOf([Yup.ref("Password"), null], "Passwords do not match")
-    .nullable(),
-
-Image: Yup.mixed()
-    .nullable()
-    .test(
-        "fileType",
-        "Only image files are allowed",
-        (value) => !value || (value && ["image/jpeg", "image/png"].includes(value.type))
-    ),
-
-CVFile: Yup.mixed()
-    .nullable()
-    .test(
-        "fileType",
-        "Only PDF files are allowed",
-        (value) => !value || (value && value.type === "application/pdf")
-    ),
-
-Experiences: Yup.array()
+    
+  
+    const validationSchema = Yup.object({
+        FullName: Yup.string()
+        .required("Full Name is required"),
+    
+    JobRole: Yup.string()
+        .required("Job Role is required"),
+    
+    Gender: Yup.number()
+        .oneOf([0, 1], "Invalid gender selection") // 0 = Male, 1 = Female
+        .required("Gender is required"),
+    
+    BirthDate: Yup.date()
+        .required("Birth Date is required")
+        .typeError("Invalid Birth Date format (YYYY-MM-DD)"),
+    
+    PhoneNumber: Yup.string()
+        .matches(/^01[1250][0-9]{8}$/, "Phone number must be a valid Egyptian number")
+        .nullable(),
+    
+    AboutMe: Yup.string()
+        .max(500, "About Me must be less than 500 characters")
+        .nullable(),
+    
+    Country: Yup.string()
+        .required("Country is required"),
+    
+    City: Yup.string()
+        .required("City is required"),
+    
+    Language: Yup.string().nullable(),
+    
+    linkedIn:  Yup.string()
+              .url("Invalid Linkedin URL")
+              .nullable(),
+    
+    Github: Yup.string()
+        .url("Invalid Github URL")
+        .nullable(),
+    
+    Protofilo: Yup.string()
+        .url("Invalid Protofilo URL")
+        .nullable(),
+    
+    Password: Yup.string()
+        .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
+            "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
+        )
+        .nullable(),
+    
+    ConfirmPassword: Yup.string()
+        .oneOf([Yup.ref("Password"), null], "Passwords do not match")
+        .nullable(),
+    
+    Image: Yup.mixed()
+        .nullable()
+        .test(
+            "fileType",
+            "Only image files are allowed",
+            (value) => !value || (value && ["image/jpeg", "image/png"].includes(value.type))
+        ),
+    
+    CVFile: Yup.mixed()
+        .nullable()
+        .test(
+            "fileType",
+            "Only PDF files are allowed",
+            (value) => !value || (value && value.type === "application/pdf")
+        ),
+    
+        Experiences: Yup.array()
     .of(
         Yup.object({
-            experienceName: Yup.string().required("Experience Name is required"),
-            experienceTitle: Yup.string().required("Experience Title is required"),
-            ExperiencestartDate: Yup.date().required("Start Date is required"),
+            experienceName: Yup.string(),
+            experienceTitle: Yup.string(),
+            ExperiencestartDate: Yup.date(),
             experienceEndDate: Yup.date()
-                .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
-                .required("End Date is required"),
+            .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
         })
     )
     .min(1, "At least one experience is required"),
 
-Skills: Yup.array()
-    .of(Yup.string().required("Skill is required"))
+    Skills: Yup.array()
+    .of(Yup.string())
     .min(1, "At least one skill is required"),
-    });
 
+        });
+   
     let formik = useFormik({
         initialValues:{
             FullName: "",
@@ -165,20 +178,24 @@ Skills: Yup.array()
         validationSchema,
         onSubmit: saveChangesHandle,
     })
+
+     //handle experience array
     const addExperience = () => {
-      const newExperience = {
-          experienceName: "",
-          experienceTitle: "",
-          ExperiencestartDate: "",
-          experienceEndDate: "",
-      };
-      formik.setFieldValue("Experiences", [...formik.values.Experiences, newExperience]);
-  };
-  const addSkill = () => {
-    const newSkill = ""; 
-    formik.setFieldValue("Skills", [...formik.values.Skills, newSkill]);
-};
+        const newExperience = {
+            experienceName: "",
+            experienceTitle: "",
+            ExperiencestartDate: "",
+            experienceEndDate: "",
+        };
+        formik.setFieldValue("Experiences", [...(formik.values.Experiences || []), newExperience]);
+    };
+
+    //handle skills array
+    const addSkill = () => {
+        formik.setFieldValue("Skills", [...formik.values.Skills, ""]); 
+    };
     
+    // handle profile img
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -186,27 +203,62 @@ Skills: Yup.array()
             formik.setFieldValue("Image", imageUrl);
         }
     };
+
+    // handle cancel button
     const handleCancel = () => {
         formik.resetForm();
     };
- 
+
     useEffect(() => {
         axios.get(`http://localhost:5017/api/Profile/GetProfile`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: { 'Authorization': `Bearer ${token}` }
         })
         .then((res) => {
-            formik.setValues(res.data);
-            localStorage.setItem("profileData", JSON.stringify(res.data)); 
+            const profileData = res.data;
+            console.log(res.data);
+            
+            formik.setValues({
+                FullName: profileData.fullName || "",
+                JobRole: profileData.jobRole || "",
+                Gender: profileData.gender ?? 0,
+                BirthDate: profileData.birthDate || "",
+                PhoneNumber: profileData.phoneNumber || "",
+                AboutMe: profileData.aboutMe || "",
+                Country: profileData.country || "",
+                City: profileData.city || "",
+                Experiences: Array.isArray(profileData.experiences) && profileData.experiences.length > 0
+                    ? profileData.experiences.map(exp => ({
+                        experienceName: exp.name || "",
+                        experienceTitle: exp.title || "",
+                        ExperiencestartDate: exp.startDate || "",
+                        experienceEndDate: exp.endDate || "",
+                    }))
+                    : [{ experienceName: "", experienceTitle: "", ExperiencestartDate: "", experienceEndDate: "" }], 
+    
+                Skills: Array.isArray(profileData.skills) && profileData.skills.length > 0
+                    ? profileData.skills.map(skill => skill.name || "")
+                    : [""], 
+    
+                Language: profileData.language || "",
+                linkedIn: profileData.linkedIn || "",
+                Github: profileData.github || "",
+                Protofilo: profileData.protofilo || "",
+                Image: profileData.image || "",
+                CVFile: null,
+            });
         })
         .catch((err) => {
+            console.log(err);
+            
             console.error("Error fetching profile:", err);
         });
     }, []);
     
-
+    
+    
   return (
+    <>
+    <Profile_nav />
     <div className='container mx-auto px-10 py-5'>
 
         <div className='flex flex-row mb-5 justify-between items-center sm:px-4 md:px-0'>
@@ -672,6 +724,8 @@ Skills: Yup.array()
             </div>
         </div>
     </div>
+    </>
   )
+ 
 }
 
