@@ -4,12 +4,12 @@ import * as Yup from 'yup';
 import axios from 'axios';
 import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 import { toast } from 'react-toastify';
-import {usercontext} from "../../Components/UserContext/UserContext";
+import {userContext} from "../../Components/UserContext/UserContext";
 
 // import { WithContext as ReactTagInput } from 'react-tag-input';
 
 export default function ProfileEdit() {
-    let {token,setToken} = useContext(usercontext);
+    let {token,setToken} = useContext(userContext);
     
         
   const saveChangesHandle = (formValues) => {
