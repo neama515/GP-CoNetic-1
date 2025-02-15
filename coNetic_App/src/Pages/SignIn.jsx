@@ -37,9 +37,10 @@ export default function SignIn() {
       });
     console.log(data);
   }
+  
 
   let validation = Yup.object().shape({
-    email: Yup.string().matches("Email is invalid").required(),
+    email: Yup.string().email("Email is invalid").required(),
     password: Yup.string()
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
