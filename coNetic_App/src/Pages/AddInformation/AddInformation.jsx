@@ -19,10 +19,10 @@ export default function AddInformation() {
           const { data } = await axios.post(
             'http://localhost:5017/api/Profile/AddInformation',values,
             {
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                  },
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json", 
+              },
             }
           );  
           console.log('Success:', data);
@@ -39,13 +39,13 @@ export default function AddInformation() {
 
   const formikRegister = useFormik({
     initialValues: {
-      jobRole: '',
-      gender: '',
-      birthDate: '',
-      phoneNumber: '',
-      aboutMe: '',
-      experiences: [{ name: '', title: '', startDate: '', endDate: '' }],
-      skills: [{ name: '' }]
+      jobRole: null,
+      gender: null,
+      birthDate: null,
+      phoneNumber: null,
+      aboutMe: null,
+      experiences: [{ name: null, title: null, startDate: null, endDate: null }],
+      skills: [{ name: null }]
     },
     onSubmit: handleSubmit,
   });
@@ -129,7 +129,7 @@ export default function AddInformation() {
             </button>
           </div>
 
-          {formikRegister.values.experiences.map((experience, index) => (
+          {formikRegister.values.experiences?.map((experience, index) => (
             <div key={index}>
               <input
                 type="text"
@@ -180,7 +180,7 @@ export default function AddInformation() {
               <span className={`${styles.InfoPlus}`}>Add Skills</span><Plus className='text-[#87C2D4]'size={16} />
             </button>
           </div>
-          {formikRegister.values.skills.map((skill, index) => (
+          {formikRegister.values.skills?.map((skill, index) => (
             <input
               key={index}
               type="text"
