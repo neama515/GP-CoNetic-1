@@ -12,9 +12,13 @@ import axios from "axios";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
 import { usercontext } from "../Components/UserContext/UserContext";
 import { Navigate, useNavigate } from "react-router-dom";
+import { Document, Page } from "react-pdf";
+import { saveAs } from "file-saver";
 export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
+    const [Pdf,setPdf] =useState(null)
+
   const [obj, setObj] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
@@ -28,6 +32,8 @@ export default function ProfilePage() {
         .then((res) => {
           setToken(token);
           console.log(res.data);
+setPdf(obj.cvFile)
+console.log(pdf);
 
           setObj(res.data);
         })
@@ -39,6 +45,7 @@ export default function ProfilePage() {
       profileInfo();
     }, []);
   }
+  
 
   getProfile();
   return (
@@ -86,18 +93,23 @@ export default function ProfilePage() {
                 <Modal.Header>Skills</Modal.Header>
                 <Modal.Body>
                   <div className="flow-root overflow-hidden">
-                    <ul className="grid grid-cols-3 place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden">
-                      {obj?.skill ? (
+                    <ul
+                      className={`grid ${
+                        obj?.skills?.length > 0 ? "grid-cols-6" : "grid-cols-1"
+                      } place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden`}
+                    >
+                      {obj?.skills.length > 0 ? (
                         obj?.skills?.map((skill, index) => (
-                          <li className="py-1 px-4 col-span-1">
-                            <p className="truncate text-sm font-medium text-gray-900 dark:text-white w-fit p-2 rounded-full bg-[#93cee0]">
+                          <li className="  col-span-1">
+                            <p className="truncate text-sm px-4 py-2 font-medium text-gray-900 dark:text-white w-fit p-2 rounded-full bg-[#93cee0]">
                               {skill.name}
                             </p>
                           </li>
                         ))
                       ) : (
-                        <a href="/ProfileEdit">
-                          <i className="fa-solid fa-plus"></i> Add skills
+                        <a href="/ProfileEdit" className="flex items-center">
+                          <i className="fa-solid fa-plus flex self-center"></i>{" "}
+                          Add your skills
                         </a>
                       )}
                     </ul>
@@ -106,22 +118,26 @@ export default function ProfilePage() {
               </Modal>
             </div>
             <div className=" overflow-hidden h-full ">
-              {obj?.skill ? (
-                obj?.skills?.map((skill, index) => (
-                  <ul className="grid grid-cols-3 place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden">
-                    {" "}
-                    <li className="py-1 px-4 col-span-1">
-                      <p className="truncate text-sm font-medium text-gray-900 dark:text-white w-fit p-2 rounded-full bg-[#93cee0]">
+              <ul
+                className={`grid ${
+                  obj?.skills?.length > 0 ? "grid-cols-4" : "grid-cols-1"
+                } place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden`}
+              >
+                {obj?.skills.length > 0 ? (
+                  obj?.skills?.map((skill, index) => (
+                    <li className="  col-span-1">
+                      <p className="truncate text-sm px-4 py-2 font-medium text-gray-900 dark:text-white w-fit p-2 rounded-full bg-[#93cee0]">
                         {skill.name}
                       </p>
-                    </li>{" "}
-                  </ul>
-                ))
-              ) : (
-                <a href="/ProfileEdit">
-                  <i className="fa-solid fa-plus"></i> Add skills
-                </a>
-              )}
+                    </li>
+                  ))
+                ) : (
+                  <a href="/ProfileEdit" className="flex items-center">
+                    <i className="fa-solid fa-plus flex self-center"></i> Add
+                    your skills
+                  </a>
+                )}
+              </ul>
             </div>
           </Card>
         </div>
@@ -163,44 +179,83 @@ export default function ProfilePage() {
                   <Modal.Header>Experience</Modal.Header>
                   <Modal.Body>
                     <div className="space-y-6">
-                      <p className="text-base leading-relaxed text-gray-500 dark:text-gray-400">
-                        exper
-                      </p>
-                      <p className="text-base leading-relaxed text-gray-500 dark:text-gray-400">
-                        The European Union’s General Data Protection Regulation
-                        (G.D.P.R.) goes into effect on May 25 and is meant to
-                        ensure a c
-                      </p>
+                      <ul
+                        className={`grid grid-cols-2   ${
+                          obj?.experiences?.length > 0
+                            ? "grid-cols-4"
+                            : "grid-cols-1"
+                        }`}
+                      >
+                        {obj?.experiences?.length > 0 ? (
+                          obj?.experiences?.map((experience, index) => (
+                            <li className="py-1 sm:py-4">
+                              <Card href="#" className="max-w-sm">
+                                <div className="flex items-center space-x-4">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                                      {experience.name}
+                                    </p>
+                                    <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                                      {experience.startDate}
+                                    </p>
+                                    <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                                      {experience.endDate}
+                                    </p>
+                                    <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                                      {experience.title}
+                                    </p>
+                                  </div>
+                                </div>
+                              </Card>
+                            </li>
+                          ))
+                        ) : (
+                          <a href="/ProfileEdit" className="flex items-center">
+                            <i className="fa-solid fa-plus flex self-center"></i>{" "}
+                            Add your experiences
+                          </a>
+                        )}
+                      </ul>
                     </div>
                   </Modal.Body>
                 </Modal>
               </div>
               <div className="overflow-hidden h-full">
-                {obj?.experience ? (
-                  obj?.experiences?.map((experience, index) => (
-                    <ul className="grid grid-cols-2">
-                      <li className="py-3 sm:py-4">
-                        <div className="flex items-center space-x-4">
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                              {experience.name}
-                            </p>
-                            <p className="truncate text-sm text-gray-500 dark:text-gray-400">
-                              {experience.startDate + "-" + experience.endDate}
-                            </p>
-                            <p className="truncate text-sm text-gray-500 dark:text-gray-400">
-                              {experience.title}
-                            </p>
+                <ul
+                  className={`grid    ${
+                    obj?.experiences?.length > 0 ? "grid-cols-4" : "grid-cols-1"
+                  }`}
+                >
+                  {obj?.experiences?.length > 0 ? (
+                    obj?.experiences?.map((experience, index) => (
+                      <li className="p-0 m-1">
+                        <Card href="#" className="max-w-sm">
+                          <div className="flex items-center space-x-4">
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                                {experience.name}
+                              </p>
+                              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                                {experience.startDate}
+                              </p>
+                              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                                {experience.endDate}
+                              </p>
+                              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                                {experience.title}
+                              </p>
+                            </div>
                           </div>
-                        </div>
+                        </Card>
                       </li>
-                    </ul>
-                  ))
-                ) : (
-                  <a href="/ProfileEdit">
-                    <i className="fa-solid fa-plus"></i> Add Experiences
-                  </a>
-                )}
+                    ))
+                  ) : (
+                    <a href="/ProfileEdit" className="flex items-center">
+                      <i className="fa-solid fa-plus flex self-center"></i> Add
+                      your experiences
+                    </a>
+                  )}
+                </ul>
               </div>
             </Card>
           </div>
@@ -236,8 +291,8 @@ export default function ProfilePage() {
                   className={`fa-regular fa-calendar-days pr-2 ${styles.profile_li_i}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
-                  {obj?.birthDate && obj?.city ? (
-                    <p>{obj.birthDate + "-" + obj.city}</p>
+                  {obj?.birthDate ? (
+                    <p>{obj.birthDate}</p>
                   ) : (
                     <a href="/ProfileEdit" className="flex items-center">
                       <i className="fa-solid fa-plus flex self-center"></i> Add
@@ -269,8 +324,8 @@ export default function ProfilePage() {
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
-                    {obj?.country ? (
-                      <p>{obj.country}</p>
+                    {obj?.country || obj?.city ? (
+                      <p>{obj.country + "-" + obj.city}</p>
                     ) : (
                       <a href="/ProfileEdit" className="flex items-center">
                         <i className="fa-solid fa-plus flex self-center"></i>{" "}
@@ -292,7 +347,7 @@ export default function ProfilePage() {
             </div>
             <ul className="overflow-hidden">
               {" "}
-              <li className="py-2  flex">
+              <li className="py-2  flex items-center">
                 <i
                   className={`fa-brands fa-linkedin pr-2 ${styles.profile_li_i_linked}`}
                 ></i>{" "}
@@ -309,9 +364,9 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </li>
-              <li className="py-2  flex">
+              <li className="py-2  flex items-center">
                 <i
-                  className={`fa-brands fa-square-github pr-2 ${styles.profile_li_i_git}`}
+                  className={`fa-brands fa-square-github pr-2  ${styles.profile_li_i_git}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
@@ -320,7 +375,7 @@ export default function ProfilePage() {
                     ) : (
                       <a href="/ProfileEdit" className="flex items-center">
                         <i className="fa-solid fa-plus flex self-center"></i>{" "}
-                        Add your LinkedIn
+                        Add your Github
                       </a>
                     )}{" "}
                   </div>
