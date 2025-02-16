@@ -51,6 +51,10 @@ export default function ProfileEdit() {
                 console.warn(`Skipping empty experience at index ${index}`);
             }
         });
+        if (formValues.Password) { 
+            formData.append("password", formValues.Password);
+            formData.append("confirmPassword", formValues.ConfirmPassword);
+        }
     
        
         axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
@@ -114,16 +118,18 @@ export default function ProfileEdit() {
         .url("Invalid Protofilo URL")
         .nullable(),
     
-    Password: Yup.string()
-        .matches(
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
-            "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
-        )
-        .nullable(),
-    
+        Password: Yup.string()
+        .nullable()
+        .test(
+            "password-strength",
+            "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character.",
+            (value) =>
+                !value || /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/.test(value)
+        ),
+
     ConfirmPassword: Yup.string()
-        .oneOf([Yup.ref("Password"), null], "Passwords do not match")
-        .nullable(),
+        .nullable()
+        .oneOf([Yup.ref("Password"), null], "Passwords do not match"),
     
     Image: Yup.mixed()
         .nullable()
