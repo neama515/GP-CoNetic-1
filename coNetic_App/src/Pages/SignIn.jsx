@@ -30,7 +30,7 @@ export default function SignIn() {
         console.log(res.data.token);
         setToken(res.data.token)
         localStorage.setItem("token",res.data.token)
-        navigate("/");
+        navigate("/profile");
         setIsLoading(false);
       })
       .catch((res) => {

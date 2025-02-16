@@ -136,7 +136,7 @@ body{
 }
 
 .selectField_sign1{
-  @include inputField(394px, 38px, $black,$white , $grey200 , $grey100, $blue100, $blue100);
+  @include inputField(394px, 38px, $black,$white , $grey200 , $grey100, $white, $blue100);
   font-size: 15px;
 	appearance:none;
 	-webkit-appearance:none;
@@ -147,7 +147,7 @@ body{
     padding: 8px 32px 8px 16px;
 }
 .selectField_lang{
-  @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $blue100, $blue300);
+  @include inputField(calc(394px + 394px + 40px), 38px, $black, $white, $grey200, $grey100, $white, $blue300);
   font-size: 15px;
 	appearance:none;
 	-webkit-appearance:none;

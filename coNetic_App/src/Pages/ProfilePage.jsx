@@ -39,7 +39,8 @@ export default function ProfilePage() {
         .catch((res) => {
           console.log(res);
         });
-    }
+    } 
+    
     useEffect(() => {
       profileInfo();
       setTimeout(() => {
