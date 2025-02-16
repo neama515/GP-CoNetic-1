@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import profile from "../Images/profilePic.jpg";
+import profile from "../Images/download.jpg";
 import Logo from "../Images/Logo.jpg";
 import { Button } from "flowbite-react";
 import { Card } from "flowbite-react";
@@ -15,16 +15,17 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Document, Page } from "react-pdf";
 import { saveAs } from "file-saver";
 import SideBar from "../Components/SideBar/SideBar";
+
 export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
-    const [Pdf,setPdf] =useState(null)
-    const [Pdf1,setPdf1] =useState(null)
   const [obj, setObj] = useState(null);
+
+  const [Pdf, setPdf] = useState(null);
+  const [Pdf1, setPdf1] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
   async function getProfile() {
-    let navigate = useNavigate();
     function profileInfo() {
       axios
         .get(`http://localhost:5017/api/Profile/GetProfile`, {
@@ -39,23 +40,20 @@ export default function ProfilePage() {
         .catch((res) => {
           console.log(res);
         });
-    } 
-    
+    }
+
     useEffect(() => {
       profileInfo();
       setTimeout(() => {
-      setPdf(obj?.cvFile);
-    
-setPdf1(Pdf.replace(/\\/g, "/"));
+        setPdf(obj?.cvFile);
 
-      // console.log(Pdf);
-      
-    }, 1000);
-         
+        setPdf1(Pdf.replace(/\\/g, "/"));
+
+        // console.log(Pdf);
+      }, 1000);
     }, []);
   }
   console.log(Pdf1);
-
 
   getProfile();
   return (
@@ -63,15 +61,23 @@ setPdf1(Pdf.replace(/\\/g, "/"));
       <Profile_nav />
       <section className="grid lg:grid-cols-4 sm:grid-cols-1">
         <div className="lg:col-span-1  p-2 sm:col-span-1 ">
-          <img
-            src={profile}
-            alt="profilePic"
-            className="rounded-full object-cover w-60 h-60 place-self-center"
-          />
+          {obj?.image ? (
+            <img
+              src={obj.image}
+              alt="profilePic"
+              className="rounded-full object-cover w-60 h-60 place-self-center"
+            />
+          ) : (
+            <img
+              src={profile}
+              alt="profilePic"
+              className="rounded-full object-cover w-60 h-60 place-self-center"
+            />
+          )}
           <div className="flex flex-col items-center ">
-            <p> {obj?.firstName + obj?.lastName}</p>
+            <p> {obj?.firstName + " " + obj?.lastName}</p>
             {obj?.jobRole ? (
-              <span>Front-end develober</span>
+              <span>{obj.jobRole}</span>
             ) : (
               <a href="/ProfileEdit">
                 {" "}
@@ -79,9 +85,16 @@ setPdf1(Pdf.replace(/\\/g, "/"));
               </a>
             )}
           </div>
-          <p className={`place-self-center ${styles.connections} `}>
-            77 Connections
-          </p>
+
+          {obj?.connections ? (
+            <p className={`place-self-center ${styles.connections} `}>
+              {obj.connections} Connections
+            </p>
+          ) : (
+            <p className={`place-self-center ${styles.connections} `}>
+              No Connections
+            </p>
+          )}
           <Button pill className={`place-self-center ${styles.profile_Button}`}>
             <a href="/ProfileEdit">Edit Profile</a>
           </Button>
@@ -130,7 +143,7 @@ setPdf1(Pdf.replace(/\\/g, "/"));
             <div className=" overflow-hidden h-full ">
               <ul
                 className={`grid ${
-                  obj?.skills?.length > 0 ? "grid-cols-4" : "grid-cols-1"
+                  obj?.skills?.length > 0 ? "grid-cols-3" : "grid-cols-1"
                 } place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden`}
               >
                 {obj?.skills.length > 0 ? (
@@ -190,7 +203,7 @@ setPdf1(Pdf.replace(/\\/g, "/"));
                   <Modal.Body>
                     <div className="space-y-6">
                       <ul
-                        className={`grid grid-cols-2   ${
+                        className={`grid    ${
                           obj?.experiences?.length > 0
                             ? "grid-cols-4"
                             : "grid-cols-1"
@@ -198,7 +211,7 @@ setPdf1(Pdf.replace(/\\/g, "/"));
                       >
                         {obj?.experiences?.length > 0 ? (
                           obj?.experiences?.map((experience, index) => (
-                            <li className="py-1 sm:py-4">
+                            <li className="py-1 sm:py-4 mx-1">
                               <Card href="#" className="max-w-sm">
                                 <div className="flex items-center space-x-4">
                                   <div className="min-w-0 flex-1">
@@ -436,7 +449,6 @@ setPdf1(Pdf.replace(/\\/g, "/"));
               </li> */}
             </ul>
           </Card>
-     
         </div>
       </section>
     </>

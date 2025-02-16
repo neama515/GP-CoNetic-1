@@ -1,13 +1,15 @@
-import { Button, Card } from "flowbite-react";
-import React ,{useContext , useState} from "react";
+import React ,{useContext , useState , useEffect} from "react";
 import styles from "../../CSS/Profile.module.scss";
 import profile from "../../Images/profilePic.jpg";
 import { Avatar, Dropdown, Navbar } from "flowbite-react";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import {  useNavigate } from "react-router-dom";
 import SideBar from "../SideBar/SideBar";
+import axios from "axios";
+import profile1 from "../../Images/download.jpg";
 
 export default function Profile_nav() {
+   const [obj, setObj] = useState(null);
 
     let { setToken, token } = useContext(usercontext);
 let navigate=useNavigate()
@@ -16,6 +18,27 @@ let navigate=useNavigate()
     setToken(null)
     navigate("/signin")
   }
+   function profileInfo() {
+      axios
+        .get(`http://localhost:5017/api/Profile/GetProfile`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        .then((res) => {
+          setToken(token);
+          console.log(res.data);
+
+          setObj(res.data);
+        })
+        .catch((res) => {
+          console.log(res);
+        });
+    } 
+    
+    useEffect(() => {
+      profileInfo();
+               
+    }, [])
+  
   return (
     <div>
       <nav
@@ -30,11 +53,15 @@ let navigate=useNavigate()
           </span>
         </div>
         <div className=" md:order-2 flex justify-between px-2 drop">
-          <img
-            src={profile}
+           {obj?.image ? ( <img
+            src={obj?.image}
             alt="profilePic"
             className="rounded-full w-10 h-10"
-          />
+          />):( <img
+                        src={profile1}
+                        alt="profilePic"
+                        className="rounded-full object-cover w-10 h-10 place-self-center"
+                      />)}
           <Dropdown arrowIcon={true} inline className="px-2">
             <Dropdown.Item className="rounded-sm justify-center">
               <a href="/profile">Profile</a>
