@@ -6,9 +6,11 @@ export default function ForgetPassword() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
       const response = await axios.post('http://localhost:5017/api/Account/ForgetPassword', {
@@ -20,6 +22,9 @@ export default function ForgetPassword() {
       setError('Error!!!');
       setMessage('');
     }
+    finally {
+        setLoading(false); 
+      }
   };
 
   return (
@@ -44,11 +49,20 @@ export default function ForgetPassword() {
               placeholder='Enter your Email'
             />
           </div>
-          <button type="submit" className= {`${style.send_button}`}>Send</button>
+          <button
+              type="submit"
+              className={`${style.send_button} mb-1`}
+              disabled={loading} 
+            >
+              {loading ? (
+                <div className="flex items-center justify-center">
+                   <i className="fa-solid fa-spinner animate-spin"></i></div>
+              ) : ('Send')}
+            </button>
         </form>
         {message && <p className= 'mt-2'>{message}</p>}
         {error && <p className= 'text-red-600 mt-1'>{error}</p>}
-        <a href="/SignIn" className=" text-center text-sm"><i className="fa-solid fa-arrow-left"></i> <span className='text-gray-500 '>Back to log in</span></a>
+        <a href="/SignIn" className=" text-center text-sm text-gray-500"><i className="fa-solid fa-arrow-left"></i> Back to log in</a>
       </div>
     </div>
     </>
