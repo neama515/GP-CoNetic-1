@@ -135,7 +135,7 @@ export default function SignIn() {
               {isLoading ? <i className="fas fa-spin fa-spinner"></i> : "Login"}
             </button>
             <div className="text-center flex flex-col">
-              <a href="/" className="underline text-gray-600">
+              <a href="/ForgetPassword" className="underline text-gray-600">
                 Forget Password
               </a>
               <a href="/signup" className="underline text-gray-600">
