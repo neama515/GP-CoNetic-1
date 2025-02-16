@@ -1,11 +1,14 @@
 import { Button, Card } from "flowbite-react";
-import React ,{useContext} from "react";
+import React ,{useContext , useState} from "react";
 import styles from "../../CSS/Profile.module.scss";
 import profile from "../../Images/profilePic.jpg";
 import { Avatar, Dropdown, Navbar } from "flowbite-react";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import {  useNavigate } from "react-router-dom";
+import SideBar from "../SideBar/SideBar";
+
 export default function Profile_nav() {
+
     let { setToken, token } = useContext(usercontext);
 let navigate=useNavigate()
   function logout() {
@@ -19,7 +22,8 @@ let navigate=useNavigate()
         className={`flex  py-2 items-center justify-between ${styles.profile_nav} `}
       >
         <div className="flex justify-between items-center">
-          <i className={`fa-solid fa-bars  px-3 ${styles.profile_nav_i} `}></i>
+              <SideBar />
+          
 
           <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white">
             Profile
