@@ -18,7 +18,7 @@ export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
     const [Pdf,setPdf] =useState(null)
-
+    const [Pdf1,setPdf1] =useState(null)
   const [obj, setObj] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
@@ -32,8 +32,6 @@ export default function ProfilePage() {
         .then((res) => {
           setToken(token);
           console.log(res.data);
-setPdf(obj.cvFile)
-console.log(pdf);
 
           setObj(res.data);
         })
@@ -43,9 +41,19 @@ console.log(pdf);
     }
     useEffect(() => {
       profileInfo();
+      setTimeout(() => {
+      setPdf(obj?.cvFile);
+    
+setPdf1(Pdf.replace(/\\/g, "/"));
+
+      // console.log(Pdf);
+      
+    }, 1000);
+         
     }, []);
   }
-  
+  console.log(Pdf1);
+
 
   getProfile();
   return (
@@ -261,7 +269,7 @@ console.log(pdf);
           </div>
         </div>
         <div className="lg:col-span-1 lg:px-4 px-2 sm:col-span-1">
-          <Card className="lg:mt-3 sm:mt-2 justify-start h-56">
+          <Card className="lg:mt-3 sm:mt-2 justify-start h-64 py-5">
             <h5
               className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
             >
@@ -354,7 +362,7 @@ console.log(pdf);
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
                     {obj?.linkedIn ? (
-                      <p>{obj.linkedIn}</p>
+                      <a href={obj.linkedIn}>{obj.firstName}</a>
                     ) : (
                       <a href="/ProfileEdit" className="flex items-center">
                         <i className="fa-solid fa-plus flex self-center"></i>{" "}
@@ -371,7 +379,7 @@ console.log(pdf);
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
                     {obj?.github ? (
-                      <p>{obj.github}</p>
+                      <a href={obj.github}>{obj.firstName}</a>
                     ) : (
                       <a href="/ProfileEdit" className="flex items-center">
                         <i className="fa-solid fa-plus flex self-center"></i>{" "}
@@ -383,7 +391,7 @@ console.log(pdf);
               </li>
             </ul>
           </Card>
-          <Card className=" mt-4 justify-start h-44 mb-2">
+          <Card className=" mt-4 justify-start h-36 mb-2">
             <div className="mb-4 flex items-center justify-between">
               <h5
                 className={`text-xl font-bold leading-none text-gray-900 dark:text-white ${styles.profile_h5}`}
@@ -400,25 +408,33 @@ console.log(pdf);
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                      Preview
+                      <a href={Pdf} target="_blank" download>
+                        {" "}
+                        Preview & Download
+                      </a>
                     </p>
                   </div>
                 </div>
               </li>
-              <li className="py-2  flex">
+              {/* <li className="py-2  flex">
                 <i
                   className={`fa-solid fa-download pr-2 ${styles.profile_li_i}`}
                 ></i>{" "}
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
+                     <a href={Pdf} target="_blank" download>
+                        {" "}
+                        Preview
+                      </a>
                     <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
                       Download
                     </p>
                   </div>
                 </div>
-              </li>
+              </li> */}
             </ul>
           </Card>
+     
         </div>
       </section>
     </>
