@@ -13,17 +13,9 @@ export default function ProfileEdit() {
     let {setToken} = useContext(usercontext);
     let token = localStorage.getItem("token");
  
-    async function saveChangesHandle(formValues) {  
-        const errors = await formik.validateForm();
-        
-        if (Object.keys(errors).length > 0) {
-            console.warn("Validation errors:", errors);
-            toast.error("Please fix the validation errors before saving.");
-            return; 
-        }
-    
+    function saveChangesHandle(formValues) {    
         const formData = new FormData();
-    
+
         formData.append("fullName", formValues.FullName);
         formData.append("jobRole", formValues.JobRole);
         formData.append("gender", formValues.Gender);
@@ -43,6 +35,13 @@ export default function ProfileEdit() {
         if (formValues.CVFile instanceof File) { 
             formData.append("cvFile", formValues.CVFile); 
         }
+        console.log("Final FormData to API:", [...formData.entries()]);
+            
+        formValues.Skills.forEach((skill, index) => {
+            if (skill) { 
+                formData.append(`skills[${index}][name]`, skill);
+            }
+        });
     
         formValues.Experiences.forEach((exp, index) => {
             if (exp.experienceName || exp.experienceTitle || exp.ExperiencestartDate || exp.experienceEndDate) {
@@ -58,7 +57,13 @@ export default function ProfileEdit() {
                 }
             }
         });
+        
+        if (formValues.Password) { 
+            formData.append("password", formValues.Password);
+            formData.append("confirmPassword", formValues.ConfirmPassword);
+        }
     
+       
         axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
@@ -74,7 +79,8 @@ export default function ProfileEdit() {
                 toast.error(`Error: ${JSON.stringify(err.response.data.errors)}`);
             }
         });
-    } 
+    }
+    
   
     const validationSchema = Yup.object({
         FullName: Yup.string()
@@ -164,8 +170,7 @@ export default function ProfileEdit() {
                         then: (schema) => schema.required("End date is required"),
                     }),
             })
-        ),
-        
+        ),        
 
     Skills: Yup.array()
     .of(Yup.string())
@@ -234,8 +239,6 @@ export default function ProfileEdit() {
             formik.setFieldValue("CVFileURL", ""); 
         }
     };
-    
-    
     // handle cancel button
     const handleCancel = () => {
         formik.resetForm();
@@ -293,7 +296,6 @@ export default function ProfileEdit() {
             console.error("Error fetching profile:", err);
         });
     }, []);
-    
     
     
   return (
@@ -511,7 +513,6 @@ export default function ProfileEdit() {
              
             <div>
     <span className='px-5 pt-2 font-bold text-center mb-3'>Add Experience: </span>
-
     {formik.values.Experiences?.map((experience, index) => (
     <div key={index} className="mb-5 border p-4 rounded-md shadow-sm relative">
         <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
@@ -558,9 +559,9 @@ export default function ProfileEdit() {
                 />
                 {formik.touched.Experiences?.[index]?.ExperiencestartDate && 
                 formik.errors.Experiences?.[index]?.ExperiencestartDate && (
-            <div className="text-red-600 text-sm mt-1">
-                {formik.errors.Experiences[index].ExperiencestartDate}
-            </div>
+                <div className="text-red-600 text-sm mt-1">
+                   {formik.errors.Experiences[index].ExperiencestartDate}
+                </div>
         )}
             </div>
 
@@ -578,7 +579,7 @@ export default function ProfileEdit() {
                 {formik.touched.Experiences?.[index]?.experienceEndDate && 
                 formik.errors.Experiences?.[index]?.experienceEndDate && (
                 <div className="text-red-600 text-sm mt-1">
-                {formik.errors.Experiences[index].experienceEndDate}
+                   {formik.errors.Experiences[index].experienceEndDate}
                 </div>
         )}
             </div>
@@ -712,7 +713,8 @@ export default function ProfileEdit() {
           )}
                </div>
 
-               <div className="mb-1">
+
+<div className="mb-1">
     <label htmlFor="CVFile" className={`${style.label}`}>Upload CV</label>
     <input 
         type="file" 
@@ -724,42 +726,24 @@ export default function ProfileEdit() {
         onBlur={formik.handleBlur} 
     />
 
-{formik.values.CVFile && (
-    <div className="mt-2 flex items-center space-x-3">
-        <span className="text-gray-700">{formik.values.CVFileName}</span>
-        <button 
-            type="button" 
-            className="text-red-600 hover:underline" 
-            onClick={() => {
-                formik.setFieldValue("CVFile", null);
-                formik.setFieldValue("CVFileName", "");
-                formik.setFieldValue("CVFileURL", "");
-            }}
-        >
-            Remove
-        </button>
-    </div>
-)}
-
-
-    {formik.values.CVFileURL && !formik.values.CVFile && (
-        <div className="mt-2">
-            <a 
-                href={formik.values.CVFileURL} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-blue-600 hover:underline"
+    {(formik.values.CVFile || formik.values.CVFileName) && (
+        <div className="mt-2 flex items-center space-x-3">
+            <span className="text-gray-700">
+                {formik.values.CVFile ? formik.values.CVFile.name : formik.values.CVFileName}
+            </span>
+            <button 
+                type="button" 
+                className="text-red-600 hover:underline" 
+                onClick={() => {
+                    formik.setFieldValue("CVFile", null);
+                    formik.setFieldValue("CVFileName", "");
+                }}
             >
-                Download CV
-            </a>
+                Remove
+            </button>
         </div>
     )}
-
-    {formik.touched.CVFile && formik.errors.CVFile && (
-        <div className="text-red-600 text-sm">{formik.errors.CVFile}</div>
-    )}
 </div>
-
              </div>
             </div>
             <div className='my-10 flex justify-center items-center sm:flex-col md:flex-row'>
