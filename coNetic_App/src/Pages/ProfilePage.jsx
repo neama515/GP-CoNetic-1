@@ -45,7 +45,6 @@ console.log(pdf);
       profileInfo();
     }, []);
   }
-  
 
   getProfile();
   return (
