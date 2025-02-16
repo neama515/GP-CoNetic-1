@@ -14,6 +14,7 @@ import { usercontext } from "../Components/UserContext/UserContext";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Document, Page } from "react-pdf";
 import { saveAs } from "file-saver";
+import SideBar from "../Components/SideBar/SideBar";
 export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
