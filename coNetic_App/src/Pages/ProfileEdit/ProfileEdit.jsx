@@ -5,7 +5,7 @@ import axios from 'axios';
 import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 import { toast } from 'react-toastify';
 import {usercontext} from "../../Components/UserContext/UserContext";
-import EditProfile_Nav from "../../Components/EditProfile_Nav/EditProfile_Nav";
+import Profile_nav from "../../Components/Profile_nav/Profile_nav";
 import { useNavigate } from 'react-router-dom';
 
 export default function ProfileEdit() {
@@ -13,9 +13,17 @@ export default function ProfileEdit() {
     let {setToken} = useContext(usercontext);
     let token = localStorage.getItem("token");
  
-    function saveChangesHandle(formValues) {    
+    async function saveChangesHandle(formValues) {  
+        const errors = await formik.validateForm();
+        
+        if (Object.keys(errors).length > 0) {
+            console.warn("Validation errors:", errors);
+            toast.error("Please fix the validation errors before saving.");
+            return; 
+        }
+    
         const formData = new FormData();
-
+    
         formData.append("fullName", formValues.FullName);
         formData.append("jobRole", formValues.JobRole);
         formData.append("gender", formValues.Gender);
@@ -35,30 +43,22 @@ export default function ProfileEdit() {
         if (formValues.CVFile instanceof File) { 
             formData.append("cvFile", formValues.CVFile); 
         }
-        console.log("Final FormData to API:", [...formData.entries()]);
-            
-        formValues.Skills.forEach((skill, index) => {
-            if (skill) { 
-                formData.append(`skills[${index}][name]`, skill);
-            }
-        });
     
         formValues.Experiences.forEach((exp, index) => {
-            if (exp.experienceName && exp.experienceTitle && exp.ExperiencestartDate && exp.experienceEndDate) {
-                formData.append(`experiences[${index}][name]`, exp.experienceName);
-                formData.append(`experiences[${index}][title]`, exp.experienceTitle);
-                formData.append(`experiences[${index}][startDate]`, exp.ExperiencestartDate);
-                formData.append(`experiences[${index}][endDate]`, exp.experienceEndDate);
-            } else {
-                console.warn(`Skipping empty experience at index ${index}`);
+            if (exp.experienceName || exp.experienceTitle || exp.ExperiencestartDate || exp.experienceEndDate) {
+                if (exp.ExperiencestartDate && exp.experienceEndDate) {
+                    formData.append(`experiences[${index}][name]`, exp.experienceName);
+                    formData.append(`experiences[${index}][title]`, exp.experienceTitle);
+                    formData.append(`experiences[${index}][startDate]`, exp.ExperiencestartDate);
+                    formData.append(`experiences[${index}][endDate]`, exp.experienceEndDate);
+                } else {
+                    console.warn(`Skipping experience at index ${index} due to missing dates`);
+                    toast.error(`Experience ${index + 1} is missing required start and end dates.`);
+                    return; 
+                }
             }
         });
-        if (formValues.Password) { 
-            formData.append("password", formValues.Password);
-            formData.append("confirmPassword", formValues.ConfirmPassword);
-        }
     
-       
         axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
@@ -74,8 +74,7 @@ export default function ProfileEdit() {
                 toast.error(`Error: ${JSON.stringify(err.response.data.errors)}`);
             }
         });
-    }
-    
+    } 
   
     const validationSchema = Yup.object({
         FullName: Yup.string()
@@ -149,17 +148,24 @@ export default function ProfileEdit() {
             (value) => !value || (value && value.type === "application/pdf")
         ),
     
-        Experiences: Yup.array()
-    .of(
-        Yup.object({
-            experienceName: Yup.string(),
-            experienceTitle: Yup.string(),
-            ExperiencestartDate: Yup.date(),
-            experienceEndDate: Yup.date()
-            .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
-        })
-    )
-    .min(1, "At least one experience is required"),
+        Experiences: Yup.array().of(
+            Yup.object({
+                experienceName: Yup.string(),
+                experienceTitle: Yup.string(),
+                ExperiencestartDate: Yup.date()
+                    .when(["experienceName", "experienceTitle"], {
+                        is: (name, title) => !!name || !!title,
+                        then: (schema) => schema.required("Start date is required"),
+                    }),
+                experienceEndDate: Yup.date()
+                    .min(Yup.ref("ExperiencestartDate"), "End date must be after start date")
+                    .when(["experienceName", "experienceTitle"], {
+                        is: (name, title) => !!name || !!title,
+                        then: (schema) => schema.required("End date is required"),
+                    }),
+            })
+        ),
+        
 
     Skills: Yup.array()
     .of(Yup.string())
@@ -234,7 +240,13 @@ export default function ProfileEdit() {
     const handleCancel = () => {
         formik.resetForm();
     };
-
+     // handle remove experience button
+    const removeExperience = (index) => {
+        const updatedExperiences = [...formik.values.Experiences];
+        updatedExperiences.splice(index, 1);
+        formik.setFieldValue("Experiences", updatedExperiences);
+    };
+    
     useEffect(() => {
         axios.get(`http://localhost:5017/api/Profile/GetProfile`, {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -286,7 +298,7 @@ export default function ProfileEdit() {
     
   return (
     <>
-    <EditProfile_Nav />
+    <Profile_nav />
     <div className='container mx-auto px-10 py-5'>
 
         <div className='flex flex-row mb-5 justify-between items-center sm:px-4 md:px-0'>
@@ -499,110 +511,90 @@ export default function ProfileEdit() {
              
             <div>
     <span className='px-5 pt-2 font-bold text-center mb-3'>Add Experience: </span>
+
     {formik.values.Experiences?.map((experience, index) => (
-        <div key={index} className="mb-5">
-            <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
-                <div className="mb-1">
-                    <label htmlFor={`experienceName-${index}`} className={`${style.label}`}>Experience Name</label>
-                    <input
-                        onChange={formik.handleChange}
-                        value={experience.experienceName}
-                        onBlur={formik.handleBlur}
-                        type="text"
-                        id={`experienceName-${index}`}
-                        name={`Experiences[${index}].experienceName`}
-                        className={`${style.inputField_pass}`}
-                        placeholder="Enter your experience name"
-                    />
-                    {formik.touched.Experiences?.[index]?.experienceName && formik.errors.Experiences?.[index]?.experienceName && (
-                        <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                            <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                            </svg>
-                            <span className="sr-only">Info</span>
-                            <div>
-                                <span className="font-medium">{formik.errors.Experiences[index].experienceName}</span>
-                            </div>
-                        </div>
-                    )}
-                </div>
-                <div className="mb-1">
-                    <label htmlFor={`experienceTitle-${index}`} className={`${style.label}`}>Experience Title</label>
-                    <input
-                        onChange={formik.handleChange}
-                        value={experience.experienceTitle}
-                        onBlur={formik.handleBlur}
-                        type="text"
-                        id={`experienceTitle-${index}`}
-                        name={`Experiences[${index}].experienceTitle`}
-                        className={`${style.inputField_pass}`}
-                        placeholder="Enter your experience title"
-                    />
-                    {formik.touched.Experiences?.[index]?.experienceTitle && formik.errors.Experiences?.[index]?.experienceTitle && (
-                        <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                            <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                            </svg>
-                            <span className="sr-only">Info</span>
-                            <div>
-                                <span className="font-medium">{formik.errors.Experiences[index].experienceTitle}</span>
-                            </div>
-                        </div>
-                    )}
-                </div>
+    <div key={index} className="mb-5 border p-4 rounded-md shadow-sm relative">
+        <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
+            <div className="mb-1">
+                <label htmlFor={`experienceName-${index}`} className={`${style.label}`}>Experience Name</label>
+                <input
+                    onChange={formik.handleChange}
+                    value={experience.experienceName}
+                    onBlur={formik.handleBlur}
+                    type="text"
+                    id={`experienceName-${index}`}
+                    name={`Experiences[${index}].experienceName`}
+                    className={`${style.inputField_pass}`}
+                    placeholder="Enter your experience name"
+                />
             </div>
-            <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
-                <div className="mb-1">
-                    <label htmlFor={`ExperiencestartDate-${index}`} className={`${style.label}`}>Start Date</label>
-                    <input
-                        onChange={formik.handleChange}
-                        value={experience.ExperiencestartDate}
-                        onBlur={formik.handleBlur}
-                        type="date"
-                        id={`ExperiencestartDate-${index}`}
-                        name={`Experiences[${index}].ExperiencestartDate`}
-                        className={`${style.inputField_pass}`}
-                        placeholder="Enter start date"
-                    />
-                    {formik.touched.Experiences?.[index]?.ExperiencestartDate && formik.errors.Experiences?.[index]?.ExperiencestartDate && (
-                        <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                            <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                            </svg>
-                            <span className="sr-only">Info</span>
-                            <div>
-                                <span className="font-medium">{formik.errors.Experiences[index].ExperiencestartDate}</span>
-                            </div>
-                        </div>
-                    )}
-                </div>
-                <div className="mb-1">
-                    <label htmlFor={`experienceEndDate-${index}`} className={`${style.label}`}>End Date</label>
-                    <input
-                        onChange={formik.handleChange}
-                        value={experience.experienceEndDate}
-                        onBlur={formik.handleBlur}
-                        type="date"
-                        id={`experienceEndDate-${index}`}
-                        name={`Experiences[${index}].experienceEndDate`}
-                        className={`${style.inputField_pass}`}
-                        placeholder="Enter end date"
-                    />
-                    {formik.touched.Experiences?.[index]?.experienceEndDate && formik.errors.Experiences?.[index]?.experienceEndDate && (
-                        <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                            <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                            </svg>
-                            <span className="sr-only">Info</span>
-                            <div>
-                                <span className="font-medium">{formik.errors.Experiences[index].experienceEndDate}</span>
-                            </div>
-                        </div>
-                    )}
-                </div>
+
+            <div className="mb-1">
+                <label htmlFor={`experienceTitle-${index}`} className={`${style.label}`}>Experience Title</label>
+                <input
+                    onChange={formik.handleChange}
+                    value={experience.experienceTitle}
+                    onBlur={formik.handleBlur}
+                    type="text"
+                    id={`experienceTitle-${index}`}
+                    name={`Experiences[${index}].experienceTitle`}
+                    className={`${style.inputField_pass}`}
+                    placeholder="Enter your experience title"
+                />
             </div>
         </div>
-    ))}
+
+        <div className='flex sm:flex-col md:flex-row md:gap-10 mx-auto justify-center items-center mb-1'>
+            <div className="mb-1">
+                <label htmlFor={`ExperiencestartDate-${index}`} className={`${style.label}`}>Start Date</label>
+                <input
+                    onChange={formik.handleChange}
+                    value={experience.ExperiencestartDate}
+                    onBlur={formik.handleBlur}
+                    type="date"
+                    id={`ExperiencestartDate-${index}`}
+                    name={`Experiences[${index}].ExperiencestartDate`}
+                    className={`${style.inputField_pass}`}
+                />
+                {formik.touched.Experiences?.[index]?.ExperiencestartDate && 
+                formik.errors.Experiences?.[index]?.ExperiencestartDate && (
+            <div className="text-red-600 text-sm mt-1">
+                {formik.errors.Experiences[index].ExperiencestartDate}
+            </div>
+        )}
+            </div>
+
+            <div className="mb-1">
+                <label htmlFor={`experienceEndDate-${index}`} className={`${style.label}`}>End Date</label>
+                <input
+                    onChange={formik.handleChange}
+                    value={experience.experienceEndDate}
+                    onBlur={formik.handleBlur}
+                    type="date"
+                    id={`experienceEndDate-${index}`}
+                    name={`Experiences[${index}].experienceEndDate`}
+                    className={`${style.inputField_pass}`}
+                />
+                {formik.touched.Experiences?.[index]?.experienceEndDate && 
+                formik.errors.Experiences?.[index]?.experienceEndDate && (
+                <div className="text-red-600 text-sm mt-1">
+                {formik.errors.Experiences[index].experienceEndDate}
+                </div>
+        )}
+            </div>
+        </div>
+
+        <div className="text-center mt-3">
+            <button 
+                type="button" 
+                onClick={() => removeExperience(index)} 
+                className="text-red-600 hover:text-red-800 font-semibold">
+                Remove
+            </button>
+        </div>
+    </div>
+))}
+
 <div className='flex justify-center items-center'>
 <button type="button" onClick={addExperience} className={`${style.edit_btn} sm:mt-4`}>Add Experience</button>
 </div>
