@@ -5,9 +5,11 @@ import axios from 'axios';
 import style from '../../CSS/ProfileEdit/ProfileEdit.module.scss';
 import { toast } from 'react-toastify';
 import {usercontext} from "../../Components/UserContext/UserContext";
-import Profile_nav from "../../Components/Profile_nav/Profile_nav";
+import EditProfile_Nav from "../../Components/EditProfile_Nav/EditProfile_Nav";
+import { useNavigate } from 'react-router-dom';
 
 export default function ProfileEdit() {
+    const navigate = useNavigate();
     let {setToken} = useContext(usercontext);
     let token = localStorage.getItem("token");
  
@@ -62,7 +64,7 @@ export default function ProfileEdit() {
         })
         .then((res) => {
             console.log(res.data);
-            
+            navigate('/profile');
             setToken(token);
             toast.success("Profile updated successfully!");
         })
@@ -284,7 +286,7 @@ export default function ProfileEdit() {
     
   return (
     <>
-    <Profile_nav />
+    <EditProfile_Nav />
     <div className='container mx-auto px-10 py-5'>
 
         <div className='flex flex-row mb-5 justify-between items-center sm:px-4 md:px-0'>
