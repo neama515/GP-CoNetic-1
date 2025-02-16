@@ -13,7 +13,7 @@ export default function ProfileEdit() {
  
     function saveChangesHandle(formValues) {    
         const formData = new FormData();
-    
+
         formData.append("fullName", formValues.FullName);
         formData.append("jobRole", formValues.JobRole);
         formData.append("gender", formValues.Gender);
@@ -30,8 +30,11 @@ export default function ProfileEdit() {
         if (formValues.Image instanceof File) { 
             formData.append("image", formValues.Image); 
         }
-        if (formValues.CVFile) formData.append("cvFile", formValues.CVFile);
-    
+        if (formValues.CVFile instanceof File) { 
+            formData.append("cvFile", formValues.CVFile); 
+        }
+        console.log("Final FormData to API:", [...formData.entries()]);
+            
         formValues.Skills.forEach((skill, index) => {
             if (skill) { 
                 formData.append(`skills[${index}][name]`, skill);
@@ -48,6 +51,10 @@ export default function ProfileEdit() {
                 console.warn(`Skipping empty experience at index ${index}`);
             }
         });
+        if (formValues.Password) { 
+            formData.append("password", formValues.Password);
+            formData.append("confirmPassword", formValues.ConfirmPassword);
+        }
     
        
         axios.post(`http://localhost:5017/api/Profile/EditProfile`, formData, {
@@ -111,16 +118,18 @@ export default function ProfileEdit() {
         .url("Invalid Protofilo URL")
         .nullable(),
     
-    Password: Yup.string()
-        .matches(
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/,
-            "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character."
-        )
-        .nullable(),
-    
+        Password: Yup.string()
+        .nullable()
+        .test(
+            "password-strength",
+            "Password must be 8-15 characters, with at least one uppercase letter, one lowercase letter, one digit, and one special character.",
+            (value) =>
+                !value || /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,15}$/.test(value)
+        ),
+
     ConfirmPassword: Yup.string()
-        .oneOf([Yup.ref("Password"), null], "Passwords do not match")
-        .nullable(),
+        .nullable()
+        .oneOf([Yup.ref("Password"), null], "Passwords do not match"),
     
     Image: Yup.mixed()
         .nullable()
@@ -204,7 +213,21 @@ export default function ProfileEdit() {
             formik.setFieldValue("Image", file);
         }
     };
-
+    // handle cvFile 
+    const handleCVUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.type !== "application/pdf") {
+                toast.error("Only PDF files are allowed.");
+                return;
+            }
+            formik.setFieldValue("CVFile", file);
+            formik.setFieldValue("CVFileName", file.name);
+            formik.setFieldValue("CVFileURL", ""); 
+        }
+    };
+    
+    
     // handle cancel button
     const handleCancel = () => {
         formik.resetForm();
@@ -246,6 +269,8 @@ export default function ProfileEdit() {
                 Protofilo: profileData.protofilo || "",
                 Image: profileData.image || "",
                 CVFile: null,
+                CVFileName: profileData.cvFile ? profileData.cvFile.split('/').pop() : "",
+                CVFileURL: profileData.cvFile || "",
             });
         })
         .catch((err) => {
@@ -694,30 +719,53 @@ export default function ProfileEdit() {
                </div>
 
                <div className="mb-1">
-                 <label htmlFor="CVFile" className={`${style.label}`}>CVFile</label>
-                 <input 
-                 type="file" 
-                 id="CVFile" 
-                 name="CVFile" 
-                 className={`${style.inputField_pass}`}
-                 onChange={(event) => {
-                    const file = event.currentTarget.files[0];
-                    formik.setFieldValue("CVFile", file);
-                }} 
-                onBlur={formik.handleBlur} 
-                />              
-                {formik.touched.CVFile && formik.errors.CVFile && (
-                <div className="flex items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 my-2" role="alert">
-                 <svg className="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                </svg>
-                <span className="sr-only">Info</span>
-                <div>
-                <span className="font-medium">{formik.errors.CVFile}</span> 
-                </div>
-               </div>
-          )}
-               </div>
+    <label htmlFor="CVFile" className={`${style.label}`}>Upload CV</label>
+    <input 
+        type="file" 
+        id="CVFile" 
+        name="CVFile" 
+        accept=".pdf"
+        className={`${style.inputField_pass}`} 
+        onChange={handleCVUpload} 
+        onBlur={formik.handleBlur} 
+    />
+
+{formik.values.CVFile && (
+    <div className="mt-2 flex items-center space-x-3">
+        <span className="text-gray-700">{formik.values.CVFileName}</span>
+        <button 
+            type="button" 
+            className="text-red-600 hover:underline" 
+            onClick={() => {
+                formik.setFieldValue("CVFile", null);
+                formik.setFieldValue("CVFileName", "");
+                formik.setFieldValue("CVFileURL", "");
+            }}
+        >
+            Remove
+        </button>
+    </div>
+)}
+
+
+    {formik.values.CVFileURL && !formik.values.CVFile && (
+        <div className="mt-2">
+            <a 
+                href={formik.values.CVFileURL} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="text-blue-600 hover:underline"
+            >
+                Download CV
+            </a>
+        </div>
+    )}
+
+    {formik.touched.CVFile && formik.errors.CVFile && (
+        <div className="text-red-600 text-sm">{formik.errors.CVFile}</div>
+    )}
+</div>
+
              </div>
             </div>
             <div className='my-10 flex justify-center items-center sm:flex-col md:flex-row'>

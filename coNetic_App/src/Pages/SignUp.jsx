@@ -41,7 +41,7 @@ export default function SignUp() {
   let validationSchema = Yup.object().shape({
     fullname: Yup.string()
       .min(3, "Name must be at least 5 characters")
-      .max(10, "Name cannot exceed 50 characters")
+      .max(50, "Name cannot exceed 50 characters")
       .required("Name is required"),
     email: Yup.string()
       .email("Invalid email format")
