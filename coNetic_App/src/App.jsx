@@ -1,6 +1,6 @@
-
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import './App.css'
 import React from "react";
 import { createBrowserRouter,RouterProvider } from 'react-router-dom';
@@ -15,6 +15,7 @@ import Usercontext from './Components/UserContext/UserContext';
 import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
 import { ToastContainer } from 'react-toastify';
 import AddInformation from './Pages/AddInformation/AddInformation';
+import ForgetPassword from './Pages/ForgetPassword/ForgetPassword';
 
 function App() {
 
@@ -24,6 +25,7 @@ function App() {
     { path: "/profile", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
     { path: "/signup", element: <SignUp /> },
     { path: "/addinfo", element: <AddInformation /> },
+    { path: "/ForgetPassword", element: <ForgetPassword /> },
 
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
