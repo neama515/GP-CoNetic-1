@@ -16,6 +16,8 @@ import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
 import { ToastContainer } from 'react-toastify';
 import AddInformation from './Pages/AddInformation/AddInformation';
 import ForgetPassword from './Pages/ForgetPassword/ForgetPassword';
+import VerifyCode from './Pages/VerifyCode/VerifyCode';
+import ResetPassword from './Pages/ResetPassword/ResetPassword';
 
 function App() {
 
@@ -26,6 +28,10 @@ function App() {
     { path: "/signup", element: <SignUp /> },
     { path: "/addinfo", element: <AddInformation /> },
     { path: "/ForgetPassword", element: <ForgetPassword /> },
+    { path: "/VerifyCode", element: <VerifyCode /> },
+    { path: "/ResetPassword", element: <ResetPassword /> },
+
+
 
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [

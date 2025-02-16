@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import style from "../../CSS/PasswordHandle/ForgetPassword.module.scss";
+import { useNavigate } from 'react-router-dom';
 
 export default function ForgetPassword() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,6 +20,10 @@ export default function ForgetPassword() {
       });
       setMessage(response.data.message);
       setError('');
+      localStorage.setItem('email', email);
+      setTimeout(() => {
+        navigate('/VerifyCode'); 
+      }, 2000);
     } catch (err) {
       setError('Error!!!');
       setMessage('');
@@ -32,7 +38,7 @@ export default function ForgetPassword() {
      <div className={`${style.forget_password_container}`}>
       <div className= {`${style.forget_password_box}`}>
         <div className={`${style.key_icon_container} mt-2 mb-4`}>
-           <i class="fa-solid fa-key text-2xl text-[#2f5966]"></i>
+           <i className="fa-solid fa-key text-2xl text-[#2f5966]"></i>
         </div>
         <h2 className='font-bold mb-2 text-2xl'>Forgot password?</h2>
         <p className='text-sm mb-5 text-gray-500 text-center '>No worries, enter the email associated with your account.</p>
