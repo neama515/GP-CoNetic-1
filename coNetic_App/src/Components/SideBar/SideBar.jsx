@@ -3,11 +3,9 @@ import { Button, Drawer } from "flowbite-react";
 import { useState } from "react";
 import styles from "../../CSS/Profile.module.scss";
 import { ListGroup } from "flowbite-react";
-
+import { X } from "lucide-react";
 export default function SideBar() {
   const [isOpen, setIsOpen] = useState(false);
-
-  const handleClose = () => setIsOpen(false);
 
   return (
     <div>
@@ -17,19 +15,108 @@ export default function SideBar() {
           className={`fa-solid fa-bars  px-3 ${styles.profile_nav_i}  cursor-pointer`}
         ></i>
       </div>
-      <Drawer open={isOpen} onClose={handleClose}>
-        <Drawer.Header title="CoNetic" />
-        <Drawer.Items>
-          <div className="flex justify-center">
-            <ListGroup className="w-48">
-              <ListGroup.Item>Profile</ListGroup.Item>
-              <ListGroup.Item>Settings</ListGroup.Item>
-              <ListGroup.Item>Messages</ListGroup.Item>
-              <ListGroup.Item disabled>Download</ListGroup.Item>
-            </ListGroup>
+      <div className="flex">
+        {/* Sidebar */}
+        <aside
+          className={`fixed top-0 shadow-xl left-0 z-40 w-72 h-full bg-white dark:bg-gray-800 transition-transform duration-300 ${
+            isOpen ? "transform translate-x-0" : "-translate-x-full"
+          }`}
+          aria-label="Sidebar"
+        >
+          <div className="flex justify-between">
+            <h1 className="text-[25px] p-5 font-extrabold text-[#93cee0]">
+              CoNetic{" "}
+            </h1>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="absolute top-4 right-4 flex justify-between p-1 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            >
+              <X className="w-6 h-6" />
+            </button>
           </div>
-        </Drawer.Items>
-      </Drawer>
+          <div className="h-full px-3 py-4 overflow-y-auto ">
+            <ul className=" font-medium">
+              <li>
+                <a
+                  href="/"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <i class="fa-solid fa-house w-5 text-[#93cee0]"></i>
+                  <span className="ml-3">Home</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <i class="fa-solid fa-bell w-5 justify-self-center place-self-center self-center text-[#93cee0]"></i>
+                  <span className="ml-3">Notifications</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <i class="fa-solid fa-envelope w-5 text-[#93cee0]"></i>{" "}
+                  <span className="ml-3">Messages</span>
+                </a>
+              </li>{" "}
+              <li>
+                <a
+                  href="/"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <i class="fa-solid fa-video w-5 text-[#93cee0]"></i>{" "}
+                  <span className="ml-3">Meet</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/"
+                  className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
+                >
+                  <i class="fa-solid fa-list-check w-5 text-[#93cee0]"></i>{" "}
+                  <span className="ml-3">My Tasks</span>
+                </a>
+              </li>
+              <hr class="border-gray-300 my-5" />
+              <div className="text-black flex justify-between">
+                {" "}
+                <h3 className="text-[#93cee0] pl-3 font-semibold">
+                  My Projects
+                </h3>{" "}
+                <a href="" className="pr-3 text-[14px]">
+                  View All
+                </a>
+              </div>
+              <ul className="text-black pl-6 py-1">
+                <li className="py-2">first one</li>
+                <li className="py-2">second on</li>
+              </ul>
+              <hr class="border-gray-300 my-5" />
+              <h3 className="text-[#93cee0] pl-3 font-semibold">
+                Recommendations
+              </h3>
+              <ul className="text-black pl-4 py-1">
+                <li className="py-2">
+                  <a href="">
+                    <i class="fa-solid fa-address-card w-5 text-[#93cee0]"></i>
+                    <span> Jobs you might like</span>
+                  </a>
+                </li>
+                <li className="py-2">
+                  <a href="">
+                    <i class="fa-solid w-5 fa-magnifying-glass text-[#93cee0]"></i>
+                    <span> Find people</span>
+                  </a>
+                </li>
+              </ul>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
