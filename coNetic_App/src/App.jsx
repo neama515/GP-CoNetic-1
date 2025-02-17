@@ -18,6 +18,7 @@ import AddInformation from './Pages/AddInformation/AddInformation';
 import ForgetPassword from './Pages/ForgetPassword/ForgetPassword';
 import VerifyCode from './Pages/VerifyCode/VerifyCode';
 import ResetPassword from './Pages/ResetPassword/ResetPassword';
+import Projects from './Pages/Projects/Projects';
 
 function App() {
 
@@ -25,6 +26,7 @@ function App() {
 
     { path: "/signin", element: <SignIn /> },
     { path: "/profile", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
+    { path: "/projects", element: <ProtectedRoute><Projects /></ProtectedRoute> },
     { path: "/signup", element: <SignUp /> },
     { path: "/addinfo", element: <AddInformation /> },
     { path: "/ForgetPassword", element: <ForgetPassword /> },

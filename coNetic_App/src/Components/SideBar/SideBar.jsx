@@ -87,7 +87,7 @@ export default function SideBar() {
                 <h3 className="text-[#93cee0] pl-3 font-semibold">
                   My Projects
                 </h3>{" "}
-                <a href="" className="pr-3 text-[14px]">
+                <a href="/projects" className="pr-3 text-[14px]">
                   View All
                 </a>
               </div>

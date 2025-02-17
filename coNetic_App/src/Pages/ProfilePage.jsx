@@ -19,6 +19,7 @@ import SideBar from "../Components/SideBar/SideBar";
 export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
+
   const [obj, setObj] = useState(null);
 
   const [Pdf, setPdf] = useState(null);
@@ -255,16 +256,16 @@ export default function ProfilePage() {
                         <Card href="#" className="max-w-sm">
                           <div className="flex items-center space-x-4">
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                              <p className="truncate text-sm w-fit font-medium text-gray-900 dark:text-white">
                                 {experience.name}
                               </p>
-                              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                              <p className="truncate text-sm w-fit text-gray-500 dark:text-gray-400">
                                 {experience.startDate}
                               </p>
-                              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                              <p className="truncate text-sm w-fit text-gray-500 dark:text-gray-400">
                                 {experience.endDate}
                               </p>
-                              <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                              <p className="truncate w-fit text-sm text-gray-500 dark:text-gray-400">
                                 {experience.title}
                               </p>
                             </div>
