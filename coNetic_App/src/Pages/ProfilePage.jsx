@@ -15,10 +15,12 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Document, Page } from "react-pdf";
 import { saveAs } from "file-saver";
 import SideBar from "../Components/SideBar/SideBar";
+import { useLocation } from "react-router-dom";
 
 export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
+  const location = useLocation();
 
   const [obj, setObj] = useState(null);
 
@@ -34,9 +36,9 @@ export default function ProfilePage() {
         })
         .then((res) => {
           setToken(token);
-          console.log(res.data);
 
           setObj(res.data);
+          
         })
         .catch((res) => {
           console.log(res);
@@ -54,12 +56,11 @@ export default function ProfilePage() {
       }, 1000);
     }, []);
   }
-  console.log(Pdf1);
 
   getProfile();
   return (
     <>
-      <Profile_nav />
+      <Profile_nav location={location}   />
       <section className="grid lg:grid-cols-4 sm:grid-cols-1">
         <div className="lg:col-span-1  p-2 sm:col-span-1 ">
           {obj?.image ? (
