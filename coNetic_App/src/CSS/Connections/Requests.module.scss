@@ -1,0 +1,480 @@
+//fonts
+$primary_font :'raleway';
+$header1: 2.813rem;     //45px
+$header2: 2rem;         //32px
+$header3: 1.75rem;      //28px
+$header4: 1.375rem;     //22px
+$header5: 1.25rem;      //20px
+$header6: 1.125rem;     //18px
+$paragraph: 1rem;       //16px
+$helperText: 0.8125rem;  //12px
+$copyRightText: 0.6875rem;//11px
+
+
+//colors
+/*blue pallette*/
+$blue500: #639eb0; //darker
+$blue400:  #87C2D4;
+$blue300:#93cee0 ;
+$blue200: #9fdaed;
+$blue100: #abe7f9; //lighter
+
+//black and white pallette
+$black: #000000;
+$grey500: #3F3F3F;
+$grey400: #848484;
+$grey300: #959595;
+$grey200: #b3b3b3;
+$grey100: #F8F8F8;
+$white:#FFFFFF;
+
+//other colors
+$green : #2BB673;
+$blue : #5DCCDB;
+$yellow : #F2CF60;
+$pink : #F2607A;
+
+$Lgreen : #EAF8F1;
+$Lblue : #EFFAFB;
+$Lyellow : #FEFAEF;
+$Lpink : #FEEFF2;
+
+@mixin BtnMes($bg, $borderclr,$color, $bgHover,$borderclrh,$colorh){
+
+    border-radius: 10px;
+    width: 140px;
+    height: 40px;
+    color:  $color;
+    background-color:  $bg;
+    font-size: $paragraph;
+    font-weight: 600;
+    border: 2px solid  $borderclr;
+    cursor: pointer;
+    margin-right: 20px;
+    &:hover{
+        transition: 0.04s ease-out;
+        transition-delay: 0.04s;
+        background-color:  $bgHover;
+        box-shadow: rgba(0, 0, 0, 0.22) 0px 2px 7px;
+        border: 2px solid  $borderclrh;
+        color: $colorh
+
+    
+    }
+}
+@mixin BtnMes2($bg, $borderclr,$color, $bgHover,$borderclrh,$colorh){
+
+    border-radius: 100%;
+    width: 35px;
+    height: 35px;
+    color:  $color;
+    background-color:  $bg;
+    font-size: $paragraph;
+    padding-left: 6px;
+    //text-align: center;
+    justify-content: center;
+    font-weight: 600;
+    border: 2px solid  $borderclr;
+    cursor: pointer;
+    &:hover{
+        transition: 0.04s ease-out;
+        transition-delay: 0.04s;
+        background-color:  $bgHover;
+        box-shadow: rgba(0, 0, 0, 0.22) 0px 2px 7px;
+        border: 2px solid  $borderclrh;
+        color: $colorh
+
+    
+    }
+}
+.MassegeBtn{
+    @include BtnMes($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+}
+.MassegeBtn2{
+    @include BtnMes2($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+    display:none;
+}
+
+.contain{
+    background-color: #fbfbfb;
+    display: block;
+    padding:10px 10px 10px 310px ;  
+}
+//have 3 sec photoinfo/button/icon
+.Section{
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: $white;
+    justify-content: center;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding-top: 5px;
+
+    //box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+    //position: fixed;
+}
+.sortsearch{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: $paragraph;
+  color:$grey400;
+  padding: 0px 20px 10px 20px;
+  justify-content: space-between;
+  //margin-left: 20px;
+ // margin-right: 20px;
+ 
+}
+.sort{
+justify-content: start;
+}
+.search{
+outline: none;
+}
+.seaicon{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  //margin-left: 850px;
+}
+.search::-webkit-search-cancel-button{
+ -webkit-search-cancel-button:none;
+ -webkit-appearance: none;
+ content:url(https://cdn-icons-png.flaticon.com/128/1828/1828778.png); 
+ height: 28px;
+ opacity: 0;
+}
+.connection{
+  font-size: $header6;
+  color: $grey500;
+  padding: 20px 20px 0px 20px;
+}
+.scroll{
+  height: 66vh;
+  overflow-y: auto;
+}
+.Section2{
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    background-color: $white;
+    align-items: center;
+    justify-content: space-between;
+}
+.Section2:last-child{
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+//have 2 sec photo/info 
+.imginfo{
+   display: flex;
+   flex-direction: row;
+   padding: 20px 30px 20px 0px;
+   
+}
+//inside sec1
+.img{
+    width:70px ;
+    //height: 70px;
+    margin:0px 20px 20px 20px;
+    border-radius: 100%;
+  }
+  //info sec
+.sec2{
+    display: flex;
+    flex-direction: column;
+    
+  }
+
+.namelastseen{
+    display: flex;
+    flex-direction: row;
+    justify-content: left;
+    align-items: center;
+  }
+  .name{
+    font-size: $header6;
+    font-weight: 700;
+    color: $black;
+    justify-content: right;
+    align-items: center;
+  }
+
+.job{
+    font-size: 14px;
+    font-weight: 200;
+  }
+.location{
+    font-size: $helperText;
+    font-weight: 200;
+    color: $grey400;
+  }
+.iconbutton{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-right: 20px;
+    padding-left: 20px;
+
+
+}
+  .icon{
+   font-size: 20px;
+   cursor: pointer;
+   color: $grey400;
+   &:hover{
+    color: $blue400;
+    transition: 0.04s ease-out;
+    transition-delay: 0.04s;
+   }
+  
+  }
+
+  .nofound{
+    font-weight: bold;
+    font-size: $header3;
+    padding: 20px 20px 20px 20px;
+    text-align: center;
+    color:$grey400;
+  }
+ 
+
+  @media screen and (min-width: 0px) and (max-width: 480px)
+ { .MassegeBtn{
+    @include BtnMes($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+    font-size: 9px;
+    width: 55px;
+    height: 25px;
+    font-weight: 400;
+    padding-left: 2px;
+   // display:none;
+}
+
+.contain{
+    background-color: #fbfbfb;
+    display: block;
+    padding:5px 5px 5px 5px ;  
+}
+//have 3 sec photoinfo/button/icon
+
+.sortsearch{
+  font-size: $copyRightText; 
+}
+
+.connection{
+  font-size: $helperText;
+  color: $grey500;
+  padding: 20px 20px 0px 20px;
+}
+
+//have 2 sec photo/info 
+//inside sec1
+.img{
+    width:40px ;
+    margin:0px 25px 10px 10px;
+  
+  }
+.name{
+    font-size: $helperText;
+    font-weight: 500;
+  }
+
+.job{
+    font-size: $helperText;
+  }
+.location{
+    font-size: $helperText;
+   
+  }
+.iconbutton{
+    padding-right: 10px;
+    padding-left: 10px;
+}
+}
+@media screen and (min-width: 480px) and (max-width: 680px){
+
+  .MassegeBtn{
+    @include BtnMes($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+    //display:none;
+    font-size: $copyRightText;
+    width: 90px;
+    height: 30px;
+    font-weight: 600;
+}
+/*.MassegeBtn2{
+    @include BtnMes2($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+    display:block;
+}*/
+
+.contain{
+    background-color: #fbfbfb;
+    display: block;
+    padding:7px 7px 7px 7px ;  
+}
+//have 3 sec photoinfo/button/icon
+
+.sortsearch{
+  font-size: $helperText; 
+}
+
+
+
+.connection{
+  font-size: $paragraph;
+  color: $grey500;
+  padding: 20px 20px 0px 20px;
+}
+
+//have 2 sec photo/info 
+//inside sec1
+.img{
+    width:55px ;
+    margin:0px 25px 15px 10px;
+  
+  }
+.name{
+    font-size: $paragraph;
+    font-weight: 500;
+  }
+
+.job{
+    font-size: $paragraph;
+  }
+.location{
+    font-size: $paragraph;
+   
+  }
+.iconbutton{
+    padding-right: 15px;
+    padding-left:15px;
+}
+
+}
+@media screen and (min-width: 680px) and (max-width: 1000px){
+
+  .MassegeBtn{
+    @include BtnMes($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+    font-size: $helperText;
+    width: 120px;
+    height: 35px;
+    font-weight: 600;
+}
+
+
+.contain{
+    background-color: #fbfbfb;
+    display: block;
+    padding:10px 10px 10px 10px ;  
+    width: 104.5%;
+
+}
+//have 3 sec photoinfo/button/icon
+
+.sortsearch{
+  font-size: $helperText; 
+}
+
+.connection{
+  font-size: $header6;
+  color: $grey500;
+  padding: 20px 20px 0px 20px;
+}
+
+//have 2 sec photo/info 
+//inside sec1
+.img{
+    width:60px ;
+    margin:0px 30px 15px 20px;
+  
+  }
+.name{
+    font-size: $header6;
+    font-weight: 500;
+  }
+
+.job{
+    font-size: $header6;
+  }
+.location{
+    font-size: $header6;
+   
+  }
+.iconbutton{
+    padding-right: 15px;
+    padding-left:15px;
+}}
+
+@media screen and (min-width: 1000px) and (max-width: 1045px){  
+
+
+.contain{
+  background-color: #fbfbfb;
+  display: block;
+  padding:10px 10px 10px 10px ;  
+}
+//have 3 sec photoinfo/button/icon
+
+.sortsearch{
+font-size: $helperText; 
+}
+
+.connection{
+font-size: $header6;
+color: $grey500;
+padding: 20px 20px 0px 20px;
+}
+
+//have 2 sec photo/info 
+//inside sec1
+.img{
+  width:60px ;
+  margin:0px 30px 15px 20px;
+
+}
+.name{
+  font-size: $header6;
+  font-weight: 500;
+}
+
+.job{
+  font-size: $header6;
+}
+.location{
+  font-size: $header6;
+ 
+}
+.iconbutton{
+  padding-right: 15px;
+  padding-left:15px;
+} }
+@media screen and (min-width: 1045px) and (max-width: 1500px){ 
+
+
+  .MassegeBtn{
+    @include BtnMes($white,$grey400 ,$grey400,$grey100,$blue400,$blue400);
+}
+
+.contain{
+    background-color: #fbfbfb;
+    display: flex;
+    flex-direction: column;
+    padding:10px 10px 10px 310px ; 
+    //width:unset; 
+}
+//have 3 sec photoinfo/button/icon
+.Section{
+    width: 137%;
+}
+
+.Section2{
+    width: 137%;
+}
+  .nofound{
+   
+    font-size: $header3;
+  }
+.line{
+  width: 137%;
+}
+}

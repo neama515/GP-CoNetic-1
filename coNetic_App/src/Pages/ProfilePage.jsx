@@ -11,12 +11,13 @@ import { useState } from "react";
 import axios from "axios";
 import Profile_nav from "../Components/Profile_nav/Profile_nav";
 import { usercontext } from "../Components/UserContext/UserContext";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Document, Page } from "react-pdf";
 import { saveAs } from "file-saver";
 import SideBar from "../Components/SideBar/SideBar";
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
 
@@ -26,6 +27,7 @@ export default function ProfilePage() {
   const [Pdf1, setPdf1] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
+ 
   async function getProfile() {
     function profileInfo() {
       axios
@@ -87,17 +89,13 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {obj?.connections ? (
-            <p className={`place-self-center ${styles.connections} `}>
-              {obj.connections} Connections
-            </p>
-          ) : (
-            <p className={`place-self-center ${styles.connections} `}>
-              No Connections
-            </p>
-          )}
+          <p
+  className={`place-self-center ${styles.connections}`}
+  onClick={() => navigate('/connections')}>
+{obj?.connections ? `${obj.connections} Connections` : "No Connections"}
+  </p>
           <Button pill className={`place-self-center ${styles.profile_Button}`}>
-            <a href="/ProfileEdit">Edit Profile</a>
+            <Link to="/ProfileEdit">Edit Profile</Link>
           </Button>
           <Card className=" mt-2 h-60  grid grid-cols-1  content-start ">
             <div className=" flex  justify-between ">

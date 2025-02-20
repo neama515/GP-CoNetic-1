@@ -4,6 +4,7 @@ import { useState } from "react";
 import styles from "../../CSS/Profile.module.scss";
 import { ListGroup } from "flowbite-react";
 import { X } from "lucide-react";
+import { Link } from "react-router-dom";
 export default function SideBar() {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -15,6 +16,12 @@ export default function SideBar() {
           className={`fa-solid fa-bars  px-3 ${styles.profile_nav_i}  cursor-pointer`}
         ></i>
       </div>
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-10 z-30 transition-opacity"
+          onClick={() => setIsOpen(false)}
+        ></div>
+      )}
       <div className="flex">
         {/* Sidebar */}
         <aside
@@ -37,49 +44,49 @@ export default function SideBar() {
           <div className="h-full px-3 py-4 overflow-y-auto ">
             <ul className=" font-medium">
               <li>
-                <a
-                  href="/"
+                <Link
+                  to="/"
                   className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
                 >
                   <i class="fa-solid fa-house w-5 text-[#93cee0]"></i>
                   <span className="ml-3">Home</span>
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
+                <Link
+                  to="#"
                   className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
                 >
                   <i class="fa-solid fa-bell w-5 justify-self-center place-self-center self-center text-[#93cee0]"></i>
                   <span className="ml-3">Notifications</span>
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to="/"
                   className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
                 >
                   <i class="fa-solid fa-envelope w-5 text-[#93cee0]"></i>{" "}
                   <span className="ml-3">Messages</span>
-                </a>
+                </Link>
               </li>{" "}
               <li>
-                <a
-                  href="/"
+                <Link
+                  to="/"
                   className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
                 >
                   <i class="fa-solid fa-video w-5 text-[#93cee0]"></i>{" "}
                   <span className="ml-3">Meet</span>
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to="/"
                   className="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group"
                 >
                   <i class="fa-solid fa-list-check w-5 text-[#93cee0]"></i>{" "}
                   <span className="ml-3">My Tasks</span>
-                </a>
+                </Link>
               </li>
               <hr class="border-gray-300 my-5" />
               <div className="text-black flex justify-between">
@@ -87,9 +94,9 @@ export default function SideBar() {
                 <h3 className="text-[#93cee0] pl-3 font-semibold">
                   My Projects
                 </h3>{" "}
-                <a href="/projects" className="pr-3 text-[14px]">
+                <Link to="/projects" className="pr-3 text-[14px]">
                   View All
-                </a>
+                </Link>
               </div>
               <ul className="text-black pl-6 py-1">
                 <li className="py-2">first one</li>

@@ -9,6 +9,7 @@ export default {
     flowbite.content(),
   ],
   theme: {
+  
     screens: {
       'sm': '380px',  
       'md': '768px',  

@@ -3,7 +3,7 @@ import styles from "../../CSS/Profile.module.scss";
 import profile from "../../Images/profilePic.jpg";
 import { Avatar, Dropdown, Navbar } from "flowbite-react";
 import { usercontext } from "../../Components/UserContext/UserContext";
-import {  useNavigate } from "react-router-dom";
+import {  Link, useNavigate } from "react-router-dom";
 import SideBar from "../SideBar/SideBar";
 import axios from "axios";
 import profile1 from "../../Images/download.jpg";
@@ -64,7 +64,7 @@ let navigate=useNavigate()
                       />)}
           <Dropdown arrowIcon={true} inline className="px-2">
             <Dropdown.Item className="rounded-sm justify-center">
-              <a href="/profile">Profile</a>
+              <Link to="/profile">Profile</Link>
             </Dropdown.Item>
             <Dropdown.Divider />
             <Dropdown.Item className="rounded-sm" onClick={logout}>
