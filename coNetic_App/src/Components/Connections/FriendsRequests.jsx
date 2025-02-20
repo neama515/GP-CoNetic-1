@@ -114,7 +114,7 @@ export default function FriendsRequests() {
 
   const handleAcceptRequest = async (senderId) => {
     try {
-      const token = localStorage.getItem('token'); // ✅ Get token
+      const token = localStorage.getItem('token'); 
   
       if (!token) {
         console.error("No token found in localStorage");
@@ -136,9 +136,11 @@ export default function FriendsRequests() {
       console.error('Error accepting request:', error);
     }
   };
+
+
   const handleRejectRequest = async (senderId) => {
     try {
-      const token = localStorage.getItem('token'); // ✅ Get token
+      const token = localStorage.getItem('token');
   
       if (!token) {
         console.error("No token found in localStorage");
@@ -152,7 +154,7 @@ export default function FriendsRequests() {
   
       console.log("Request rejected:", response.data);
   
-      // ✅ Remove rejected request from state
+      //  Remove rejected request from state
       setConnections((prev) => prev.filter(conn => conn.id !== senderId));
   
     } catch (error) {

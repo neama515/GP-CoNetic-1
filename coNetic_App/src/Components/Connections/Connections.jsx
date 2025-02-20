@@ -29,7 +29,7 @@ useEffect(() => {
     } else {
       fetchSearchResults();  // Fetch filtered results when typing
     }
-  }, [searchQuery]); // ✅ Runs only when searchQuery changes
+  }, [searchQuery]); 
   
 const fetchConnections = async () => {
     try {
@@ -119,7 +119,7 @@ const fetchConnections = async () => {
 
   const deleteConnection = async (connectionId) => {
     try {
-      const token = localStorage.getItem('token'); // ✅ Retrieve token
+      const token = localStorage.getItem('token'); 
   
       if (!token) {
         console.error("No token found in localStorage");
@@ -157,7 +157,7 @@ const fetchConnections = async () => {
     }
 
     const response = await axios.post(
-      `http://localhost:5017/api/Connections/BlockConnection/${connectionId}`, // Pass `connectionId` as a path parameter
+      `http://localhost:5017/api/Connections/BlockConnection/${connectionId}`, 
       {},  // Empty body, as the API only expects the ID in the path
       {
         headers: {
