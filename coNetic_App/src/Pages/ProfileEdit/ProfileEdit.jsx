@@ -12,6 +12,7 @@ export default function ProfileEdit() {
   const navigate = useNavigate();
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
+  const location = useLocation();
 
   function saveChangesHandle(formValues) {
     const formData = new FormData();
@@ -328,7 +329,7 @@ export default function ProfileEdit() {
 
   return (
     <>
-      <Profile_nav />
+      <Profile_nav location={location} />
       <div className="container mx-auto px-10 py-5">
         <div className="flex flex-row mb-5 justify-between items-center sm:px-4 md:px-0">
           <div className="flex flex-col items-center mt-5">
