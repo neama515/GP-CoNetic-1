@@ -130,13 +130,13 @@ const name = localStorage.getItem("name");
               >
                 Skills
               </h5>
-              <a
+              <Link
                 onClick={() => setOpenModal(true)}
-                href="#"
+                to="#"
                 className={`text-sm font-medium  hover:underline dark:text-cyan-500 ${styles.profile_a}`}
               >
                 View all
-              </a>
+              </Link>
               <Modal show={openModal} onClose={() => setOpenModal(false)}>
                 <Modal.Header>Skills</Modal.Header>
                 <Modal.Body>
@@ -155,10 +155,10 @@ const name = localStorage.getItem("name");
                           </li>
                         ))
                       ) : (
-                        <a href="/ProfileEdit" className="flex items-center">
+                        <Link to="/ProfileEdit" className="flex items-center">
                           <i className="fa-solid fa-plus flex self-center"></i>{" "}
                           Add your skills
-                        </a>
+                        </Link>
                       )}
                     </ul>
                   </div>
