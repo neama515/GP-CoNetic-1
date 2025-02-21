@@ -100,6 +100,8 @@ const[flag,setFlag]=useState(false)
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
 
         setObj(sortedProjects);
+        localStorage.setItem("proj1",obj[0].name)
+        localStorage.setItem("proj2",obj[1].name)
       })
       .catch((res) => {
         console.log(res);
@@ -240,9 +242,10 @@ function handleSearchChange(event) {
     getProjects();
     
   }, []);
+ 
   return (
     <>
-      <Profile_nav location={location} />
+      <Profile_nav location={location}  />
       <section className="p-5 text-center">
         <input
           className="w-4/5 rounded-full border-[#93cee0] shadow-sm shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"

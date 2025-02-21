@@ -22,6 +22,7 @@ import Projects from './Pages/Projects/Projects';
 import Connections from './Components/Connections/Connections';
 import FriendsRequests from './Components/Connections/FriendsRequests';
 import BlockedUsers from './Components/Connections/BlockedUsers';
+import MyTasks from './Pages/MyTasks/MyTasks';
 
 function App() {
 
@@ -38,6 +39,7 @@ function App() {
     { path: "/ForgetPassword", element: <ForgetPassword /> },
     { path: "/VerifyCode", element: <VerifyCode /> },
     { path: "/ResetPassword", element: <ResetPassword /> },
+    { path: "/tasks", element: <MyTasks/> },
 
 
 

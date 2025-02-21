@@ -31,7 +31,7 @@ export default function SignIn() {
         console.log(res.data);
         setToken(res.data.token)
         localStorage.setItem("token",res.data.token)
-        navigate("/profile");
+        navigate("/tasks");
         setIsLoading(false);
     const fullName = res.data.fullName;
     localStorage.setItem("name", fullName);

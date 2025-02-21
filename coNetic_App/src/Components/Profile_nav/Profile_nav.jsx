@@ -45,30 +45,35 @@ setObjnav(res.data)
         className={`flex  py-2 items-center justify-between ${styles.profile_nav} `}
       >
         <div className="flex justify-between items-center">
-          <SideBar />
+          <SideBar proj={obj} />
           {location.pathname == "/projects" ? (
-            <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white">
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
               Projects
             </span>
           ) : (
-            <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white"></span>
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
           )}
           {location.pathname == "/profile" ? (
-            <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white">
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
               Profile
             </span>
           ) : (
-            <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white"></span>
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
           )}
           {location.pathname == "/ProfileEdit" ? (
-            <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white">
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
               Profile Edit
             </span>
           ) : (
-            <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white"></span>
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
           )}
-
-        
+          {location.pathname == "/tasks" ? (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
+              Tasks
+            </span>
+          ) : (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
+          )}
         </div>
         <div className=" md:order-2 flex justify-between px-2 drop">
           {obj?.image ? (
