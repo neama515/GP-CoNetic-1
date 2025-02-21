@@ -419,7 +419,7 @@ function handleSearchChange(event) {
                       <Dropdown.Item onClick={() => handleEditClick(ob)}>
                         Edit
                       </Dropdown.Item>
-                      {obj.createdBy == name ? (
+                      {ob.createdBy == name ? (
                         <Dropdown.Item onClick={() => deleteProject(ob.id)}>
                           Delete
                         </Dropdown.Item>
