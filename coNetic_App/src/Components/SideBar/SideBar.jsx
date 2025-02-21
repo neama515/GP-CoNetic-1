@@ -7,8 +7,8 @@ import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 export default function SideBar() {
   const [isOpen, setIsOpen] = useState(false);
-const proj1 = localStorage.getItem("proj1");      
-const proj2 = localStorage.getItem("proj2");      
+// const proj1 = localStorage.getItem("proj1");      
+// const proj2 = localStorage.getItem("proj2");      
 
   return (
     <div>
@@ -91,7 +91,7 @@ const proj2 = localStorage.getItem("proj2");
                   View All
                 </Link>
               </div>
-              <ul className="text-black pl-6 py-1">
+              {/* <ul className="text-black pl-6 py-1">
                 <li className="py-2 flex items-center">
                   <div className="w-3 h-3 bg-[#93cee0] rounded-full mx-1"></div>
                   {proj1}
@@ -101,7 +101,7 @@ const proj2 = localStorage.getItem("proj2");
                   <div className="w-3 h-3 bg-slate-400 rounded-full mx-1"></div>
                   {proj2}
                 </li>
-              </ul>
+              </ul> */}
               <hr class="border-gray-300 my-5" />
               <h3 className="text-[#93cee0] pl-3 font-semibold">
                 Recommendations

@@ -47,12 +47,12 @@ export default function MyTasks() {
                   <div className="bg-[#93cee0] mx-1  rounded-full w-8 h-8">
                     {index + 1}
                   </div>{" "}
-                  {ob.name}
+                  {ob?.name}
                 </div>
                 <div>
-                  {ob.projectName} ({ob.type})
+                  {ob?.projectName} ({ob.type})
                 </div>
-                <div>{ob.dueDate}</div>
+                <div>{ob?.dueDate}</div>
               </li>
             ))
           ) : (
