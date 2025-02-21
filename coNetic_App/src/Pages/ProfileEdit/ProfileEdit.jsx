@@ -6,7 +6,7 @@ import style from "../../CSS/ProfileEdit/ProfileEdit.module.scss";
 import { toast } from "react-toastify";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import Profile_nav from "../../Components/Profile_nav/Profile_nav";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function ProfileEdit() {
   const navigate = useNavigate();

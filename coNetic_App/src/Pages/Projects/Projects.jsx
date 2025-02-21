@@ -8,21 +8,32 @@ import Profile_nav from "../../Components/Profile_nav/Profile_nav";
 import { useLocation } from "react-router-dom";
 import { Card, Dropdown } from "flowbite-react";
 import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
+
 import { useRef, useState } from "react";
 export default function Projects() {
+const name = localStorage.getItem("name");
+
   const [selectedProject, setSelectedProject] = useState({
     id: "",
     name: "",
     type: "",
     description: "",
   });
-
+const [searchTerm, setSearchTerm] = useState("");
+const [results, setResults] = useState([]);
+const [error, setError] = useState("");
+  const [str1,setStr1]=useState("")
+const[flag,setFlag]=useState(false)
   const [obj, setObj] = useState("");
+  const [code, setCode] = useState("");
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
+  const [openModal2, setOpenModal2] = useState(false);
+  const [openModal3, setOpenModal3] = useState(false);
   const location = useLocation();
+  
   const [formDataa, setFormDataa] = useState({
     name: "",
     type: "",
@@ -30,15 +41,16 @@ export default function Projects() {
     createdBy: "",
     id: "",
   });
+  console.log('====================================');
+  console.log(obj);
+  console.log('====================================');
   function handleEditClick(project) {
     selectedProject.id = project ? project.id : null;
     selectedProject.description = project ? project.description : "";
     selectedProject.createdBy = project ? project.createdBy : "";
     selectedProject.name = project ? project.name : "";
     selectedProject.type = project ? project.type : "";
-    console.log("===========selected=========================");
-    console.log(selectedProject);
-    console.log("====================================");
+    
     setOpenModal1(true); // Open the modal
   }
   function handleChange(e) {
@@ -62,6 +74,9 @@ export default function Projects() {
         setToken(token);
         setObj((form) => [...form, res.data]);
         getProjects();
+        console.log('====================================');
+        console.log(res.data);
+        console.log('====================================');
       })
       .catch((err) => {
         if (err.response) {
@@ -90,6 +105,55 @@ export default function Projects() {
         console.log(res);
       });
   }
+  async function getProjectById(id) {
+
+    axios
+      .get(
+        `http://localhost:5017/api/Project/JoinProjectByCode?Code=${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+       setFlag(true)
+        setStr1("You joined successfully")
+        setOpenModal2(false)
+        setToken(token);
+        getProjects()
+            alert("✅ You joined the project successfully!");
+
+       
+      })
+      .catch((err) => {
+
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+              alert(err.response?.data || err);
+
+      });
+              setOpenModal2(false);
+
+  }
+  async function getProjectCode(id) {
+  setOpenModal3(true)
+    axios
+      .get(`http://localhost:5017/api/Project/GetCode?Id=${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setToken(token);
+        setCode(res.data.code);
+        getProjects()
+      })
+      .catch((err) => {
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+      });
+  }
 
   function deleteProject(projectId) {
     axios
@@ -106,12 +170,24 @@ export default function Projects() {
         console.error("Error deleting project:", err.response?.data || err);
       });
   }
+  function leaveProject(projectId) {
+    axios
+      .delete(
+        `http://localhost:5017/api/Project/LeaveProject?Id=${projectId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then(() => {
+        setObj((obj) => obj.filter((p) => p.id !== projectId));
+      })
+      .catch((err) => {
+        console.error("Error deleting project:", err.response?.data || err);
+      });
+  }
   function updateProject(updatedData) {
     updatedData.id = selectedProject.id;
     updatedData.createdBy = selectedProject.createdBy;
-    console.log("=========updatedddd===========================");
-    console.log(updatedData);
-    console.log("====================================");
     const form = new FormData(); // Use FormData correctly
     form.append("Name", updatedData.name);
     form.append("Type", updatedData.type);
@@ -133,22 +209,51 @@ export default function Projects() {
         }
       });
   }
-
+function searchProjects(searchTerm){
+  
+      const encodedSearchTerm = encodeURIComponent(searchTerm);
+     
+ axios
+   .get(
+     `http://localhost:5017/api/Project/SearchProjects?name=${encodedSearchTerm}`,
+     {
+       headers: { Authorization: `Bearer ${token}` },
+     }
+   )
+   .then((res) => {
+     setObj(res.data);
+   })
+   .catch((err) => {
+     console.error("Error updating project:", err.response?.data || err);
+     if (err.response?.data?.errors) {
+       console.error("Validation Errors:", err.response.data.errors);
+     }
+   });
+}
+function handleSearchChange(event) {
+  const value = event.target.value;
+  setSearchTerm(value);
+  searchProjects(value);
+}
   useEffect(() => {
+    
     getProjects();
+    
   }, []);
-
   return (
     <>
       <Profile_nav location={location} />
       <section className="p-5 text-center">
         <input
-          className="w-4/5 rounded-full border-[#93cee0]  focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+          className="w-4/5 rounded-full border-[#93cee0] shadow-sm shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
           placeholder="Search Projects"
           type="search"
           name=""
           id=""
+          value={searchTerm}
+          onChange={handleSearchChange}
         />
+
         <div
           href="#"
           className="w-[99%] mx-auto mt-4 h-auto shadow-[#93cee0] shadow-sm border rounded-md px-2 py-4 border-[#93cee0]"
@@ -224,12 +329,53 @@ export default function Projects() {
                 </form>
               </Modal.Body>
             </Modal>
+
             <Button
               pill
               className={`place-self-center w-32 mx-2 ${styles.profile_Button}`}
+              onClick={() => {
+                setOpenModal2(true), setFlag(false);
+              }}
             >
-              <a href="/ProfileEdit">Join Team</a>
+              Join Project
             </Button>
+            <Modal show={openModal2} onClose={() => setOpenModal2(false)}>
+              <Modal.Header />
+              <Modal.Body>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    getProjectById(formDataa.id);
+                  }}
+                >
+                  <div className=" grid grid-cols-1 ">
+                    <div className="mb-2  col-span-1 px-2">
+                      <div>
+                        <Label htmlFor="project_id" value="Project Id" />
+                      </div>
+                      <input
+                        name="id"
+                        type="text"
+                        value={formDataa.id}
+                        placeholder="Enter project id"
+                        className="rounded-full w-full border-[#93cee0]  focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+                        required
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+                  <div className="mb-2  col-span-1 px-2 mt-0"></div>
+                  <div className=" place-self-end">
+                    <Button
+                      type="submit"
+                      className={`place-self-center rounded-full w-38 mx-2 ${styles.profile_Button}`}
+                    >
+                      Join Project
+                    </Button>
+                  </div>
+                </form>
+              </Modal.Body>
+            </Modal>
           </div>
           <div className="grid grid-cols-3 px-5 py-3 place-content-center">
             {obj.length > 0 ? (
@@ -258,16 +404,24 @@ export default function Projects() {
                       label=""
                       dismissOnClick={false}
                       renderTrigger={() => (
-                        <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch"></i>
+                        <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer"></i>
                       )}
                     >
+                      <Dropdown.Item onClick={() => getProjectCode(ob.id)}>
+                        Get Code
+                      </Dropdown.Item>
                       <Dropdown.Item onClick={() => handleEditClick(ob)}>
                         Edit
                       </Dropdown.Item>
-
-                      <Dropdown.Item onClick={() => deleteProject(ob.id)}>
-                        Delete
-                      </Dropdown.Item>
+                      {obj.createdBy == name ? (
+                        <Dropdown.Item onClick={() => deleteProject(ob.id)}>
+                          Delete
+                        </Dropdown.Item>
+                      ) : (
+                        <Dropdown.Item onClick={() => leaveProject(ob.id)}>
+                          Leave
+                        </Dropdown.Item>
+                      )}
                     </Dropdown>
                   </div>
                 </Card>
@@ -355,6 +509,12 @@ export default function Projects() {
                   </Button>
                 </div>
               </form>
+            </Modal.Body>
+          </Modal>
+          <Modal show={openModal3} onClose={() => setOpenModal3(false)}>
+            <Modal.Header />
+            <Modal.Body>
+              <p className="w-full text-center">Project Code: {code}</p>
             </Modal.Body>
           </Modal>
         </div>
