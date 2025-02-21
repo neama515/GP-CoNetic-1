@@ -43,7 +43,7 @@ export default function MyTasks() {
           {obj?.length > 0 ? (
             obj?.map((ob, index) => (
               <li className="w-[80%] mx-auto mt-4 flex justify-between h-auto shadow-[#93cee0] shadow-sm border rounded-full px-2 py-2 border-[#93cee0]">
-                <div className="flex">
+                <div className="flex font-bold items-center">
                   <div className="bg-[#93cee0] mx-1  rounded-full w-8 h-8">
                     {index + 1}
                   </div>{" "}

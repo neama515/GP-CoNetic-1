@@ -41,9 +41,7 @@ const[flag,setFlag]=useState(false)
     createdBy: "",
     id: "",
   });
-  console.log('====================================');
-  console.log(obj);
-  console.log('====================================');
+  
   function handleEditClick(project) {
     selectedProject.id = project ? project.id : null;
     selectedProject.description = project ? project.description : "";
@@ -100,8 +98,7 @@ const[flag,setFlag]=useState(false)
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
 
         setObj(sortedProjects);
-        localStorage.setItem("proj1",obj[0].name)
-        localStorage.setItem("proj2",obj[1].name)
+        
       })
       .catch((res) => {
         console.log(res);
@@ -146,8 +143,7 @@ const[flag,setFlag]=useState(false)
       })
       .then((res) => {
         setToken(token);
-        setCode(res.data.code);
-        getProjects()
+        setCode(res.data);
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);

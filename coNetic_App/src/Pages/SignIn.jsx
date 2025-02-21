@@ -38,7 +38,7 @@ export default function SignIn() {
       })
       .catch((res) => {
         console.log(res);
-        setErrorApi(error.response.data.message);
+        setErrorApi(err.response.data.message);
 
         setIsLoading(false);
       });
