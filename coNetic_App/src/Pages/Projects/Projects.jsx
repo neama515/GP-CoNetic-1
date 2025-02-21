@@ -233,6 +233,8 @@ function searchProjects(searchTerm){
      if (err.response?.data?.errors) {
        console.error("Validation Errors:", err.response.data.errors);
      }
+                   alert(err.response?.data || err);
+
    });
 }
 function handleSearchChange(event) {
