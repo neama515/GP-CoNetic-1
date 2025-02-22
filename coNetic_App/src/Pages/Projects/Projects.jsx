@@ -213,7 +213,7 @@ export default function Projects() {
         setObj(res.data);
       })
       .catch((err) => {
-                      getProjects();
+        getProjects();
 
         console.error("Error updating project:", err.response?.data || err);
         if (err.response?.data?.errors) {
@@ -221,7 +221,6 @@ export default function Projects() {
         }
         alert(err.response?.data || err);
       });
-
   }
   function handleSearchChange(event) {
     const value = event.target.value;
