@@ -22,6 +22,7 @@ import Projects from './Pages/Projects/Projects';
 import Connections from './Components/Connections/Connections';
 import FriendsRequests from './Components/Connections/FriendsRequests';
 import BlockedUsers from './Components/Connections/BlockedUsers';
+import Board from './Pages/Board/Board';
 
 function App() {
 
@@ -38,10 +39,9 @@ function App() {
     { path: "/ForgetPassword", element: <ForgetPassword /> },
     { path: "/VerifyCode", element: <VerifyCode /> },
     { path: "/ResetPassword", element: <ResetPassword /> },
-
-
-
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "/Board", element: <Board /> },
+
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
         // { path: "*", element: <NotFound /> },
