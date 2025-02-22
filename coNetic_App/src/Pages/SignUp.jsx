@@ -8,6 +8,10 @@ import axios from 'axios';
 import * as Yup from 'yup';
 import "@fortawesome/fontawesome-free/css/all.min.css"
 import {usercontext} from "../Components/UserContext/UserContext";
+import { GoogleLogin, useGoogleLogin } from "@react-oauth/google";
+import { jwtDecode } from "jwt-decode";
+import googleLogo from "../Images/Logo-google-icon-PNG.png";
+
 
 
 export default function SignUp() {
@@ -70,11 +74,38 @@ export default function SignUp() {
     onSubmit: handleRegister,
   });
 
-//   const HandleGoogle = (e) => {
-//     e.preventDefault();
-//     window.location.replace("http://localhost:5017/api/Account/google-login");
-// };
 
+  const handleGoogleSignUp = async (response) => {
+    try {
+      const idToken = response.credential; // Google ID Token
+      console.log("Received Google Token:", idToken); // ✅ Log token
+  
+      const requestBody = { idToken }; // ✅ Correct request body
+      console.log("Sending Request Body:", requestBody); // ✅ Log request body
+  
+      const { data } = await axios.post(
+        "http://localhost:5017/api/Account/google-login",
+        requestBody,
+        { headers: { "Content-Type": "application/json" } }
+      );
+  
+      console.log("Backend Response:", data);
+  
+      localStorage.setItem("token", data.token);
+      // localStorage.setItem("name", data.fullName);
+      navigate("/addinfo");
+  
+    } catch (error) {
+      console.error("Google Sign-Up Error:", error.response?.data || error);
+    }
+  };
+
+  const googleLogin = useGoogleLogin({
+    onSuccess: handleGoogleSignUp,
+    onError: () => console.log("Google Sign-In Failed"),
+  });
+  
+  
   return (
     <>
     <div className={styles.sign_up_container}>
@@ -84,8 +115,13 @@ export default function SignUp() {
 
         {/* Google Login Button */}
         <div className="mt-6">
-          <button  className={`flex items-center justify-center ${styles.signGoogle_btn} gap-3`}>
-          <img  className='w-6 h-6' src="https://img.freepik.com/free-icon/search_318-265146.jpg?w=2000"></img> Continue with Google
+          <button  className={`flex items-center justify-center ${styles.signGoogle_btn} gap-3`} onClick={() => googleLogin()}>
+          <img 
+          src={googleLogo}
+          alt="Google Logo"
+          className="w-5 h-5"
+        />
+        Continue With Google
           </button>
         </div>
 

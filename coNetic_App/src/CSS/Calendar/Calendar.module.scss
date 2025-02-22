@@ -1,0 +1,99 @@
+//fonts
+$primary_font: "raleway";
+$header1: 2.813rem; //45px
+$header2: 2rem; //32px
+$header3: 1.75rem; //28px
+$header4: 1.375rem; //22px
+$header5: 1.25rem; //20px
+$header6: 1.125rem; //18px
+$paragraph: 1rem; //16px
+$helperText: 0.8125rem; //12px
+$copyRightText: 0.6875rem; //11px
+
+//colors
+/*blue pallette*/
+$blue500: #639eb0; //darker
+$blue400:  #87C2D4;
+$blue300:#93cee0 ;
+$blue200: #9fdaed;
+$blue100: #abe7f9; //lighter
+
+
+//black and white pallette
+$black: #000000;
+$grey500: #3f3f3f;
+$grey400: #848484;
+$grey300: #959595;
+$grey200: #b3b3b3;
+$grey100: #f8f8f8;
+$white: #ffffff;
+
+//other colors
+$green: #2bb673;
+$blue: #5dccdb;
+$yellow: #f2cf60;
+$pink: #f2607a;
+
+$Lgreen: #eaf8f1;
+$Lblue: #effafb;
+$Lyellow: #fefaef;
+$Lpink: #feeff2;
+$shadowColor: #718096;
+
+
+.calendar{
+    font-family: 'raleway';
+    font-size: 12px;
+    padding-left: 70px;
+    margin-top: 20px;
+    font-weight: 500;
+    padding-right: 70px;
+  
+}
+:root{
+     --fc-button-bg-color: #87C2D4;
+     --fc-toolbar-title-font-size: 1.2em;
+    
+}
+.imgE{
+  border-radius: 50%;
+  width: 22px;
+  margin: 4px;
+}
+
+.tooltip{
+  background-color: #000;
+  color: #fff;
+  border-radius: 15px;
+  border: 1px solid #000;
+  padding: 5px;
+  z-index: 10000000;
+}
+.title{
+  font-weight: 600;
+  padding-left: 10px;
+}
+.center{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+@media screen and (max-width:450px) {
+
+  .calendar{
+    font-size: 7px;
+  }
+}
+
+@media screen and (min-width:450px) and (max-width:600px) {
+ 
+  .calendar{
+    font-size: 8px;
+  }
+}
+
+@media screen and (max-width:1045px) {
+    .calendar{
+        padding: 0px 20px;
+    }
+}
