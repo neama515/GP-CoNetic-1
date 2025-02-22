@@ -3,8 +3,10 @@ import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
 import { FaEllipsisV } from 'react-icons/fa';
 import Dropdown from 'react-bootstrap/Dropdown';
+import { useParams } from 'react-router-dom';
 
 export default function Board() {
+  const { projectId } = useParams(); 
   const [sections, setSections] = useState([]);
   const [newTasks, setNewTasks] = useState({});
   const [editingSection, setEditingSection] = useState(null);
@@ -15,23 +17,17 @@ export default function Board() {
   const [selectedTask, setSelectedTask] = useState(null);
   const [showAddSubTaskInput, setShowAddSubTaskInput] = useState(false);
   const [newSubTaskName, setNewSubTaskName] = useState("");
-  const [editingSubTaskId, setEditingSubTaskId] = useState(null); 
-  const [updatedSubTaskName, setUpdatedSubTaskName] = useState(""); 
+  const [editingSubTaskId, setEditingSubTaskId] = useState(null);
+  const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
 
   useEffect(() => {
     fetchTasks();
-  }, []);
+  }, [projectId]); 
 
   // Fetch all sections
   async function fetchTasks() {
     try {
       const token = localStorage.getItem("token");
-      const projectId = localStorage.getItem("selectedProjectId");
-
-      if (!projectId) {
-        console.error("ProjectId not found. Please select a project first.");
-        return;
-      }
 
       const response = await axios.get(
         `http://localhost:5017/api/Board/GetAllSections?ProjectId=${projectId}`,
@@ -80,13 +76,6 @@ export default function Board() {
 
     if (!sectionName) {
       alert('Section name is required.');
-      return;
-    }
-
-    const projectId = localStorage.getItem('selectedProjectId');
-
-    if (!projectId) {
-      console.error('ProjectId not found. Please select a project first.');
       return;
     }
 
@@ -237,8 +226,8 @@ export default function Board() {
     }
   }
 
- // Delete a task
- const handleDeleteTask = async (taskId) => {
+  // Delete a task
+  const handleDeleteTask = async (taskId) => {
     try {
       const token = localStorage.getItem("token");
       await axios.delete(
@@ -341,7 +330,7 @@ export default function Board() {
         ),
       }));
 
-      setEditingSubTaskId(null); 
+      setEditingSubTaskId(null);
     } catch (err) {
       console.error("Error editing subtask:", err.response?.data || err.message);
       alert("Failed to edit subtask. Please try again.");
@@ -413,7 +402,7 @@ export default function Board() {
                     <button
                       className="text-sm text-[#639eb0] font-semibold"
                       onClick={(e) => {
-                        e.stopPropagation(); 
+                        e.stopPropagation();
                         editTask(task.id, { name: updatedTaskName });
                         setEditingTaskId(null);
                       }}
@@ -428,7 +417,7 @@ export default function Board() {
                       <button
                         className='text-sm text-[#639eb0] mr-2'
                         onClick={(e) => {
-                          e.stopPropagation(); 
+                          e.stopPropagation();
                           setEditingTaskId(task.id);
                           setUpdatedTaskName(task.name);
                         }}
@@ -438,7 +427,7 @@ export default function Board() {
                       <button
                         className='text-sm text-red-500'
                         onClick={(e) => {
-                          e.stopPropagation(); 
+                          e.stopPropagation();
                           handleDeleteTask(task.id);
                         }}
                       >

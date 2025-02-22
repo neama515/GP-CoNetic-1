@@ -45,7 +45,7 @@ function App() {
     { path: "/tasks", element: <MyTasks/> },
 
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
-    { path: "/Board", element: <ProtectedRoute><Board /></ProtectedRoute> },
+    { path: "/Board/:projectId", element: <ProtectedRoute><Board /></ProtectedRoute> },
 
     { path: "/Board", element: <Board /> },
 
