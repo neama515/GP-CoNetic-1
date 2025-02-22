@@ -23,6 +23,7 @@ import Connections from './Components/Connections/Connections';
 import FriendsRequests from './Components/Connections/FriendsRequests';
 import BlockedUsers from './Components/Connections/BlockedUsers';
 import MyTasks from './Pages/MyTasks/MyTasks';
+import Board from './Pages/Board/Board';
 
 function App() {
 
@@ -44,6 +45,8 @@ function App() {
     { path: "/tasks", element: <MyTasks/> },
 
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "/Board", element: <ProtectedRoute><Board /></ProtectedRoute> },
+
     { path: "/Board", element: <Board /> },
 
     { path: "/", element: <Layout />, children: [
