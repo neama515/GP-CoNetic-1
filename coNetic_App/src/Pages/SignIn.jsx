@@ -17,6 +17,7 @@ import { useFormik } from "formik";
 import {usercontext} from "../Components/UserContext/UserContext";
 
 export default function SignIn() {
+  
   let {setToken} = useContext(usercontext);
   let navigate = useNavigate();
   const [errorApi, setErrorApi] = useState(null);
@@ -27,15 +28,17 @@ export default function SignIn() {
     let { data } = await axios
       .post(`http://localhost:5017/api/Account/login`, values)
       .then((res) => {
-        console.log(res.data.token);
+        console.log(res.data);
         setToken(res.data.token)
         localStorage.setItem("token",res.data.token)
-        navigate("/profile");
+        navigate("/tasks");
         setIsLoading(false);
+    const fullName = res.data.fullName;
+    localStorage.setItem("name", fullName);
       })
       .catch((res) => {
         console.log(res);
-        setErrorApi(error.response.data.message);
+        setErrorApi(err.response.data.message);
 
         setIsLoading(false);
       });

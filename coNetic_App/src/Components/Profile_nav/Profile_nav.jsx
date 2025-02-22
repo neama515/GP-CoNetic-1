@@ -10,7 +10,7 @@ import profile1 from "../../Images/download.jpg";
 
 export default function Profile_nav() {
    const [obj, setObj] = useState(null);
-
+   const [navobj, setObjnav] = useState(null);
     let { setToken, token } = useContext(usercontext);
 let navigate=useNavigate()
   function logout() {
@@ -25,8 +25,8 @@ let navigate=useNavigate()
         })
         .then((res) => {
           setToken(token);
-          console.log(res.data);
-
+         
+setObjnav(res.data)
           setObj(res.data);
         })
         .catch((res) => {
@@ -45,23 +45,50 @@ let navigate=useNavigate()
         className={`flex  py-2 items-center justify-between ${styles.profile_nav} `}
       >
         <div className="flex justify-between items-center">
-              <SideBar />
-          
-
-          <span className="flex self-center justify-self-end whitespace-nowrap text-xl font-semibold dark:text-white">
-            Profile
-          </span>
+          <SideBar proj={obj} />
+          {location.pathname == "/projects" ? (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
+              Projects
+            </span>
+          ) : (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
+          )}
+          {location.pathname == "/profile" ? (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
+              Profile
+            </span>
+          ) : (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
+          )}
+          {location.pathname == "/ProfileEdit" ? (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
+              Profile Edit
+            </span>
+          ) : (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
+          )}
+          {location.pathname == "/tasks" ? (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
+              Tasks
+            </span>
+          ) : (
+            <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
+          )}
         </div>
         <div className=" md:order-2 flex justify-between px-2 drop">
-           {obj?.image ? ( <img
-            src={obj?.image}
-            alt="profilePic"
-            className="rounded-full w-10 h-10"
-          />):( <img
-                        src={profile1}
-                        alt="profilePic"
-                        className="rounded-full object-cover w-10 h-10 place-self-center"
-                      />)}
+          {obj?.image ? (
+            <img
+              src={obj?.image}
+              alt="profilePic"
+              className="rounded-full w-10 h-10"
+            />
+          ) : (
+            <img
+              src={profile1}
+              alt="profilePic"
+              className="rounded-full object-cover w-10 h-10 place-self-center"
+            />
+          )}
           <Dropdown arrowIcon={true} inline className="px-2">
             <Dropdown.Item className="rounded-sm justify-center">
               <Link to="/profile">Profile</Link>

@@ -22,8 +22,9 @@ export default function ProfilePage() {
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
   const location = useLocation();
+const name = localStorage.getItem("name");
 
-  const [obj, setObj] = useState(null);
+  const [obj, setObj] = useState("");
 
   const [Pdf, setPdf] = useState(null);
   const [Pdf1, setPdf1] = useState(null);
@@ -38,9 +39,8 @@ export default function ProfilePage() {
         })
         .then((res) => {
           setToken(token);
-
           setObj(res.data);
-          
+ 
         })
         .catch((res) => {
           console.log(res);
@@ -62,7 +62,7 @@ export default function ProfilePage() {
   getProfile();
   return (
     <>
-      <Profile_nav location={location}   />
+      <Profile_nav location={location} />
       <section className="grid lg:grid-cols-4 sm:grid-cols-1">
         <div className="lg:col-span-1  p-2 sm:col-span-1 ">
           {obj?.image ? (
@@ -91,13 +91,38 @@ export default function ProfilePage() {
           </div>
 
           <p
-  className={`place-self-center ${styles.connections}`}
-  onClick={() => navigate('/connections')}>
-{obj?.connections ? `${obj.connections} Connections` : "No Connections"}
-  </p>
-          <Button pill className={`place-self-center ${styles.profile_Button}`}>
-            <Link to="/ProfileEdit">Edit Profile</Link>
-          </Button>
+            className={`place-self-center ${styles.connections}`}
+            onClick={() => navigate("/connections")}
+          >
+            {obj?.connections
+              ? `${obj.connections} Connections`
+              : "No Connections"}
+          </p>
+
+          {obj?.fullName != name ? (
+            <div className="flex justify-center">
+              <Button
+                pill
+                className={`place-self-center mx-2 ${styles.profile_Button}`}
+              >
+                <Link to="">Add Connection</Link>
+              </Button>
+              <Button
+                pill
+                className={`place-self-center px-8 ${styles.profile_Button}`}
+              >
+                <Link to="">Block</Link>
+              </Button>
+            </div>
+          ) : (
+            <Button
+              pill
+              className={`place-self-center ${styles.profile_Button}`}
+            >
+              <Link to="/ProfileEdit">Edit Profile</Link>
+            </Button>
+          )}
+
           <Card className=" mt-2 h-60  grid grid-cols-1  content-start ">
             <div className=" flex  justify-between ">
               <h5
@@ -105,13 +130,13 @@ export default function ProfilePage() {
               >
                 Skills
               </h5>
-              <a
+              <Link
                 onClick={() => setOpenModal(true)}
-                href="#"
+                to="#"
                 className={`text-sm font-medium  hover:underline dark:text-cyan-500 ${styles.profile_a}`}
               >
                 View all
-              </a>
+              </Link>
               <Modal show={openModal} onClose={() => setOpenModal(false)}>
                 <Modal.Header>Skills</Modal.Header>
                 <Modal.Body>
@@ -121,7 +146,7 @@ export default function ProfilePage() {
                         obj?.skills?.length > 0 ? "grid-cols-6" : "grid-cols-1"
                       } place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden`}
                     >
-                      {obj?.skills.length > 0 ? (
+                      {obj?.skills?.length > 0 ? (
                         obj?.skills?.map((skill, index) => (
                           <li className="  col-span-1">
                             <p className="truncate text-sm px-4 py-2 font-medium text-gray-900 dark:text-white w-fit p-2 rounded-full bg-[#93cee0]">
@@ -130,10 +155,10 @@ export default function ProfilePage() {
                           </li>
                         ))
                       ) : (
-                        <a href="/ProfileEdit" className="flex items-center">
+                        <Link to="/ProfileEdit" className="flex items-center">
                           <i className="fa-solid fa-plus flex self-center"></i>{" "}
                           Add your skills
-                        </a>
+                        </Link>
                       )}
                     </ul>
                   </div>
@@ -146,7 +171,7 @@ export default function ProfilePage() {
                   obj?.skills?.length > 0 ? "grid-cols-3" : "grid-cols-1"
                 } place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden`}
               >
-                {obj?.skills.length > 0 ? (
+                {obj?.skills?.length > 0 ? (
                   obj?.skills?.map((skill, index) => (
                     <li className="  col-span-1">
                       <p className="truncate text-sm px-4 py-2 font-medium text-gray-900 dark:text-white w-fit p-2 rounded-full bg-[#93cee0]">

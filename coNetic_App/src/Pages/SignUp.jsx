@@ -23,11 +23,16 @@ export default function SignUp() {
     setIsLoading(true);
   
     try {
-        let { data } = await axios.post(`http://localhost:5017/api/Account/register`, values);
-        console.log("API Response:", data); // Log the response
-        setToken(data.token);
-        localStorage.setItem('token',data.token);
-        navigate("/addinfo");
+      let { data } = await axios.post(
+        `http://localhost:5017/api/Account/register`,
+        values
+      );
+      console.log("API Response:", data); // Log the response
+      setToken(data.token);
+      localStorage.setItem("token", data.token);
+      navigate("/addinfo");
+       const fullName = res.data.fullName;
+       localStorage.setItem("name", fullName);
     } catch (error) {
         console.error("API Error:", error.response?.data); // Log error response
         setErrorApi(JSON.stringify(error.response?.data) || "An error occurred");
