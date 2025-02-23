@@ -11,7 +11,7 @@ import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
 
 import { useRef, useState } from "react";
 export default function Projects() {
-const name = localStorage.getItem("name");
+  const name = localStorage.getItem("name");
 
   const [selectedProject, setSelectedProject] = useState({
     id: "",
@@ -19,11 +19,11 @@ const name = localStorage.getItem("name");
     type: "",
     description: "",
   });
-const [searchTerm, setSearchTerm] = useState("");
-const [results, setResults] = useState([]);
-const [error, setError] = useState("");
-  const [str1,setStr1]=useState("")
-const[flag,setFlag]=useState(false)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [results, setResults] = useState([]);
+  const [error, setError] = useState("");
+  const [str1, setStr1] = useState("");
+  const [flag, setFlag] = useState(false);
   const [obj, setObj] = useState("");
   const [code, setCode] = useState("");
   let { setToken } = useContext(usercontext);
@@ -33,7 +33,7 @@ const[flag,setFlag]=useState(false)
   const [openModal2, setOpenModal2] = useState(false);
   const [openModal3, setOpenModal3] = useState(false);
   const location = useLocation();
-  
+
   const [formDataa, setFormDataa] = useState({
     name: "",
     type: "",
@@ -41,14 +41,14 @@ const[flag,setFlag]=useState(false)
     createdBy: "",
     id: "",
   });
-  
+
   function handleEditClick(project) {
     selectedProject.id = project ? project.id : null;
     selectedProject.description = project ? project.description : "";
     selectedProject.createdBy = project ? project.createdBy : "";
     selectedProject.name = project ? project.name : "";
     selectedProject.type = project ? project.type : "";
-    
+
     setOpenModal1(true); // Open the modal
   }
   function handleChange(e) {
@@ -72,9 +72,9 @@ const[flag,setFlag]=useState(false)
         setToken(token);
         setObj((form) => [...form, res.data]);
         getProjects();
-        console.log('====================================');
+        console.log("====================================");
         console.log(res.data);
-        console.log('====================================');
+        console.log("====================================");
       })
       .catch((err) => {
         if (err.response) {
@@ -96,58 +96,45 @@ const[flag,setFlag]=useState(false)
         setToken(token);
 
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
-
         setObj(sortedProjects);
-        console.log('====================================');
-        console.log(obj);
-        console.log('====================================');
-        // localStorage.setItem("proj1",obj[0].name)
-        // localStorage.setItem("proj2",obj[1].name)
+        localStorage.setItem("proj1", obj[0].name);
+        localStorage.setItem("proj2", obj[1].name);
       })
       .catch((res) => {
         console.log(res);
       });
   }
   async function getProjectById(id) {
-
     axios
-      .get(
-        `http://localhost:5017/api/Project/JoinProjectByCode?Code=${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      )
+      .get(`http://localhost:5017/api/Project/JoinProjectByCode?Code=${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
       .then((res) => {
-       setFlag(true)
-        setStr1("You joined successfully")
-        setOpenModal2(false)
+        setFlag(true);
+        setStr1("You joined successfully");
+        setOpenModal2(false);
         setToken(token);
-        getProjects()
-            alert("✅ You joined the project successfully!");
-
-       
+        getProjects();
+        alert("✅ You joined the project successfully!");
       })
       .catch((err) => {
-
         console.error("Error updating project:", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
         }
-              alert(err.response?.data || err);
-
+        alert(err.response?.data || err);
       });
-              setOpenModal2(false);
-
+    setOpenModal2(false);
   }
   async function getProjectCode(id) {
-  setOpenModal3(true)
+    setOpenModal3(true);
     axios
       .get(`http://localhost:5017/api/Project/GetCode?Id=${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
         setToken(token);
-         setCode(res.data.code);
+        setCode(res.data.code);
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
@@ -201,9 +188,7 @@ const[flag,setFlag]=useState(false)
       })
       .then((res) => {
         setObj((ob) => ob.map((p) => (p.id === updatedData.id ? res.data : p)));
-        console.log('====================================');
-        console.log(obj);
-        console.log('====================================');
+
         setOpenModal1(false);
         getProjects();
       })
@@ -214,41 +199,41 @@ const[flag,setFlag]=useState(false)
         }
       });
   }
-function searchProjects(searchTerm){
-  
-      const encodedSearchTerm = encodeURIComponent(searchTerm);
-     
- axios
-   .get(
-     `http://localhost:5017/api/Project/SearchProjects?name=${encodedSearchTerm}`,
-     {
-       headers: { Authorization: `Bearer ${token}` },
-     }
-   )
-   .then((res) => {
-     setObj(res.data);
-   })
-   .catch((err) => {
-     console.error("Error updating project:", err.response?.data || err);
-     if (err.response?.data?.errors) {
-       console.error("Validation Errors:", err.response.data.errors);
-     }
-   });
-}
-function handleSearchChange(event) {
-  const value = event.target.value;
-  setSearchTerm(value);
-  searchProjects(value);
-}
+  function searchProjects(searchTerm) {
+    const encodedSearchTerm = encodeURIComponent(searchTerm);
+
+    axios
+      .get(
+        `http://localhost:5017/api/Project/SearchProjects?name=${encodedSearchTerm}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        setObj(res.data);
+      })
+      .catch((err) => {
+        getProjects();
+
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+        alert(err.response?.data || err);
+      });
+  }
+  function handleSearchChange(event) {
+    const value = event.target.value;
+    setSearchTerm(value);
+    searchProjects(value);
+  }
   useEffect(() => {
-    
     getProjects();
-    
   }, []);
- 
+
   return (
     <>
-      <Profile_nav location={location}  />
+      <Profile_nav location={location} />
       <section className="p-5 text-center">
         <input
           className="w-4/5 rounded-full border-[#93cee0] shadow-sm shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"

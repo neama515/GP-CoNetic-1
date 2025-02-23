@@ -1,0 +1,672 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import style from "../../CSS/Board/Board.module.scss";
+import { FaEllipsisV } from 'react-icons/fa';
+import Dropdown from 'react-bootstrap/Dropdown';
+import { useParams } from 'react-router-dom';
+
+export default function Board() {
+  const { projectId } = useParams(); 
+  const [sections, setSections] = useState([]);
+  const [newTasks, setNewTasks] = useState({});
+  const [editingSection, setEditingSection] = useState(null);
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [updatedTaskName, setUpdatedTaskName] = useState("");
+  const [showAddTaskInput, setShowAddTaskInput] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
+  const [showAddSubTaskInput, setShowAddSubTaskInput] = useState(false);
+  const [newSubTaskName, setNewSubTaskName] = useState("");
+  const [editingSubTaskId, setEditingSubTaskId] = useState(null);
+  const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
+
+  useEffect(() => {
+    fetchTasks();
+  }, [projectId]); 
+
+  // Fetch all sections
+  async function fetchTasks() {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.get(
+        `http://localhost:5017/api/Board/GetAllSections?ProjectId=${projectId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      const apiSections = response.data || [];
+      setSections(apiSections);
+    } catch (err) {
+      console.error("Error fetching tasks:", err.response?.data || err.message);
+    }
+  }
+
+  // Add a new section
+  async function addSection(sectionData) {
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      console.error('No token found. Please login first.');
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        'http://localhost:5017/api/Board/AddSection',
+        sectionData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      console.log('Section added successfully:', response.data);
+      return response.data;
+    } catch (err) {
+      console.error('Error adding section:', err.response?.data || err.message);
+      throw err;
+    }
+  }
+
+  // Handle adding a new section
+  async function handleAddSection() {
+    const sectionName = prompt('Enter the name of the new section:');
+
+    if (!sectionName) {
+      alert('Section name is required.');
+      return;
+    }
+
+    const newSection = {
+      id: `section-${Date.now()}`,
+      projectId: projectId,
+      name: sectionName,
+      tasks: [],
+    };
+
+    try {
+      const addedSection = await addSection(newSection);
+      console.log('Added Section:', addedSection);
+      setSections([...sections, addedSection]);
+    } catch (err) {
+      console.error('Failed to add section:', err);
+    }
+  }
+
+  // Delete a section
+  async function handleDeleteSection(sectionId) {
+    console.log('Deleting section with ID:', sectionId);
+
+    try {
+      await axios.delete(
+        `http://localhost:5017/api/Board/DeleteSection?SectionId=${sectionId}`,
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        }
+      );
+
+      console.log('Section deleted successfully');
+
+      setSections((prevSections) => prevSections.filter((section) => section.id !== sectionId));
+    } catch (err) {
+      console.error('Error deleting section:', err.response?.data || err.message);
+      alert('Failed to delete section. Please try again.');
+    }
+  }
+
+  // Add a new task
+  async function addTask(sectionId, taskName) {
+    if (!taskName || taskName.trim() === "") {
+      alert("Task name is required.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.error("No token found. Please login first.");
+      return;
+    }
+
+    const section = sections.find((sec) => sec.id === sectionId);
+    if (!section) {
+      console.error("Section not found:", sectionId);
+      alert("Section not found!");
+      return;
+    }
+
+    try {
+      const newTaskData = {
+        sectionId: section.id,
+        name: taskName.trim(),
+        description: "Task description",
+        startDate: new Date().toISOString().split("T")[0],
+        dueDate: new Date().toISOString().split("T")[0],
+        isCompleted: false,
+      };
+
+      const response = await axios.post(
+        "http://localhost:5017/api/Board/AddTask",
+        newTaskData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const addedTask = response.data;
+
+      setSections((prevSections) =>
+        prevSections.map((sec) =>
+          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, addedTask] } : sec
+        )
+      );
+
+      setNewTasks((prevTasks) => ({ ...prevTasks, [sectionId]: "" }));
+      setShowAddTaskInput((prev) => ({ ...prev, [sectionId]: false }));
+    } catch (err) {
+      console.error("Error adding task:", err.response?.data || err.message);
+      alert("Failed to add task. Please try again.");
+    }
+  }
+
+  // Edit a task
+  async function editTask(taskId, updatedTaskData) {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.post(
+        "http://localhost:5017/api/Board/EditTask",
+        { id: taskId, ...updatedTaskData },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Task updated successfully:", response.data);
+
+      setSections((prevSections) =>
+        prevSections.map((section) => ({
+          ...section,
+          tasks: section.tasks.map((task) =>
+            task.id === taskId ? { ...task, ...updatedTaskData } : task
+          ),
+        }))
+      );
+    } catch (err) {
+      console.error("Error editing task:", err.response?.data || err.message);
+      alert("Failed to edit task. Please try again.");
+    }
+  }
+
+  // Fetch task by ID
+  async function fetchTaskById(taskId) {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        console.error("No token found. Please login first.");
+        return;
+      }
+
+      const response = await axios.get(
+        `http://localhost:5017/api/Board/GetTaskById?TaskId=${taskId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      console.log("Fetched Task:", response.data);
+      return response.data;
+    } catch (err) {
+      console.error("Error fetching task by ID:", err.response?.data || err.message);
+    }
+  }
+
+  // Delete a task
+  const handleDeleteTask = async (taskId) => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(
+        `http://localhost:5017/api/Board/DeleteTask?TaskId=${taskId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      // Update the sections state to remove the deleted task
+      setSections((prevSections) =>
+        prevSections.map((section) => ({
+          ...section,
+          tasks: section.tasks.filter((task) => task.id !== taskId),
+        }))
+      );
+
+      console.log("Task deleted successfully");
+    } catch (err) {
+      console.error("Error deleting task:", err.response?.data || err.message);
+      alert("Failed to delete task. Please try again.");
+    }
+  };
+
+  // Handle task click to open modal
+  const handleTaskClick = async (taskId) => {
+    const task = await fetchTaskById(taskId);
+    if (task) {
+      setSelectedTask(task);
+      setShowModal(true);
+    }
+  };
+
+  // Add a new subtask
+  const handleAddSubTask = async () => {
+    if (!newSubTaskName || newSubTaskName.trim() === "") {
+      alert("Subtask name is required.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.error("No token found. Please login first.");
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5017/api/Board/AddSubTask",
+        {
+          taskItemId: selectedTask.id,
+          name: newSubTaskName.trim(),
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Subtask added successfully:", response.data);
+
+      setSelectedTask((prevTask) => ({
+        ...prevTask,
+        subTasks: [...(prevTask.subTasks || []), response.data],
+      }));
+
+      setShowAddSubTaskInput(false);
+      setNewSubTaskName("");
+    } catch (err) {
+      console.error("Error adding subtask:", err.response?.data || err.message);
+      alert("Failed to add subtask. Please try again.");
+    }
+  };
+
+  // Edit a subtask
+  const editSubTask = async (subTaskId, updatedSubTaskData) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.post(
+        "http://localhost:5017/api/Board/EditSubTask",
+        { id: subTaskId, ...updatedSubTaskData },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Subtask updated successfully:", response.data);
+
+      // Update the selected task's subtasks
+      setSelectedTask((prevTask) => ({
+        ...prevTask,
+        subTasks: prevTask.subTasks.map((subTask) =>
+          subTask.id === subTaskId ? { ...subTask, ...updatedSubTaskData } : subTask
+        ),
+      }));
+
+      setEditingSubTaskId(null);
+    } catch (err) {
+      console.error("Error editing subtask:", err.response?.data || err.message);
+      alert("Failed to edit subtask. Please try again.");
+    }
+  };
+
+  // Delete a subtask
+  const deleteSubTask = async (subTaskId) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.delete(
+        `http://localhost:5017/api/Board/DeleteSubTask?SubTaskId=${subTaskId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      // Update the selected task's subtasks
+      setSelectedTask((prevTask) => ({
+        ...prevTask,
+        subTasks: prevTask.subTasks.filter((subTask) => subTask.id !== subTaskId),
+      }));
+
+      console.log("Subtask deleted successfully");
+    } catch (err) {
+      console.error("Error deleting subtask:", err.response?.data || err.message);
+      alert("Failed to delete subtask. Please try again.");
+    }
+  };
+
+  return (
+    <div className={`${style.boardListContainer} flex-wrap`}>
+      <h1 className='my-5'>Navbar</h1>
+      <div className={style.boardList}>
+        {sections.map((section) => (
+          <div className={`${style.boardSection}`} key={section.id}>
+            <div className='flex justify-between mb-2'>
+              <h2 className='w-[95%]'>{section.name}</h2>
+              <div>
+                <Dropdown>
+                  <Dropdown.Toggle variant="light" id="dropdown-basic">
+                    <FaEllipsisV />
+                  </Dropdown.Toggle>
+
+                  <Dropdown.Menu className='flex flex-col'>
+                    <Dropdown.Item onClick={() => { setEditingSection(section.id); }}>
+                      Edit
+                    </Dropdown.Item>
+                    <Dropdown.Item onClick={() => handleDeleteSection(section.id)}>
+                      Delete
+                    </Dropdown.Item>
+                  </Dropdown.Menu>
+                </Dropdown>
+              </div>
+            </div>
+
+            {section.tasks && section.tasks.map((task) => (
+              <div key={task.id} className={style.taskCard} onClick={() => handleTaskClick(task.id)}>
+                {editingTaskId === task.id ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      className={style.inputField_pass}
+                      value={updatedTaskName}
+                      onChange={(e) => setUpdatedTaskName(e.target.value)}
+                      autoFocus
+                    />
+                    <button
+                      className="text-sm text-[#639eb0] font-semibold"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        editTask(task.id, { name: updatedTaskName });
+                        setEditingTaskId(null);
+                      }}
+                    >
+                      OK
+                    </button>
+                  </div>
+                ) : (
+                  <div className='flex justify-between'>
+                    <p>{task.name}</p>
+                    <div>
+                      <button
+                        className='text-sm text-[#639eb0] mr-2'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditingTaskId(task.id);
+                          setUpdatedTaskName(task.name);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className='text-sm text-red-500'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteTask(task.id);
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {showAddTaskInput[section.id] ? (
+              <div className="flex items-center gap-2 mt-2">
+                <input
+                  type="text"
+                  value={newTasks[section.id] || ""}
+                  onChange={(e) =>
+                    setNewTasks({ ...newTasks, [section.id]: e.target.value })
+                  }
+                  placeholder="Enter task name"
+                  className={style.inputField_pass}
+                  autoFocus
+                />
+                <button
+                  className="text-sm text-[#639eb0] font-semibold"
+                  onClick={() => addTask(section.id, newTasks[section.id])}
+                >
+                  OK
+                </button>
+              </div>
+            ) : (
+              <button
+                className="mt-2 text-[#639eb0]"
+                onClick={() => {
+                  setShowAddTaskInput((prev) => ({ ...prev, [section.id]: true }));
+                  setNewTasks((prevTasks) => ({ ...prevTasks, [section.id]: "" }));
+                }}
+              >
+                + Add a card
+              </button>
+            )}
+          </div>
+        ))}
+
+        <button
+          className={style.addSectionButton}
+          onClick={handleAddSection}
+        >
+          + Add Another Section
+        </button>
+      </div>
+
+      {showModal && selectedTask && (
+        <div
+          id="default-modal"
+          tabIndex="-1"
+          aria-hidden="true"
+          className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
+        >
+          <div className="relative p-4 w-full max-w-2xl max-h-full">
+            <div className="relative bg-white rounded-lg shadow-sm">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b rounded-t">
+                <h3 className="text-xl font-semibold text-gray-900">Edit Task</h3>
+                <button
+                  type="button"
+                  className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
+                  onClick={() => setShowModal(false)}
+                >
+                  <svg
+                    className="w-3 h-3"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 14 14"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                    />
+                  </svg>
+                  <span className="sr-only">Close modal</span>
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-4">
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Task Name: </span>
+                  <input
+                    type="text"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedTask.name}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, name: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Description:</span>
+                  <textarea
+                    className={`${style.inputField_subTask}`}
+                    rows="3"
+                    value={selectedTask.description}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, description: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Start Date:</span>
+                  <input
+                    type="date"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedTask.startDate}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, startDate: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Due Date:</span>
+                  <input
+                    type="date"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedTask.dueDate}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, dueDate: e.target.value })
+                    }
+                  />
+                </label>
+
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold text-gray-900">Subtasks</h4>
+                  {selectedTask.subTasks && selectedTask.subTasks.map((subTask, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-gray-100 rounded-md mt-2">
+                      {editingSubTaskId === subTask.id ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            className={style.inputField_pass}
+                            value={updatedSubTaskName}
+                            onChange={(e) => setUpdatedSubTaskName(e.target.value)}
+                            autoFocus
+                          />
+                          <button
+                            className="text-sm text-[#639eb0] font-semibold"
+                            onClick={() => {
+                              editSubTask(subTask.id, { name: updatedSubTaskName });
+                              setEditingSubTaskId(null);
+                            }}
+                          >
+                            OK
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span>{subTask.name}</span>
+                          <div>
+                            <button
+                              className="text-sm text-[#639eb0] mr-2"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingSubTaskId(subTask.id);
+                                setUpdatedSubTaskName(subTask.name);
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="text-red-500 text-sm hover:text-red-700"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteSubTask(subTask.id);
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  className="mt-2 text-[#639eb0]"
+                  onClick={() => setShowAddSubTaskInput(true)}
+                >
+                  + Add Sub Task
+                </button>
+
+                {showAddSubTaskInput && (
+                  <div className="flex items-center gap-2 mt-2">
+                    <input
+                      type="text"
+                      value={newSubTaskName}
+                      onChange={(e) => setNewSubTaskName(e.target.value)}
+                      placeholder="Enter subtask name"
+                      className={style.inputField_pass}
+                      autoFocus
+                    />
+                    <button
+                      className="text-sm text-[#639eb0] font-semibold"
+                      onClick={handleAddSubTask}
+                    >
+                      OK
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
+                <button
+                  type="button"
+                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={`${style.save_btn}`}
+                  onClick={() => editTask(selectedTask.id, selectedTask)}
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
