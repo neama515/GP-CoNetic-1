@@ -100,10 +100,10 @@ export default function SignUp() {
     }
   };
 
-  const googleLogin = useGoogleLogin({
-    onSuccess: handleGoogleSignUp,
-    onError: () => console.log("Google Sign-In Failed"),
-  });
+  // const googleLogin = useGoogleLogin({
+  //   onSuccess: handleGoogleSignUp,
+  //   onError: () => console.log("Google Sign-In Failed"),
+  // });
   
   
   return (
@@ -113,17 +113,20 @@ export default function SignUp() {
         <h2 className={`text-2xl font-bold text-black text-center ${styles.primary_text_sign}`}>Become a member!</h2>
         <p className={`text-gray-500 text-center mt-1 font-medium ${styles.secondary_text_sign}`}>Enter your details below to create your account</p>
 
-        {/* Google Login Button */}
-        <div className="mt-6">
-          <button  className={`flex items-center justify-center ${styles.signGoogle_btn} gap-3`} onClick={() => googleLogin()}>
-          <img 
-          src={googleLogo}
-          alt="Google Logo"
-          className="w-5 h-5"
-        />
-        Continue With Google
-          </button>
-        </div>
+      {/* Google Login Button */}
+      <div className="flex justify-center mt-4">
+  <div className="scale-125"> {/* ✅ Scales the button 25% bigger */}
+    <GoogleLogin
+     text="signup_with"
+      onSuccess={handleGoogleSignUp}
+      onError={() => console.log("Google Sign-In Failed")}
+      size="Medium" // ✅ Largest available size
+      shape="pill" // ✅ Fully rounded
+      theme="outline" // ✅ Forces a clean style
+
+    />
+  </div>
+  </div>
 
         {/* Divider */}
         <div className="relative flex items-center  justify-center">

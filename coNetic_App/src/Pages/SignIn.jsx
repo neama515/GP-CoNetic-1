@@ -91,10 +91,7 @@ export default function SignIn() {
     onSubmit: login,
     validationSchema: validation,
   });
-    const googleLogin = useGoogleLogin({
-      onSuccess: handleGoogleSignIn,
-      onError: () => console.log("Google Sign-In Failed"),
-    });
+  
 
   return (
     <>
@@ -182,20 +179,21 @@ export default function SignIn() {
           <div className="relative flex items-center  justify-center">
             <div className={styles.orLight}>━━━━━━━ or ━━━━━━━</div>
           </div>
-          {/* Google Login Button */}
+        
+             {/* Google Login Button */}
+               <div className="flex justify-center mt-4">
+           <div className="scale-125"> {/* ✅ Scales the button 25% bigger */}
+             <GoogleLogin
+               onSuccess={handleGoogleSignIn}
+               onError={() => console.log("Google Sign-In Failed")}
+               size="large" 
+               shape="pill" 
+               theme="outline" 
+         
+             />
+           </div>
+           </div>
        
-
-        {/* Google Login Button */}
-        <div className="mt-6">
-          <button  className={`flex items-center justify-center ${styles.signGoogle_btn} gap-3`} onClick={() => googleLogin()}>
-          <img 
-          src={googleLogo}
-          alt="Google Logo"
-          className="w-5 h-5"
-        />
-        Continue With Google
-          </button>
-        </div>
           <p
             className={`text-gray-600  text-center mt-4 font-medium ${styles.helper_txt_sign}`}
           >
