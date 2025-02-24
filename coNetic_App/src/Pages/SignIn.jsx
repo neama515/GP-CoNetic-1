@@ -15,6 +15,9 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useFormik } from "formik";
 import {usercontext} from "../Components/UserContext/UserContext";
+import { GoogleLogin, useGoogleLogin } from "@react-oauth/google";
+import { jwtDecode } from "jwt-decode";
+import googleLogo from "../Images/Logo-google-icon-PNG.png";
 
 export default function SignIn() {
   
@@ -44,6 +47,30 @@ export default function SignIn() {
       });
     console.log(data);
   }
+  const handleGoogleSignIn = async (response) => {
+    try {
+      const idToken = response.credential; // Google ID Token
+      console.log("Received Google Token:", idToken); // ✅ Log token
+  
+      const requestBody = { idToken }; // ✅ Correct request body
+      console.log("Sending Request Body:", requestBody); // ✅ Log request body
+  
+      const { data } = await axios.post(
+        "http://localhost:5017/api/Account/google-login",
+        requestBody,
+        { headers: { "Content-Type": "application/json" } }
+      );
+  
+      console.log("Backend Response:", data);
+  
+      localStorage.setItem("token", data.token);
+      // localStorage.setItem("name", data.fullName);
+      navigate("/profile");
+  
+    } catch (error) {
+      console.error("Google Sign-Up Error:", error.response?.data || error);
+    }
+  };
   
 
   let validation = Yup.object().shape({
@@ -64,6 +91,7 @@ export default function SignIn() {
     onSubmit: login,
     validationSchema: validation,
   });
+  
 
   return (
     <>
@@ -151,18 +179,21 @@ export default function SignIn() {
           <div className="relative flex items-center  justify-center">
             <div className={styles.orLight}>━━━━━━━ or ━━━━━━━</div>
           </div>
-          {/* Google Login Button */}
-          <div className="mt-2 flex items-center justify-evenly">
-            <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition">
-              <img src={logo} className="w-5" alt="" />
-            </button>
-            {/* <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition text-[#4267B2]">
-              <FaFacebookF className="" />
-            </button>
-            <button className="flex items-center justify-center  p-4 border rounded-full text-gray-700 hover:bg-gray-100 transition text-[#0077B5]">
-              <FaLinkedinIn className="" />
-            </button> */}
-          </div>
+        
+             {/* Google Login Button */}
+               <div className="flex justify-center mt-4">
+           <div className="scale-125"> {/* ✅ Scales the button 25% bigger */}
+             <GoogleLogin
+               onSuccess={handleGoogleSignIn}
+               onError={() => console.log("Google Sign-In Failed")}
+               size="large" 
+               shape="pill" 
+               theme="outline" 
+         
+             />
+           </div>
+           </div>
+       
           <p
             className={`text-gray-600  text-center mt-4 font-medium ${styles.helper_txt_sign}`}
           >

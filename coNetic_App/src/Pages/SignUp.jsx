@@ -8,6 +8,10 @@ import axios from 'axios';
 import * as Yup from 'yup';
 import "@fortawesome/fontawesome-free/css/all.min.css"
 import {usercontext} from "../Components/UserContext/UserContext";
+import { GoogleLogin, useGoogleLogin } from "@react-oauth/google";
+import { jwtDecode } from "jwt-decode";
+import googleLogo from "../Images/Logo-google-icon-PNG.png";
+
 
 
 export default function SignUp() {
@@ -70,11 +74,38 @@ export default function SignUp() {
     onSubmit: handleRegister,
   });
 
-//   const HandleGoogle = (e) => {
-//     e.preventDefault();
-//     window.location.replace("http://localhost:5017/api/Account/google-login");
-// };
 
+  const handleGoogleSignUp = async (response) => {
+    try {
+      const idToken = response.credential; // Google ID Token
+      console.log("Received Google Token:", idToken); // ✅ Log token
+  
+      const requestBody = { idToken }; // ✅ Correct request body
+      console.log("Sending Request Body:", requestBody); // ✅ Log request body
+  
+      const { data } = await axios.post(
+        "http://localhost:5017/api/Account/google-login",
+        requestBody,
+        { headers: { "Content-Type": "application/json" } }
+      );
+  
+      console.log("Backend Response:", data);
+  
+      localStorage.setItem("token", data.token);
+      // localStorage.setItem("name", data.fullName);
+      navigate("/addinfo");
+  
+    } catch (error) {
+      console.error("Google Sign-Up Error:", error.response?.data || error);
+    }
+  };
+
+  // const googleLogin = useGoogleLogin({
+  //   onSuccess: handleGoogleSignUp,
+  //   onError: () => console.log("Google Sign-In Failed"),
+  // });
+  
+  
   return (
     <>
     <div className={styles.sign_up_container}>
@@ -82,12 +113,20 @@ export default function SignUp() {
         <h2 className={`text-2xl font-bold text-black text-center ${styles.primary_text_sign}`}>Become a member!</h2>
         <p className={`text-gray-500 text-center mt-1 font-medium ${styles.secondary_text_sign}`}>Enter your details below to create your account</p>
 
-        {/* Google Login Button */}
-        <div className="mt-6">
-          <button  className={`flex items-center justify-center ${styles.signGoogle_btn} gap-3`}>
-          <img  className='w-6 h-6' src="https://img.freepik.com/free-icon/search_318-265146.jpg?w=2000"></img> Continue with Google
-          </button>
-        </div>
+      {/* Google Login Button */}
+      <div className="flex justify-center mt-4">
+  <div className="scale-125"> {/* ✅ Scales the button 25% bigger */}
+    <GoogleLogin
+     text="signup_with"
+      onSuccess={handleGoogleSignUp}
+      onError={() => console.log("Google Sign-In Failed")}
+      size="Medium" // ✅ Largest available size
+      shape="pill" // ✅ Fully rounded
+      theme="outline" // ✅ Forces a clean style
+
+    />
+  </div>
+  </div>
 
         {/* Divider */}
         <div className="relative flex items-center  justify-center">

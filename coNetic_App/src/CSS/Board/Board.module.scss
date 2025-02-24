@@ -86,6 +86,9 @@ body{
   .inputField_pass {
     @include inputField(300px, 38px, $black, $white, $grey200, $grey100, $white, $blue300);
   }
+  .inputField_subTask {
+    @include inputField(605px, 38px, $black, $white, $grey200, $grey100, $white, $blue300);
+  }
   //Buttons
 @mixin btn($width, $height, $color, $bg, $font, $border, $bgHover){
     font-family: $primary_font;
@@ -125,8 +128,8 @@ body{
   
   .boardSection {
     flex: 1 1 300px;
-    background-color: #f8f8f8;
-    padding: 15px;
+border: 1px solid rgb(231, 229, 229);  
+  padding: 15px;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }

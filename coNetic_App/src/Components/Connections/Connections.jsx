@@ -179,7 +179,6 @@ const fetchConnections = async () => {
   }
 };
 
-
   return (
     <>
       <Profile_nav />
