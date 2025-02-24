@@ -27,6 +27,7 @@ import MyTasks from './Pages/MyTasks/MyTasks';
 import Members from './Pages/Members/Members';
 import Calendar from './Pages/Calendar/Calendar';
 import { jwtDecode } from "jwt-decode";
+import Board from './Pages/Board/Board';
 
 
 // ✅ Replace this with your actual Google Client ID
@@ -58,6 +59,7 @@ function App() {
     { path: "/ResetPassword", element: <ResetPassword /> },
     { path: "/tasks", element: <MyTasks/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "/Board", element: <ProtectedRoute><Board /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
     ]}
