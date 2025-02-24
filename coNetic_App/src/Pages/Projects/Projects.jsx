@@ -242,7 +242,7 @@ export default function Projects() {
        console.log('====================================');
        console.log(res);
        console.log('====================================');
-        navigate(`/board?${id}`)
+        navigate(`/board/${id}`)
       })
       .catch((err) => {
 
