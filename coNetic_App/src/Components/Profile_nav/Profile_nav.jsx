@@ -15,6 +15,10 @@ export default function Profile_nav() {
 let navigate=useNavigate()
   function logout() {
     localStorage.removeItem("token")
+    localStorage.removeItem("name")
+    localStorage.removeItem("proj1")
+    localStorage.removeItem("proj2")
+    localStorage.removeItem("email")
     setToken(null)
     navigate("/signin")
   }

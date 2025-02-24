@@ -23,7 +23,9 @@ export default function ProfilePage() {
   let token = localStorage.getItem("token");
   const location = useLocation();
 const name = localStorage.getItem("name");
-
+console.log('====================================');
+console.log(name);
+console.log('====================================');
   const [obj, setObj] = useState("");
 
   const [Pdf, setPdf] = useState(null);
@@ -99,7 +101,14 @@ const name = localStorage.getItem("name");
               : "No Connections"}
           </p>
 
-          {obj?.fullName != name ? (
+          {obj?.fullName == name ? (
+            <Button
+              pill
+              className={`place-self-center ${styles.profile_Button}`}
+            >
+              <Link to="/ProfileEdit">Edit Profile</Link>
+            </Button>
+          ) : (
             <div className="flex justify-center">
               <Button
                 pill
@@ -114,13 +123,6 @@ const name = localStorage.getItem("name");
                 <Link to="">Block</Link>
               </Button>
             </div>
-          ) : (
-            <Button
-              pill
-              className={`place-self-center ${styles.profile_Button}`}
-            >
-              <Link to="/ProfileEdit">Edit Profile</Link>
-            </Button>
           )}
 
           <Card className=" mt-2 h-60  grid grid-cols-1  content-start ">
