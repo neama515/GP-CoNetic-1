@@ -11,6 +11,8 @@ import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
 
 import { useRef, useState } from "react";
 export default function Projects() {
+    const [copiedCode, setCopiedCode] = useState(null);
+
   const name = localStorage.getItem("name");
   let navigate = useNavigate();
   const [selectedProject, setSelectedProject] = useState({
@@ -41,7 +43,15 @@ export default function Projects() {
     createdBy: "",
     id: "",
   });
-
+const handleCopyCode = (code) => {
+  navigator.clipboard
+    .writeText(code)
+    .then(() => {
+      setCopiedCode(code);
+      setTimeout(() => setCopiedCode(null), 2000); // Reset after 2 seconds
+    })
+    .catch((err) => console.error("Failed to copy:", err));
+};
   function handleEditClick(project) {
     selectedProject.id = project ? project.id : null;
     selectedProject.description = project ? project.description : "";
@@ -102,8 +112,10 @@ export default function Projects() {
       .catch((res) => {
         console.log(res);
       });
+     if (obj.length > 0) {
        localStorage.setItem("proj1", obj[0].name);
-       localStorage.setItem("proj2", obj[1].name);
+       if (obj.length > 1) localStorage.setItem("proj2", obj[1].name);
+     }
   }
   async function getProjectById(id) {
     axios
@@ -128,6 +140,7 @@ export default function Projects() {
     setOpenModal2(false);
   }
   async function getProjectCode(id) {
+    handleCopyCode(id);
     setOpenModal3(true);
     axios
       .get(`http://localhost:5017/api/Project/GetCode?Id=${id}`, {
@@ -136,6 +149,8 @@ export default function Projects() {
       .then((res) => {
         setToken(token);
         setCode(res.data.code);
+                  alert("Code is Copied");
+
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
@@ -143,6 +158,7 @@ export default function Projects() {
           console.error("Validation Errors:", err.response.data.errors);
         }
       });
+
   }
 
   function deleteProject(projectId) {
@@ -399,8 +415,7 @@ export default function Projects() {
               obj.map((ob, index) => (
                 <Card
                   key={index}
-                  className={`h-48 w-11/12 mx-auto col-span-1 my-2`}
-                  onClick={() => goBoard(ob.id)}
+                  className={`h-56 w-11/12 mx-auto col-span-1 my-2 cursor-pointer py-6`}
                 >
                   <div className="flex h-full relative">
                     <div
@@ -425,7 +440,7 @@ export default function Projects() {
                         <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer"></i>
                       )}
                     >
-                      <Dropdown.Item onClick={() => getProjectCode(ob.id)}>
+                      <Dropdown.Item onClick={() => {getProjectCode(ob.id)  }}>
                         Get Code
                       </Dropdown.Item>
                       <Dropdown.Item onClick={() => handleEditClick(ob)}>
@@ -442,6 +457,7 @@ export default function Projects() {
                       )}
                     </Dropdown>
                   </div>
+                  <Button onClick={() => goBoard(ob.id)}   className={`place-self-center ${styles.profile_Button}`}>Go to Board</Button>
                 </Card>
               ))
             ) : (
