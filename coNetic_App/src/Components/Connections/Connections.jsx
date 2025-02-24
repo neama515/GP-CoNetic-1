@@ -212,7 +212,7 @@ const fetchConnections = async () => {
                   </Dropdown>
                 </div>
                 <div className={styles.seaicon}>
-                  <input type='search' placeholder="Search connections" className="outline-none"  onChange={(e) => handleSearch(e.target.value)}/>
+                  <input type='search' placeholder="Search " className="outline-none"  onChange={(e) => handleSearch(e.target.value)}/>
                   <BiSearchAlt style={{ cursor: 'pointer' }} />
                 </div>
               </div>

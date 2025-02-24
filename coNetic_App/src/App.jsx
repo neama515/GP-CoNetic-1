@@ -27,6 +27,7 @@ import MyTasks from './Pages/MyTasks/MyTasks';
 import Members from './Pages/Members/Members';
 import Calendar from './Pages/Calendar/Calendar';
 import { jwtDecode } from "jwt-decode";
+import Board from './Pages/Board/Board';
 
 
 // ✅ Replace this with your actual Google Client ID
@@ -39,7 +40,7 @@ function App() {
     const credential = response.credential;
     const user = jwtDecode(credential);
     console.log("Google User:", user);
-    // Send the token to your backend for verification if needed
+   
   };
 
   const router = createBrowserRouter([
@@ -51,6 +52,7 @@ function App() {
     { path: "/blocks", element: <ProtectedRoute><BlockedUsers /></ProtectedRoute> },
     { path: "/members/:projectId", element: <ProtectedRoute><Members /></ProtectedRoute> },
     { path: "/calendar/:id", element: <ProtectedRoute><Calendar /></ProtectedRoute> },
+    { path: "/Board/:projectId", element: <ProtectedRoute><Board/> </ProtectedRoute> },
     { path: "/signup", element: <SignUp /> },
     { path: "/addinfo", element: <AddInformation /> },
     { path: "/ForgetPassword", element: <ForgetPassword /> },
@@ -62,6 +64,7 @@ function App() {
         { index: true, element: <Home /> },
     ]}
   ]);
+  
   
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>

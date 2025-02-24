@@ -199,6 +199,8 @@ export default function Board() {
           ),
         }))
       );
+       
+    setShowModal(false);
     } catch (err) {
       console.error("Error editing task:", err.response?.data || err.message);
       alert("Failed to edit task. Please try again.");

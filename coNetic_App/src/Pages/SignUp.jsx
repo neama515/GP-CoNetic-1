@@ -99,13 +99,7 @@ export default function SignUp() {
       console.error("Google Sign-Up Error:", error.response?.data || error);
     }
   };
-
-  // const googleLogin = useGoogleLogin({
-  //   onSuccess: handleGoogleSignUp,
-  //   onError: () => console.log("Google Sign-In Failed"),
-  // });
-  
-  
+ 
   return (
     <>
     <div className={styles.sign_up_container}>
