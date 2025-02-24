@@ -10,6 +10,7 @@ export default function Board() {
   const [sections, setSections] = useState([]);
   const [newTasks, setNewTasks] = useState({});
   const [editingSection, setEditingSection] = useState(null);
+  const [updatedSectionName, setUpdatedSectionName] = useState("");
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [updatedTaskName, setUpdatedTaskName] = useState("");
   const [showAddTaskInput, setShowAddTaskInput] = useState({});
@@ -92,6 +93,37 @@ export default function Board() {
       setSections([...sections, addedSection]);
     } catch (err) {
       console.error('Failed to add section:', err);
+    }
+  }
+
+  // Edit a section
+  async function editSection(sectionId, updatedSectionData) {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.post(
+        "http://localhost:5017/api/Board/EditSection",
+        { id: sectionId, ...updatedSectionData },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Section updated successfully:", response.data);
+
+      setSections((prevSections) =>
+        prevSections.map((section) =>
+          section.id === sectionId ? { ...section, ...updatedSectionData } : section
+        )
+      );
+
+      setEditingSection(null);
+    } catch (err) {
+      console.error("Error editing section:", err.response?.data || err.message);
+      alert("Failed to edit section. Please try again.");
     }
   }
 
@@ -369,7 +401,28 @@ export default function Board() {
         {sections.map((section) => (
           <div className={`${style.boardSection}`} key={section.id}>
             <div className='flex justify-between mb-2'>
-              <h2 className='w-[95%]'>{section.name}</h2>
+              {editingSection === section.id ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    className={style.inputField_pass}
+                    value={updatedSectionName}
+                    onChange={(e) => setUpdatedSectionName(e.target.value)}
+                    autoFocus
+                  />
+                  <button
+                    className="text-sm text-[#639eb0] font-semibold"
+                    onClick={() => {
+                      editSection(section.id, { name: updatedSectionName });
+                      setEditingSection(null);
+                    }}
+                  >
+                    OK
+                  </button>
+                </div>
+              ) : (
+                <h2 className='w-[95%]'>{section.name}</h2>
+              )}
               <div>
                 <Dropdown>
                   <Dropdown.Toggle variant="light" id="dropdown-basic">
@@ -377,7 +430,10 @@ export default function Board() {
                   </Dropdown.Toggle>
 
                   <Dropdown.Menu className='flex flex-col'>
-                    <Dropdown.Item onClick={() => { setEditingSection(section.id); }}>
+                    <Dropdown.Item onClick={() => { 
+                      setEditingSection(section.id); 
+                      setUpdatedSectionName(section.name);
+                    }}>
                       Edit
                     </Dropdown.Item>
                     <Dropdown.Item onClick={() => handleDeleteSection(section.id)}>
