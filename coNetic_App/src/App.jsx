@@ -24,6 +24,7 @@ import FriendsRequests from './Components/Connections/FriendsRequests';
 import BlockedUsers from './Components/Connections/BlockedUsers';
 import MyTasks from './Pages/MyTasks/MyTasks';
 import Board from './Pages/Board/Board';
+import Files from './Pages/Files/Files';
 
 function App() {
 
@@ -40,6 +41,7 @@ function App() {
     { path: "/ForgetPassword", element: <ForgetPassword /> },
     { path: "/VerifyCode", element: <VerifyCode /> },
     { path: "/ResetPassword", element: <ResetPassword /> },
+    { path: "/files", element: <Files/> },
 
 
     { path: "/tasks", element: <MyTasks/> },

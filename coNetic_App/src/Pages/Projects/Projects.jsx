@@ -5,14 +5,14 @@ import { Button } from "flowbite-react";
 import styles from "../../CSS/Profile.module.scss";
 import SideBar from "../../Components/SideBar/SideBar";
 import Profile_nav from "../../Components/Profile_nav/Profile_nav";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Card, Dropdown } from "flowbite-react";
 import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
 
 import { useRef, useState } from "react";
 export default function Projects() {
   const name = localStorage.getItem("name");
-
+  let navigate = useNavigate();
   const [selectedProject, setSelectedProject] = useState({
     id: "",
     name: "",
@@ -227,6 +227,29 @@ export default function Projects() {
     setSearchTerm(value);
     searchProjects(value);
   }
+
+  function goBoard(id) {
+    
+    axios
+      .get(
+        `    http://localhost:5017/api/Board/GetAllSections?ProjectId=${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+       
+        navigate(`/board?${id}`)
+      })
+      .catch((err) => {
+
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+        alert(err.response?.data || err);
+      });
+  }
   useEffect(() => {
     getProjects();
   }, []);
@@ -374,6 +397,7 @@ export default function Projects() {
                 <Card
                   key={index}
                   className={`h-48 w-11/12 mx-auto col-span-1 my-2`}
+                  onClick={() => goBoard(ob.id)}
                 >
                   <div className="flex h-full relative">
                     <div
