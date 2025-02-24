@@ -97,12 +97,13 @@ export default function Projects() {
 
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
         setObj(sortedProjects);
-        localStorage.setItem("proj1", obj[0].name);
-        localStorage.setItem("proj2", obj[1].name);
+       
       })
       .catch((res) => {
         console.log(res);
       });
+       localStorage.setItem("proj1", obj[0].name);
+       localStorage.setItem("proj2", obj[1].name);
   }
   async function getProjectById(id) {
     axios
@@ -238,7 +239,9 @@ export default function Projects() {
         }
       )
       .then((res) => {
-       
+       console.log('====================================');
+       console.log(res);
+       console.log('====================================');
         navigate(`/board?${id}`)
       })
       .catch((err) => {
