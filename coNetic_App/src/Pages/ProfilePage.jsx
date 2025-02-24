@@ -101,7 +101,7 @@ console.log('====================================');
               : "No Connections"}
           </p>
 
-          {obj?.fullName == name ? (
+          {obj?.fullName != name ? (
             <Button
               pill
               className={`place-self-center ${styles.profile_Button}`}
