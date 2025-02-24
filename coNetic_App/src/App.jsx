@@ -32,6 +32,7 @@ import Board from './Pages/Board/Board';
 
 // ✅ Replace this with your actual Google Client ID
 const GOOGLE_CLIENT_ID = "880863870116-tarqejl8oj6phvimduii7k5p91edd9dp.apps.googleusercontent.com";
+import Files from './Pages/Files/Files';
 
 function App() {
 
@@ -58,8 +59,10 @@ function App() {
     { path: "/ForgetPassword", element: <ForgetPassword /> },
     { path: "/VerifyCode", element: <VerifyCode /> },
     { path: "/ResetPassword", element: <ResetPassword /> },
+    { path: "/files", element: <Files/> },
     { path: "/tasks", element: <MyTasks/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "/Board", element: <ProtectedRoute><Board /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
     ]}

@@ -3,13 +3,13 @@ import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
 import { FaEllipsisV } from 'react-icons/fa';
 import Dropdown from 'react-bootstrap/Dropdown';
-import { useParams } from 'react-router-dom';
 
 export default function Board() {
   const { projectId } = useParams(); 
   const [sections, setSections] = useState([]);
   const [newTasks, setNewTasks] = useState({});
   const [editingSection, setEditingSection] = useState(null);
+  const [updatedSectionName, setUpdatedSectionName] = useState("");
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [updatedTaskName, setUpdatedTaskName] = useState("");
   const [showAddTaskInput, setShowAddTaskInput] = useState({});
@@ -92,6 +92,37 @@ export default function Board() {
       setSections([...sections, addedSection]);
     } catch (err) {
       console.error('Failed to add section:', err);
+    }
+  }
+
+  // Edit a section
+  async function editSection(sectionId, updatedSectionData) {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.post(
+        "http://localhost:5017/api/Board/EditSection",
+        { id: sectionId, ...updatedSectionData },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Section updated successfully:", response.data);
+
+      setSections((prevSections) =>
+        prevSections.map((section) =>
+          section.id === sectionId ? { ...section, ...updatedSectionData } : section
+        )
+      );
+
+      setEditingSection(null);
+    } catch (err) {
+      console.error("Error editing section:", err.response?.data || err.message);
+      alert("Failed to edit section. Please try again.");
     }
   }
 
@@ -366,11 +397,11 @@ export default function Board() {
 
   return (
     <div className={`${style.boardListContainer} flex-wrap`}>
-      <h1 className='my-5'>Navbar</h1>
+      <h1 className='bg-red-200 my-5'>Navbar</h1>
       <div className={style.boardList}>
         {sections.map((section) => (
           <div className={`${style.boardSection}`} key={section.id}>
-            <div className='flex justify-between mb-2'>
+            <div className='flex justify-between'>
               <h2 className='w-[95%]'>{section.name}</h2>
               <div>
                 <Dropdown>
@@ -403,8 +434,7 @@ export default function Board() {
                     />
                     <button
                       className="text-sm text-[#639eb0] font-semibold"
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      onClick={() => {
                         editTask(task.id, { name: updatedTaskName });
                         setEditingTaskId(null);
                       }}
@@ -415,260 +445,183 @@ export default function Board() {
                 ) : (
                   <div className='flex justify-between'>
                     <p>{task.name}</p>
-                    <div>
-                      <button
-                        className='text-sm text-[#639eb0] mr-2'
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditingTaskId(task.id);
-                          setUpdatedTaskName(task.name);
-                        }}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className='text-sm text-red-500'
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteTask(task.id);
-                        }}
-                      >
-                        Delete
-                      </button>
-                    </div>
+                    <button
+                      className='text-sm text-[#639eb0]'
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingTaskId(task.id);
+                        setUpdatedTaskName(task.name);
+                      }}
+                    >
+                      Edit
+                    </button>
                   </div>
                 )}
               </div>
             ))}
 
-            {showAddTaskInput[section.id] ? (
-              <div className="flex items-center gap-2 mt-2">
-                <input
-                  type="text"
-                  value={newTasks[section.id] || ""}
-                  onChange={(e) =>
-                    setNewTasks({ ...newTasks, [section.id]: e.target.value })
-                  }
-                  placeholder="Enter task name"
-                  className={style.inputField_pass}
-                  autoFocus
-                />
-                <button
-                  className="text-sm text-[#639eb0] font-semibold"
-                  onClick={() => addTask(section.id, newTasks[section.id])}
-                >
-                  OK
-                </button>
-              </div>
-            ) : (
-              <button
-                className="mt-2 text-[#639eb0]"
-                onClick={() => {
-                  setShowAddTaskInput((prev) => ({ ...prev, [section.id]: true }));
-                  setNewTasks((prevTasks) => ({ ...prevTasks, [section.id]: "" }));
-                }}
-              >
-                + Add a card
-              </button>
-            )}
-          </div>
-        ))}
-
-        <button
-          className={style.addSectionButton}
-          onClick={handleAddSection}
-        >
-          + Add Another Section
-        </button>
-      </div>
-
-      {showModal && selectedTask && (
-        <div
-          id="default-modal"
-          tabIndex="-1"
-          aria-hidden="true"
-          className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
-        >
-          <div className="relative p-4 w-full max-w-2xl max-h-full">
-            <div className="relative bg-white rounded-lg shadow-sm">
-              {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b rounded-t">
-                <h3 className="text-xl font-semibold text-gray-900">Edit Task</h3>
-                <button
-                  type="button"
-                  className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
-                  onClick={() => setShowModal(false)}
-                >
-                  <svg
-                    className="w-3 h-3"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 14 14"
-                  >
-                    <path
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
-                    />
-                  </svg>
-                  <span className="sr-only">Close modal</span>
-                </button>
-              </div>
-
-              {/* Body */}
-              <div className="p-4 space-y-4">
-                <label className="block">
-                  <span className="text-gray-700 font-semibold">Task Name: </span>
+              {showAddTaskInput[section.id] ? (
+                <div className="flex items-center gap-2 mt-2">
                   <input
                     type="text"
-                    className={`${style.inputField_subTask}`}
-                    value={selectedTask.name}
+                    value={newTasks[section.id] || ""}
                     onChange={(e) =>
-                      setSelectedTask({ ...selectedTask, name: e.target.value })
+                      setNewTasks({ ...newTasks, [section.id]: e.target.value })
                     }
+                    placeholder="Enter task name"
+                    className={style.inputField_pass}
+                    autoFocus
                   />
-                </label>
-
-                <label className="block">
-                  <span className="text-gray-700 font-semibold">Description:</span>
-                  <textarea
-                    className={`${style.inputField_subTask}`}
-                    rows="3"
-                    value={selectedTask.description}
-                    onChange={(e) =>
-                      setSelectedTask({ ...selectedTask, description: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="text-gray-700 font-semibold">Start Date:</span>
-                  <input
-                    type="date"
-                    className={`${style.inputField_subTask}`}
-                    value={selectedTask.startDate}
-                    onChange={(e) =>
-                      setSelectedTask({ ...selectedTask, startDate: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="text-gray-700 font-semibold">Due Date:</span>
-                  <input
-                    type="date"
-                    className={`${style.inputField_subTask}`}
-                    value={selectedTask.dueDate}
-                    onChange={(e) =>
-                      setSelectedTask({ ...selectedTask, dueDate: e.target.value })
-                    }
-                  />
-                </label>
-
-                <div className="mt-4">
-                  <h4 className="text-lg font-semibold text-gray-900">Subtasks</h4>
-                  {selectedTask.subTasks && selectedTask.subTasks.map((subTask, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 bg-gray-100 rounded-md mt-2">
-                      {editingSubTaskId === subTask.id ? (
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            className={style.inputField_pass}
-                            value={updatedSubTaskName}
-                            onChange={(e) => setUpdatedSubTaskName(e.target.value)}
-                            autoFocus
-                          />
-                          <button
-                            className="text-sm text-[#639eb0] font-semibold"
-                            onClick={() => {
-                              editSubTask(subTask.id, { name: updatedSubTaskName });
-                              setEditingSubTaskId(null);
-                            }}
-                          >
-                            OK
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <span>{subTask.name}</span>
-                          <div>
-                            <button
-                              className="text-sm text-[#639eb0] mr-2"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingSubTaskId(subTask.id);
-                                setUpdatedSubTaskName(subTask.name);
-                              }}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              className="text-red-500 text-sm hover:text-red-700"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteSubTask(subTask.id);
-                              }}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
+                  <button
+                    className="text-sm text-[#639eb0] font-semibold"
+                    onClick={() => addTask(section.id, newTasks[section.id])}
+                  >
+                    OK
+                  </button>
                 </div>
-
+              ) : (
                 <button
                   className="mt-2 text-[#639eb0]"
-                  onClick={() => setShowAddSubTaskInput(true)}
+                  onClick={() => {
+                    setShowAddTaskInput((prev) => ({
+                      ...prev,
+                      [section.id]: true,
+                    }));
+                    setNewTasks((prevTasks) => ({
+                      ...prevTasks,
+                      [section.id]: "",
+                    }));
+                  }}
                 >
-                  + Add Sub Task
+                  + Add a card
                 </button>
-
-                {showAddSubTaskInput && (
-                  <div className="flex items-center gap-2 mt-2">
-                    <input
-                      type="text"
-                      value={newSubTaskName}
-                      onChange={(e) => setNewSubTaskName(e.target.value)}
-                      placeholder="Enter subtask name"
-                      className={style.inputField_pass}
-                      autoFocus
-                    />
-                    <button
-                      className="text-sm text-[#639eb0] font-semibold"
-                      onClick={handleAddSubTask}
-                    >
-                      OK
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Footer */}
-              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
-                <button
-                  type="button"
-                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
-                  onClick={() => setShowModal(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className={`${style.save_btn}`}
-                  onClick={() => editTask(selectedTask.id, selectedTask)}
-                >
-                  Save Changes
-                </button>
-              </div>
+              )}
             </div>
-          </div>
+          ))}
+
+          <button className={style.addSectionButton} onClick={handleAddSection}>
+            + Add Another Section
+          </button>
         </div>
-      )}
+
+{showModal && selectedTask && (
+  <div
+    id="default-modal"
+    tabIndex="-1"
+    aria-hidden="true"
+    className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
+  >
+    <div className="relative p-4 w-full max-w-2xl max-h-full">
+      <div className="relative bg-white rounded-lg shadow-sm">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b rounded-t">
+          <h3 className="text-xl font-semibold text-gray-900">Edit Task</h3>
+          <button
+            type="button"
+            className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
+            onClick={() => setShowModal(false)}
+          >
+            <svg
+              className="w-3 h-3"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 14 14"
+            >
+              <path
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+              />
+            </svg>
+            <span className="sr-only">Close modal</span>
+          </button>
+        </div>
+
+        {/* Body */}
+       <div className='flex flex-row'>
+        <div>
+        <div className="p-4 space-y-4">
+          <label className="block">
+            <span className="text-gray-700 font-semibold">Task Name: </span>
+            <input
+              type="text"
+              className={`${style.inputField_pass}`}
+              value={selectedTask.name}
+              onChange={(e) =>
+                setSelectedTask({ ...selectedTask, name: e.target.value })
+              }
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-gray-700 font-semibold">Description:</span>
+            <textarea
+              className={`${style.inputField_pass}`}
+              rows="3"
+              value={selectedTask.description}
+              onChange={(e) =>
+                setSelectedTask({ ...selectedTask, description: e.target.value })
+              }
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-gray-700 font-semibold">Start Date:</span>
+            <input
+              type="date"
+              className={`${style.inputField_pass}`}
+              value={selectedTask.startDate}
+              onChange={(e) =>
+                setSelectedTask({ ...selectedTask, startDate: e.target.value })
+              }
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-gray-700 font-semibold">Due Date:</span>
+            <input
+              type="date"
+              className={`${style.inputField_pass}`}
+              value={selectedTask.dueDate}
+              onChange={(e) =>
+                setSelectedTask({ ...selectedTask, dueDate: e.target.value })
+              }
+            />
+          </label>
+
+        
+        </div>
+        </div>
+        <div>
+        
+        </div>
+       </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
+          <button
+            type="button"
+            className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+            onClick={() => setShowModal(false)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={`${style.save_btn}`}
+            onClick={() => editTask(selectedTask.id, selectedTask)}
+          >
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

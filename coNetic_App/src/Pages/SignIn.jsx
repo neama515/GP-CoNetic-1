@@ -38,6 +38,9 @@ export default function SignIn() {
         setIsLoading(false);
     const fullName = res.data.fullName;
     localStorage.setItem("name", fullName);
+    console.log('====================================');
+    console.log(fullName);
+    console.log('====================================');
       })
       .catch((res) => {
         console.log(res);
