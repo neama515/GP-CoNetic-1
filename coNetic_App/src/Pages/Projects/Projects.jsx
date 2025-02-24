@@ -415,7 +415,7 @@ const handleCopyCode = (code) => {
               obj.map((ob, index) => (
                 <Card
                   key={index}
-                  className={`h-56 w-11/12 mx-auto col-span-1 my-2 cursor-pointer py-6`}
+                  className={`h-56 w-11/12 mx-auto col-span-1 my-2  py-6`}
                 >
                   <div className="flex h-full relative">
                     <div

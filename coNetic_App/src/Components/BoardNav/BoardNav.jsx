@@ -6,24 +6,24 @@ export default function BoardNav() {
   return (
     <>
       <Profile_nav />
-      <div className="border-[#93cee0] border-2 rounded-md my-1 py-2 flex justify-between">
+      <div className="border-[#93cee0] border-0 rounded-md my-1 py-2 flex justify-between">
         <ul className="flex ">
-          <li className="mx-2 py-1 px-3 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
+          <li className="mx-1 py-1 px-2   shadow-sm shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none  rounded-md border-2">
             Board
           </li>
-          <li className="mx-2 py-1 px-3 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
+          <li className="mx-1 py-1 px-2 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
             List
           </li>
-          <li className="mx-2 py-1 px-3 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
+          <li className="mx-1 py-1 px-2 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
             Conversation
           </li>
-          <li className="mx-2 py-1 px-3 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
+          <li className="mx-1 py-1 px-2 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
             Teams
           </li>
-          <li className="mx-2 py-1 px-3 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
+          <li className="mx-1 py-1 px-2 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
             Reports
           </li>
-          <li className="mx-2 py-1 px-3 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
+          <li className="mx-1 py-1 px-2 border-[#93cee0]  cursor-pointer hover:bg-[#9fdaed]  rounded-md border-2">
             Dashboard
           </li>
         </ul>
