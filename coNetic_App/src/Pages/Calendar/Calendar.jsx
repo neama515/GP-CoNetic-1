@@ -7,6 +7,7 @@ import styles from "../../CSS/Calendar/Calendar.module.scss";
 import { useNavigate, useParams } from "react-router-dom";
 import Profile_nav from "../../Components/Profile_nav/Profile_nav";
 import { usercontext } from "../../Components/UserContext/UserContext";
+import BoardNav from "../../Components/BoardNav/BoardNav";
 
 export default function Calendar() {
   const { setToken } = useContext(usercontext);
@@ -119,7 +120,8 @@ export default function Calendar() {
 
   return (
     <>
-      <Profile_nav />
+    <BoardNav/>
+      {/* <Profile_nav /> */}
       <div className={styles.calendar}>
         {loading ? (
           <div class="text-center pt-4">

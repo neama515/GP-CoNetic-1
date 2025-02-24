@@ -7,6 +7,8 @@ import Profile_nav from "../../Components/Profile_nav/Profile_nav";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import { useParams } from "react-router-dom";
 import "react-toastify/dist/ReactToastify.css";
+import Board from "../Board/Board";
+import BoardNav from "../../Components/BoardNav/BoardNav";
 
 export default function Members() {
   const { setToken } = useContext(usercontext);
@@ -86,9 +88,9 @@ async function removeMember() {
   }, [projectId]);
 
   return (
-    <>
-      <Profile_nav />
-      <div className={styles.Root}>
+    <> 
+      <BoardNav/>
+      <div clasName={styles.Root}>
         <div className={styles.text}>Project Members</div>
         <hr />
         {loading ? (

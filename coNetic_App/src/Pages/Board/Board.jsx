@@ -3,6 +3,7 @@ import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
 import { FaEllipsisV } from 'react-icons/fa';
 import Dropdown from 'react-bootstrap/Dropdown';
+import { useParams } from 'react-router-dom';
 
 export default function Board() {
   const { projectId } = useParams(); 
