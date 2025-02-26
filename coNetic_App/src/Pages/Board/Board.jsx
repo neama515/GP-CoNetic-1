@@ -4,7 +4,6 @@ import style from "../../CSS/Board/Board.module.scss";
 import { FaEllipsisV } from 'react-icons/fa';
 import Dropdown from 'react-bootstrap/Dropdown';
 import { useParams } from 'react-router-dom';
-import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 
@@ -383,7 +382,7 @@ export default function Board() {
         ),
       }));
 
-      setEditingSubTaskId(null);
+      // setEditingSubTaskId(null);
     } catch (err) {
       console.error("Error editing subtask:", err.response?.data || err.message);
       alert("Failed to edit subtask. Please try again.");
@@ -806,27 +805,29 @@ export default function Board() {
                 )}
               </div>
 
-              {/* Footer */}
-              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
-                <button
-                  type="button"
-                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
-                  onClick={() => setShowModal(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className={`${style.save_btn}`}
-                  onClick={() => editTask(selectedTask.id, selectedTask)}
-                >
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </div>
+        {/* Footer */}
+        <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
+          <button
+            type="button"
+            className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+            onClick={() => setShowModal(false)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={`${style.save_btn}`}
+            onClick={() => editTask(selectedTask.id, selectedTask)}
+          >
+            Save Changes
+          </button>
         </div>
-      )}
-    </>
+      </div>
+    </div>
+  </div>
+)}
+
+    </div>
+     </>
   );
 }

@@ -34,7 +34,7 @@ export default function SignIn() {
         console.log(res.data);
         setToken(res.data.token)
         localStorage.setItem("token",res.data.token)
-        navigate("/tasks");
+        navigate("/profile");
         setIsLoading(false);
     const fullName = res.data.fullName;
     localStorage.setItem("name", fullName);
@@ -52,11 +52,11 @@ export default function SignIn() {
   }
   const handleGoogleSignIn = async (response) => {
     try {
-      const idToken = response.credential; // Google ID Token
-      console.log("Received Google Token:", idToken); // ✅ Log token
+      const idToken = response.credential; 
+      console.log("Received Google Token:", idToken); 
   
-      const requestBody = { idToken }; // ✅ Correct request body
-      console.log("Sending Request Body:", requestBody); // ✅ Log request body
+      const requestBody = { idToken }; 
+      console.log("Sending Request Body:", requestBody); 
   
       const { data } = await axios.post(
         "http://localhost:5017/api/Account/google-login",
