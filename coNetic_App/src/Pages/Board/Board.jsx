@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
-import { FaEllipsisV,FaEllipsisH } from 'react-icons/fa';
+import { FaEllipsisV, FaEllipsisH } from 'react-icons/fa';
 import { useParams } from 'react-router-dom';
 import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
@@ -25,7 +25,8 @@ export default function Board() {
   const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(null);
   const [taskDropdownOpen, setTaskDropdownOpen] = useState(null);
-
+  const [newSectionName, setNewSectionName] = useState(""); 
+  const [showAddSectionModal, setShowAddSectionModal] = useState(false); 
 
   useEffect(() => {
     fetchSections();
@@ -85,20 +86,23 @@ export default function Board() {
     // Update the task's section in the database
     await updateTaskSection(movedTask.id, destinationSection.id);
   };
-// handle dropdown for sections
+
+  // Toggle dropdown for sections
   const toggleDropdown = (sectionId) => {
     setDropdownOpen(dropdownOpen === sectionId ? null : sectionId);
   };
-  // Close dropdown
-  const closeDropdown = () => {
+   // Close dropdown
+   const closeDropdown = () => {
     setDropdownOpen(null);
   };
+
   // Toggle dropdown for tasks
   const toggleTaskDropdown = (taskId) => {
     setTaskDropdownOpen(taskDropdownOpen === taskId ? null : taskId);
   };
-   // Close dropdowns
-   const closeDropdowns = () => {
+
+  // Close dropdowns
+  const closeDropdowns = () => {
     setDropdownOpen(null);
     setTaskDropdownOpen(null);
   };
@@ -133,28 +137,30 @@ export default function Board() {
   }
 
   // Handle adding a new section
-  async function handleAddSection() {
-    const sectionName = prompt('Enter the name of the new section:');
-
-    if (!sectionName) {
-      alert('Section name is required.');
+  const handleAddSection = async () => {
+    if (!newSectionName || newSectionName.trim() === "") {
+      toast.error("Section name is required.");
       return;
     }
 
     const newSection = {
       id: `section-${Date.now()}`,
       projectId: projectId,
-      name: sectionName,
+      name: newSectionName.trim(),
       tasks: [],
     };
 
     try {
       const addedSection = await addSection(newSection);
       setSections([...sections, addedSection]);
+      setNewSectionName(""); // Clear the input field
+      setShowAddSectionModal(false); // Close the modal
+      toast.success("Section added successfully!");
     } catch (err) {
       console.error('Failed to add section:', err);
+      toast.error("Failed to add section. Please try again.");
     }
-  }
+  };
 
   // Edit a section
   async function editSection(sectionId, updatedSectionData) {
@@ -783,13 +789,86 @@ export default function Board() {
 
             <button
               className={style.addSectionButton}
-              onClick={handleAddSection}
+              onClick={() => setShowAddSectionModal(true)}
             >
               + Add Another Section
             </button>
           </div>
         </div>
       </DragDropContext>
+
+      {showAddSectionModal && (
+        <div
+          id="add-section-modal"
+          tabIndex="-1"
+          aria-hidden="true"
+          className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
+        >
+          <div className="relative p-4 w-full max-w-md max-h-full">
+            <div className="relative bg-white rounded-lg shadow-sm">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b rounded-t">
+                <h3 className="text-xl font-semibold text-gray-900">Add New Section</h3>
+                <button
+                  type="button"
+                  className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
+                  onClick={() => setShowAddSectionModal(false)}
+                >
+                  <svg
+                    className="w-3 h-3"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 14 14"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                    />
+                  </svg>
+                  <span className="sr-only">Close modal</span>
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-4">
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Section Name:</span>
+                  <input
+                    type="text"
+                    className={`${style.inputField_pass}`}
+                    value={newSectionName}
+                    onChange={(e) => setNewSectionName(e.target.value)}
+                    placeholder="Enter section name"
+                    autoFocus
+                  />
+                </label>
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
+                <button
+                  type="button"
+                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+                  onClick={() => setShowAddSectionModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={`${style.save_btn}`}
+                  onClick={handleAddSection}
+                >
+                  Add Section
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showModal && selectedTask && (
         <div
@@ -981,7 +1060,3 @@ export default function Board() {
     </>
   );
 }
-
-
-
-
