@@ -33,10 +33,12 @@ import Board from './Pages/Board/Board';
 
 const GOOGLE_CLIENT_ID = "880863870116-tarqejl8oj6phvimduii7k5p91edd9dp.apps.googleusercontent.com";
 import Files from './Pages/Files/Files';
+import BoardNav from './Components/BoardNav/BoardNav';
+import Dashboard from './Pages/Dashboard/Dashboard';
+
 
 function App() {
 
-  // Function to handle Google sign-in success
   const handleGoogleSuccess = (response) => {
     const credential = response.credential;
     const user = jwtDecode(credential);
@@ -47,13 +49,15 @@ function App() {
   const router = createBrowserRouter([
     { path: "/signin", element: <SignIn /> },
     { path: "/profile", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
+    { path: "/profile/:id", element: <ProtectedRoute><ProfilePage /></ProtectedRoute> },
     { path: "/projects", element: <ProtectedRoute><Projects /></ProtectedRoute> },
     { path: "/connections", element: <ProtectedRoute><Connections /></ProtectedRoute> },
     { path: "/requests", element: <ProtectedRoute><FriendsRequests /></ProtectedRoute> },
     { path: "/blocks", element: <ProtectedRoute><BlockedUsers /></ProtectedRoute> },
     { path: "/members/:projectId", element: <ProtectedRoute><Members /></ProtectedRoute> },
-    { path: "/calendar/:id", element: <ProtectedRoute><Calendar /></ProtectedRoute> },
+    { path: "/calendar/:projectId", element: <ProtectedRoute><Calendar /></ProtectedRoute> },
     { path: "/Board/:projectId", element: <ProtectedRoute><Board/> </ProtectedRoute> },
+    { path: "/dashboard/:projectId", element: <ProtectedRoute><Dashboard/> </ProtectedRoute> },
     { path: "/signup", element: <SignUp /> },
     { path: "/addinfo", element: <AddInformation /> },
     { path: "/ForgetPassword", element: <ForgetPassword /> },
@@ -61,6 +65,7 @@ function App() {
     { path: "/ResetPassword", element: <ResetPassword /> },
     { path: "/files/:id", element: <Files/> },
     { path: "/tasks", element: <MyTasks/> },
+    { path: "/boardNav/:projectId", element: <BoardNav/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
@@ -73,12 +78,6 @@ function App() {
       <Usercontext>
         <RouterProvider router={router} />
         <ToastContainer />
-
-        {/* Google Sign-In Button */}
-        {/* <div className="google-login-container">
-          <h3>Sign in with Google</h3>
-          <GoogleLogin onSuccess={handleGoogleSuccess} onError={() => console.log("Google Sign-In Failed")} />
-        </div> */}
 
       </Usercontext>
     </GoogleOAuthProvider>

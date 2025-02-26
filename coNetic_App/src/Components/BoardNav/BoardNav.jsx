@@ -1,66 +1,74 @@
-import React, { useState } from 'react';
-import Profile_nav from '../Profile_nav/Profile_nav';
-import { Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import Profile_nav from "../Profile_nav/Profile_nav";
+import { FaVideo, FaRegFolder, FaUsers } from "react-icons/fa";
+import { AiOutlineCalendar } from "react-icons/ai";
 
 export default function BoardNav() {
-  const [activeTab, setActiveTab] = useState("Board");
+  const { projectId } = useParams();
+  const location = useLocation();
+  const [projectName, setProjectName] = useState("");
 
-  const handleTabClick = (tabName) => {
-    setActiveTab(tabName);
-  };
+  useEffect(() => {
+    if (location.state?.projectName) {
+      setProjectName(location.state.projectName);
+    } else {
+      setProjectName(localStorage.getItem("selectedProjectName") || "Unnamed Project");
+    }
+  }, [location]);
+
   const tabs = [
-    { name: "Board", path: "/Board/:projectId" },
-    { name: "List", path: "/list" },
-    { name: "Conversation", path: "/conversation" },
-    { name: "Teams", path: "/teams" },
-    { name: "Reports", path: "/reports" },
-    { name: "Dashboard", path: "/dashboard" },
+    { name: "Board", path: `/Board/${projectId}` },
+    { name: "List", path: `/list/${projectId}` },
+    { name: "Conversation", path: `/conversation/${projectId}` },
+    { name: "Teams", path: `/teams/${projectId}` },
+    { name: "Reports", path: `/reports/${projectId}` },
+    { name: "Dashboard", path: `/dashboard/${projectId}` },
   ];
 
   return (
     <>
       <Profile_nav />
-      <div className=" py-2 flex justify-between text-[1rem]">
-        <ul className="flex">
+      <nav className="flex justify-between items-center px-6 py-3 border-b bg-white shadow-sm">
+     
+        <div className="text-xl font-semibold text-gray-800">{projectName}</div>
+        <ul className="flex gap-6 text-[1rem]">
           {tabs.map((tab) => (
-            <li key={tab.name} className="group relative mx-2 py-1 px-3">
+            <li key={tab.name} className="relative">
               <Link
                 to={tab.path}
-                className={`cursor-pointer transition-all duration-300 
-                  ${location.pathname === tab.path ? "text-[#93cee0] font-semibold" : "text-gray-800"}
-                `}
+                className={`font-medium transition-all duration-300 ${
+                  location.pathname === tab.path
+                    ? "text-black font-semibold border-b-2 border-[#93cee0]"
+                    : "text-gray-500 hover:text-[#93cee0]"
+                }`}
               >
                 {tab.name}
               </Link>
-              <span className="absolute left-1/2 bottom-[-3px] w-0 h-[2px] bg-[#93cee0] transition-all duration-300 ease-in-out group-hover:w-full transform -translate-x-1/2"></span>
-              {location.pathname === tab.path && (
-                <span className="absolute left-0 bottom-[-3px] w-full h-[2px] bg-[#93cee0] transition-all duration-300"></span>
-              )}
             </li>
           ))}
         </ul>
-        <ul className="flex">
-          <li className="py-1 mx-2">
-            <i className="fa-solid fa-video text-[#a1d3e3] text-xl cursor-pointer"></i>
+        <ul className="flex items-center gap-6 text-xl">
+          <li className="cursor-pointer">
+            <FaVideo />
           </li>
-          <li className="py-1 mx-2">
-            <Link to="/calendar/id">
-              <i className="fa-solid fa-calendar-days text-[#93cee0] text-xl cursor-pointer"></i>
+          <li className="cursor-pointer">
+            <Link to={`/calendar/${projectId}`}>
+              <AiOutlineCalendar />
             </Link>
           </li>
-          <li className="py-1 mx-2">
-            <Link to="/files/id">
-              <i className="fa-regular fa-folder text-[#93cee0] text-xl cursor-pointer"></i>
+          <li className="cursor-pointer">
+            <Link to={`/files/${projectId}`}>
+              <FaRegFolder />
             </Link>
           </li>
-          <li className="py-1 mx-2">
-            <Link to="/members/id">
-              <i className="fa-solid fa-people-group text-[#93cee0] text-xl cursor-pointer"></i>
+          <li className="cursor-pointer">
+            <Link to={`/members/${projectId}`}>
+              <FaUsers />
             </Link>
           </li>
         </ul>
-      </div>
-      <hr />
+      </nav>
     </>
   );
 }
