@@ -8,31 +8,31 @@ export default function Files() {
   return (
     <>
       <BoardNav />
-      <div className="p-2 flex ">
-        <ul className="flex items-center">
+      <div className="px-2 flex ">
+        <ul className="flex items-center text-base">
           {" "}
-          <li className="border-2 !border-[#93cee0] !hover:bg-[#9fdaed] rounded-md p-3  cursor-pointer bg-white text-black flex items-center mx-2">
+          <li className=" border-[#93cee0] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none rounded-md p-[5px]  cursor-pointer bg-white text-black flex items-center mx-1">
             <i className="fa-solid fa-reply self-center mx-1"></i>
           </li>
           <li
-            className="border-2 !border-[#93cee0] bg-white !hover:bg-[#9fdaed] cursor-pointer rounded-md p-2 text-black flex items-center mx-2"
+            className=" border-[#93cee0] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none cursor-pointer rounded-md p-[2px] text-black flex items-center mx-1"
             onClick={() => setFlag(true)}
           >
             New Folder <i className="fa-solid fa-plus mx-1 self-center"></i>
           </li>
           {flag ? (
-            <li className="flex items-start  bg-white rounded-md text-black   w-40  ">
+            <li className="flex items-start  bg-white rounded-md text-black p-0  w-40  ">
               {" "}
               <input
                 type="text"
                 placeholder="Folder Name"
-                className="border-2 !border-[#93cee0]  bg-white rounded-md text-black  "
+                className="border-0 !border-[#93cee0] m-0 h-[30px]  bg-white rounded-md text-black   shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-lg  focus:outline-none "
               />
             </li>
           ) : (
             <li></li>
           )}
-          <li className="border-2 !border-[#93cee0] bg-white p-2 !hover:bg-[#9fdaed] cursor-pointer rounded-md text-black flex items-center mx-2">
+          <li className=" border-[#93cee0] h-[30px] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none cursor-pointer rounded-md text-black flex items-center mx-1">
             Upload <i class="fa-solid fa-upload self-center mx-1"></i>
           </li>
         </ul>
