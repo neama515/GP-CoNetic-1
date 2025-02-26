@@ -7,6 +7,7 @@ import { useParams } from 'react-router-dom';
 import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { toast } from "react-toastify";
 
 export default function Board() {
   const { projectId } = useParams();
@@ -25,11 +26,11 @@ export default function Board() {
   const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
 
   useEffect(() => {
-    fetchTasks();
+    fetchSections();
   }, [projectId]);
 
   // Fetch all sections
-  async function fetchTasks() {
+  async function fetchSections() {
     try {
       const token = localStorage.getItem("token");
 
@@ -47,7 +48,7 @@ export default function Board() {
   }
 
   // Drag and Drop Logic
-  const onDragEnd = (result) => {
+  const onDragEnd = async (result) => {
     const { source, destination } = result;
 
     if (!destination) {
@@ -65,7 +66,7 @@ export default function Board() {
     const destinationSection = sections.find((sec) => sec.id === destination.droppableId);
 
     const [movedTask] = sourceSection.tasks.splice(source.index, 1);
-    destinationSection.tasks.splice(destination.index, 0, movedTask);
+    destinationSection.tasks.splice(destination.index, 0, { ...movedTask, originalSectionId: destinationSection.id });
 
     setSections((prevSections) =>
       prevSections.map((section) => {
@@ -78,6 +79,9 @@ export default function Board() {
         return section;
       })
     );
+
+    // Update the task's section in the database
+    await updateTaskSection(movedTask.id, destinationSection.id);
   };
 
   // Add a new section
@@ -223,7 +227,7 @@ export default function Board() {
       const addedTask = response.data;
       setSections((prevSections) =>
         prevSections.map((sec) =>
-          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, addedTask] } : sec
+          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, { ...addedTask, originalSectionId: section.id }] } : sec
         )
       );
 
@@ -255,15 +259,16 @@ export default function Board() {
         prevSections.map((section) => ({
           ...section,
           tasks: section.tasks.map((task) =>
-            task.id === taskId ? { ...task, ...updatedTaskData } : task
+            task.id === taskId ? { ...task, ...updatedTaskData, originalSectionId: task.originalSectionId } : task
           ),
         }))
       );
 
       setShowModal(false);
+      toast.success("Task updated successfully!");
     } catch (err) {
       console.error("Error editing task:", err.response?.data || err.message);
-      alert("Failed to edit task. Please try again.");
+      toast.error("Failed to edit task. Please try again.");
     }
   }
 
@@ -304,9 +309,10 @@ export default function Board() {
           tasks: section.tasks.filter((task) => task.id !== taskId),
         }))
       );
+      toast.success("Task deleted successfully!");
     } catch (err) {
       console.error("Error deleting task:", err.response?.data || err.message);
-      alert("Failed to delete task. Please try again.");
+      toast.error("Failed to delete task. Please try again.");
     }
   };
 
@@ -354,9 +360,10 @@ export default function Board() {
 
       setShowAddSubTaskInput(false);
       setNewSubTaskName("");
+      toast.success("SubTask added successfully!");
     } catch (err) {
       console.error("Error adding subtask:", err.response?.data || err.message);
-      alert("Failed to add subtask. Please try again.");
+      toast.error("Failed to add subtask. Please try again.");
     }
   };
 
@@ -384,9 +391,11 @@ export default function Board() {
       }));
 
       setEditingSubTaskId(null);
+      toast.success("Task updated successfully!");
+
     } catch (err) {
       console.error("Error editing subtask:", err.response?.data || err.message);
-      alert("Failed to edit subtask. Please try again.");
+      toast.error("Failed to edit subtask. Please try again.");
     }
   };
 
@@ -406,23 +415,132 @@ export default function Board() {
         ...prevTask,
         subTasks: prevTask.subTasks.filter((subTask) => subTask.id !== subTaskId),
       }));
+      toast.success("Task deleted successfully!");
     } catch (err) {
       console.error("Error deleting subtask:", err.response?.data || err.message);
-      alert("Failed to delete subtask. Please try again.");
+      toast.alert("Failed to delete subtask. Please try again.");
     }
   };
 
   // Mark task as completed and move it to the "Done" section
   const markTaskAsCompleted = async (taskId) => {
-    try {
+    try { 
       const token = localStorage.getItem("token");
 
       const doneSection = sections.find((section) => section.name === "Done");
+      const currentSection = sections.find((section) =>
+        section.tasks.some((task) => task.id === taskId)
+      );
 
-      if (!doneSection) {
+      if (!doneSection || !currentSection) {
         alert("No 'Done' section found.");
         return;
       }
+
+      if (currentSection.id === doneSection.id) {
+        // If the task is already in the "Done" section, move it back to its original section
+        const taskToMove = doneSection.tasks.find((task) => task.id === taskId);
+        const originalSectionId = taskToMove.originalSectionId;
+
+        if (!originalSectionId) {
+          alert("Original section not found.");
+          return;
+        }
+
+        // Update the task's section in the database
+        await axios.post(
+          "http://localhost:5017/api/Board/MoveTask",
+          null,
+          {
+            params: {
+              TaskId: taskId,
+              SectionId: originalSectionId,
+            },
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        // Update the task's section in the frontend
+        setSections((prevSections) => {
+          const updatedSections = prevSections.map((section) => {
+            if (section.id === doneSection.id) {
+              // Remove the task from the "Done" section
+              return {
+                ...section,
+                tasks: section.tasks.filter((task) => task.id !== taskId),
+              };
+            }
+            if (section.id === originalSectionId) {
+              // Add the task to the original section
+              return {
+                ...section,
+                tasks: [...section.tasks, taskToMove],
+              };
+            }
+            return section;
+          });
+
+          return updatedSections;
+        });
+
+        toast.success("Task moved back to its original section!");
+      } else {
+        // Move the task to the "Done" section
+        const taskToMove = currentSection.tasks.find((task) => task.id === taskId);
+
+        // Update the task's section in the database
+        await axios.post(
+          "http://localhost:5017/api/Board/MoveTask",
+          null,
+          {
+            params: {
+              TaskId: taskId,
+              SectionId: doneSection.id,
+            },
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        // Update the task's section in the frontend
+        setSections((prevSections) => {
+          const updatedSections = prevSections.map((section) => {
+            if (section.id === currentSection.id) {
+              // Remove the task from the current section
+              return {
+                ...section,
+                tasks: section.tasks.filter((task) => task.id !== taskId),
+              };
+            }
+            if (section.id === doneSection.id) {
+              // Add the task to the "Done" section
+              return {
+                ...section,
+                tasks: [...section.tasks, { ...taskToMove, originalSectionId: currentSection.id }],
+              };
+            }
+            return section;
+          });
+
+          return updatedSections;
+        });
+
+        toast.success("Task marked as completed and moved to Done!");
+      }
+    } catch (err) {
+      console.error("Error moving task:", err.response?.data || err.message);
+      toast.error("Task does not move");
+    }
+  };
+
+  const updateTaskSection = async (taskId, newSectionId) => {
+    try {
+      const token = localStorage.getItem("token");
 
       await axios.post(
         "http://localhost:5017/api/Board/MoveTask",
@@ -430,7 +548,7 @@ export default function Board() {
         {
           params: {
             TaskId: taskId,
-            SectionId: doneSection.id,
+            SectionId: newSectionId,
           },
           headers: {
             Authorization: `Bearer ${token}`,
@@ -439,23 +557,10 @@ export default function Board() {
         }
       );
 
-      setSections((prevSections) => {
-        let taskToMove;
-        const updatedSections = prevSections.map((section) => {
-          if (section.tasks.some((task) => task.id === taskId)) {
-            taskToMove = section.tasks.find((task) => task.id === taskId);
-            return { ...section, tasks: section.tasks.filter((task) => task.id !== taskId) };
-          }
-          return section;
-        });
-
-        return updatedSections.map((section) =>
-          section.id === doneSection.id ? { ...section, tasks: [...section.tasks, taskToMove] } : section
-        );
-      });
+      toast.success("Task section updated successfully!");
     } catch (err) {
-      console.error("Error moving task:", err.response?.data || err.message);
-      alert("Failed to move task. Please try again.");
+      console.error("Error updating task section:", err.response?.data || err.message);
+      toast.error("Failed to update task section. Please try again.");
     }
   };
 
@@ -554,7 +659,7 @@ export default function Board() {
                                 <div className="flex items-center gap-2">
                                   <CheckCircleIcon
                                     className={`w-6 h-6 cursor-pointer ${
-                                      section.name.toLowerCase() === "done" ? "text-green-500" : "text-gray-400"
+                                      section.name.toLowerCase() === "done" ? "text-[#639eb0]" : "text-[#87C2D4]/80"
                                     }`}
                                     onClick={(e) => {
                                       e.stopPropagation();
