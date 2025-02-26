@@ -558,7 +558,7 @@ export default function Board() {
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       markTaskAsCompleted(task.id);
-                                    }}
+                                    }} 
                                   />
                                   <p>{task.name}</p>
                                 </div>
