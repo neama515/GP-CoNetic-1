@@ -245,30 +245,27 @@ const handleCopyCode = (code) => {
     searchProjects(value);
   }
 
-  function goBoard(id) {
-    
+  function goBoard(id, name) {
     axios
-      .get(
-        `    http://localhost:5017/api/Board/GetAllSections?ProjectId=${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      )
+      .get(`http://localhost:5017/api/Board/GetAllSections?ProjectId=${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
       .then((res) => {
-       console.log('====================================');
-       console.log(res);
-       console.log('====================================');
-        navigate(`/board/${id}`)
+        console.log('====================================');
+        console.log(res);
+        console.log('====================================');
+        
+       
+        localStorage.setItem("selectedProjectName", name);
+  
+        navigate(`/board/${id}`, { state: { projectName: name } });
       })
       .catch((err) => {
-
-        console.error("Error updating project:", err.response?.data || err);
-        if (err.response?.data?.errors) {
-          console.error("Validation Errors:", err.response.data.errors);
-        }
+        console.error("Error fetching project:", err.response?.data || err);
         alert(err.response?.data || err);
       });
   }
+  
   useEffect(() => {
     getProjects();
   }, []);
@@ -457,7 +454,10 @@ const handleCopyCode = (code) => {
                       )}
                     </Dropdown>
                   </div>
-                  <Button onClick={() => goBoard(ob.id)}   className={`place-self-center ${styles.profile_Button}`}>Go to Board</Button>
+                  <Button onClick={() => goBoard(ob.id, ob.name)} className={`place-self-center ${styles.profile_Button}`}>
+  Go to Board
+</Button>
+
                 </Card>
               ))
             ) : (
@@ -545,12 +545,12 @@ const handleCopyCode = (code) => {
               </form>
             </Modal.Body>
           </Modal>
-          <Modal show={openModal3} onClose={() => setOpenModal3(false)}>
+          {/* <Modal show={openModal3} onClose={() => setOpenModal3(false)}>
             <Modal.Header />
             <Modal.Body>
               <p className="w-full text-center">Project Code: {code}</p>
             </Modal.Body>
-          </Modal>
+          </Modal> */}
         </div>
       </section>{" "}
     </>

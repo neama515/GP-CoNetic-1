@@ -4,6 +4,7 @@ import style from "../../CSS/Board/Board.module.scss";
 import { FaEllipsisV } from 'react-icons/fa';
 import Dropdown from 'react-bootstrap/Dropdown';
 import { useParams } from 'react-router-dom';
+import BoardNav from '../../Components/BoardNav/BoardNav';
 export default function Board() {
   const { projectId } = useParams(); 
   const [sections, setSections] = useState([]);
@@ -367,7 +368,7 @@ export default function Board() {
         ),
       }));
 
-      setEditingSubTaskId(null);
+      // setEditingSubTaskId(null);
     } catch (err) {
       console.error("Error editing subtask:", err.response?.data || err.message);
       alert("Failed to edit subtask. Please try again.");
@@ -400,8 +401,10 @@ export default function Board() {
   };
 
   return (
+    <>
+    <BoardNav/>
     <div className={`${style.boardListContainer} flex-wrap`}>
-      <h1 className='bg-red-200 my-5'>Navbar</h1>
+      {/* <h1 className='bg-red-200 my-5'>Navbar</h1> */}
       <div className={style.boardList}>
         {sections.map((section) => (
           <div className={`${style.boardSection}`} key={section.id}>
@@ -627,5 +630,7 @@ export default function Board() {
 )}
 
     </div>
+  </>
+
   );
 }
