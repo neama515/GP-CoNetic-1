@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
-import { FaEllipsisV } from 'react-icons/fa';
-import Dropdown from 'react-bootstrap/Dropdown';
+import { FaEllipsisV, FaEllipsisH } from 'react-icons/fa';
 import { useParams } from 'react-router-dom';
 import BoardNav from '../../Components/BoardNav/BoardNav';
+import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { toast } from "react-toastify";
+
 export default function Board() {
-  const { projectId } = useParams(); 
+  const { projectId } = useParams();
   const [sections, setSections] = useState([]);
   const [newTasks, setNewTasks] = useState({});
   const [editingSection, setEditingSection] = useState(null);
@@ -20,13 +23,17 @@ export default function Board() {
   const [newSubTaskName, setNewSubTaskName] = useState("");
   const [editingSubTaskId, setEditingSubTaskId] = useState(null);
   const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(null);
+  const [taskDropdownOpen, setTaskDropdownOpen] = useState(null);
+  const [newSectionName, setNewSectionName] = useState(""); 
+  const [showAddSectionModal, setShowAddSectionModal] = useState(false); 
 
   useEffect(() => {
-    fetchTasks();
-  }, [projectId]); 
+    fetchSections();
+  }, [projectId]);
 
   // Fetch all sections
-  async function fetchTasks() {
+  async function fetchSections() {
     try {
       const token = localStorage.getItem("token");
 
@@ -37,10 +44,68 @@ export default function Board() {
 
       const apiSections = response.data || [];
       setSections(apiSections);
+      console.log("Loaded projects:", apiSections);
     } catch (err) {
       console.error("Error fetching tasks:", err.response?.data || err.message);
     }
   }
+
+  // Drag and Drop Logic
+  const onDragEnd = async (result) => {
+    const { source, destination } = result;
+
+    if (!destination) {
+      return;
+    }
+
+    if (
+      source.droppableId === destination.droppableId &&
+      source.index === destination.index
+    ) {
+      return;
+    }
+
+    const sourceSection = sections.find((sec) => sec.id === source.droppableId);
+    const destinationSection = sections.find((sec) => sec.id === destination.droppableId);
+
+    const [movedTask] = sourceSection.tasks.splice(source.index, 1);
+    destinationSection.tasks.splice(destination.index, 0, { ...movedTask, originalSectionId: destinationSection.id });
+
+    setSections((prevSections) =>
+      prevSections.map((section) => {
+        if (section.id === sourceSection.id) {
+          return { ...section, tasks: sourceSection.tasks };
+        }
+        if (section.id === destinationSection.id) {
+          return { ...section, tasks: destinationSection.tasks };
+        }
+        return section;
+      })
+    );
+
+    // Update the task's section in the database
+    await updateTaskSection(movedTask.id, destinationSection.id);
+  };
+
+  // Toggle dropdown for sections
+  const toggleDropdown = (sectionId) => {
+    setDropdownOpen(dropdownOpen === sectionId ? null : sectionId);
+  };
+   // Close dropdown
+   const closeDropdown = () => {
+    setDropdownOpen(null);
+  };
+
+  // Toggle dropdown for tasks
+  const toggleTaskDropdown = (taskId) => {
+    setTaskDropdownOpen(taskDropdownOpen === taskId ? null : taskId);
+  };
+
+  // Close dropdowns
+  const closeDropdowns = () => {
+    setDropdownOpen(null);
+    setTaskDropdownOpen(null);
+  };
 
   // Add a new section
   async function addSection(sectionData) {
@@ -60,13 +125,9 @@ export default function Board() {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
-
         }
-  
       );
-      console.log("====================================");
-      console.log(response);
-      console.log("====================================");
+
       console.log('Section added successfully:', response.data);
       return response.data;
     } catch (err) {
@@ -76,29 +137,30 @@ export default function Board() {
   }
 
   // Handle adding a new section
-  async function handleAddSection() {
-    const sectionName = prompt('Enter the name of the new section:');
-
-    if (!sectionName) {
-      alert('Section name is required.');
+  const handleAddSection = async () => {
+    if (!newSectionName || newSectionName.trim() === "") {
+      toast.error("Section name is required.");
       return;
     }
 
     const newSection = {
       id: `section-${Date.now()}`,
       projectId: projectId,
-      name: sectionName,
+      name: newSectionName.trim(),
       tasks: [],
     };
 
     try {
       const addedSection = await addSection(newSection);
-      console.log('Added Section:', addedSection);
       setSections([...sections, addedSection]);
+      setNewSectionName(""); // Clear the input field
+      setShowAddSectionModal(false); // Close the modal
+      toast.success("Section added successfully!");
     } catch (err) {
       console.error('Failed to add section:', err);
+      toast.error("Failed to add section. Please try again.");
     }
-  }
+  };
 
   // Edit a section
   async function editSection(sectionId, updatedSectionData) {
@@ -116,8 +178,6 @@ export default function Board() {
         }
       );
 
-      console.log("Section updated successfully:", response.data);
-
       setSections((prevSections) =>
         prevSections.map((section) =>
           section.id === sectionId ? { ...section, ...updatedSectionData } : section
@@ -133,8 +193,6 @@ export default function Board() {
 
   // Delete a section
   async function handleDeleteSection(sectionId) {
-    console.log('Deleting section with ID:', sectionId);
-
     try {
       await axios.delete(
         `http://localhost:5017/api/Board/DeleteSection?SectionId=${sectionId}`,
@@ -142,8 +200,6 @@ export default function Board() {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         }
       );
-
-      console.log('Section deleted successfully');
 
       setSections((prevSections) => prevSections.filter((section) => section.id !== sectionId));
     } catch (err) {
@@ -194,10 +250,9 @@ export default function Board() {
       );
 
       const addedTask = response.data;
-
       setSections((prevSections) =>
         prevSections.map((sec) =>
-          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, addedTask] } : sec
+          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, { ...addedTask, originalSectionId: section.id }] } : sec
         )
       );
 
@@ -225,21 +280,20 @@ export default function Board() {
         }
       );
 
-      console.log("Task updated successfully:", response.data);
-
       setSections((prevSections) =>
         prevSections.map((section) => ({
           ...section,
           tasks: section.tasks.map((task) =>
-            task.id === taskId ? { ...task, ...updatedTaskData } : task
+            task.id === taskId ? { ...task, ...updatedTaskData, originalSectionId: task.originalSectionId } : task
           ),
         }))
       );
-       
-    setShowModal(false);
+
+      setShowModal(false);
+      toast.success("Task updated successfully!");
     } catch (err) {
       console.error("Error editing task:", err.response?.data || err.message);
-      alert("Failed to edit task. Please try again.");
+      toast.error("Failed to edit task. Please try again.");
     }
   }
 
@@ -257,7 +311,6 @@ export default function Board() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      console.log("Fetched Task:", response.data);
       return response.data;
     } catch (err) {
       console.error("Error fetching task by ID:", err.response?.data || err.message);
@@ -275,18 +328,16 @@ export default function Board() {
         }
       );
 
-      // Update the sections state to remove the deleted task
       setSections((prevSections) =>
         prevSections.map((section) => ({
           ...section,
           tasks: section.tasks.filter((task) => task.id !== taskId),
         }))
       );
-
-      console.log("Task deleted successfully");
+      toast.success("Task deleted successfully!");
     } catch (err) {
       console.error("Error deleting task:", err.response?.data || err.message);
-      alert("Failed to delete task. Please try again.");
+      toast.error("Failed to delete task. Please try again.");
     }
   };
 
@@ -327,8 +378,6 @@ export default function Board() {
         }
       );
 
-      console.log("Subtask added successfully:", response.data);
-
       setSelectedTask((prevTask) => ({
         ...prevTask,
         subTasks: [...(prevTask.subTasks || []), response.data],
@@ -336,9 +385,10 @@ export default function Board() {
 
       setShowAddSubTaskInput(false);
       setNewSubTaskName("");
+      toast.success("SubTask added successfully!");
     } catch (err) {
       console.error("Error adding subtask:", err.response?.data || err.message);
-      alert("Failed to add subtask. Please try again.");
+      toast.error("Failed to add subtask. Please try again.");
     }
   };
 
@@ -358,9 +408,6 @@ export default function Board() {
         }
       );
 
-      console.log("Subtask updated successfully:", response.data);
-
-      // Update the selected task's subtasks
       setSelectedTask((prevTask) => ({
         ...prevTask,
         subTasks: prevTask.subTasks.map((subTask) =>
@@ -368,10 +415,12 @@ export default function Board() {
         ),
       }));
 
-      // setEditingSubTaskId(null);
+      setEditingSubTaskId(null);
+      toast.success("Task updated successfully!");
+
     } catch (err) {
       console.error("Error editing subtask:", err.response?.data || err.message);
-      alert("Failed to edit subtask. Please try again.");
+      toast.error("Failed to edit subtask. Please try again.");
     }
   };
 
@@ -387,250 +436,627 @@ export default function Board() {
         }
       );
 
-      // Update the selected task's subtasks
       setSelectedTask((prevTask) => ({
         ...prevTask,
         subTasks: prevTask.subTasks.filter((subTask) => subTask.id !== subTaskId),
       }));
-
-      console.log("Subtask deleted successfully");
+      toast.success("Task deleted successfully!");
     } catch (err) {
       console.error("Error deleting subtask:", err.response?.data || err.message);
-      alert("Failed to delete subtask. Please try again.");
+      toast.alert("Failed to delete subtask. Please try again.");
+    }
+  };
+
+  // Mark task as completed and move it to the "Done" section
+  const markTaskAsCompleted = async (taskId) => {
+    try { 
+      const token = localStorage.getItem("token");
+
+      const doneSection = sections.find((section) => section.name === "Done");
+      const currentSection = sections.find((section) =>
+        section.tasks.some((task) => task.id === taskId)
+      );
+
+      if (!doneSection || !currentSection) {
+        alert("No 'Done' section found.");
+        return;
+      }
+
+      if (currentSection.id === doneSection.id) {
+        // If the task is already in the "Done" section, move it back to its original section
+        const taskToMove = doneSection.tasks.find((task) => task.id === taskId);
+        const originalSectionId = taskToMove.originalSectionId;
+
+        if (!originalSectionId) {
+          alert("Original section not found.");
+          return;
+        }
+
+        // Update the task's section in the database
+        await axios.post(
+          "http://localhost:5017/api/Board/MoveTask",
+          null,
+          {
+            params: {
+              TaskId: taskId,
+              SectionId: originalSectionId,
+            },
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        // Update the task's section in the frontend
+        setSections((prevSections) => {
+          const updatedSections = prevSections.map((section) => {
+            if (section.id === doneSection.id) {
+              // Remove the task from the "Done" section
+              return {
+                ...section,
+                tasks: section.tasks.filter((task) => task.id !== taskId),
+              };
+            }
+            if (section.id === originalSectionId) {
+              // Add the task to the original section
+              return {
+                ...section,
+                tasks: [...section.tasks, taskToMove],
+              };
+            }
+            return section;
+          });
+
+          return updatedSections;
+        });
+
+        toast.success("Task moved back to its original section!");
+      } else {
+        // Move the task to the "Done" section
+        const taskToMove = currentSection.tasks.find((task) => task.id === taskId);
+
+        // Update the task's section in the database
+        await axios.post(
+          "http://localhost:5017/api/Board/MoveTask",
+          null,
+          {
+            params: {
+              TaskId: taskId,
+              SectionId: doneSection.id,
+            },
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        // Update the task's section in the frontend
+        setSections((prevSections) => {
+          const updatedSections = prevSections.map((section) => {
+            if (section.id === currentSection.id) {
+              // Remove the task from the current section
+              return {
+                ...section,
+                tasks: section.tasks.filter((task) => task.id !== taskId),
+              };
+            }
+            if (section.id === doneSection.id) {
+              // Add the task to the "Done" section
+              return {
+                ...section,
+                tasks: [...section.tasks, { ...taskToMove, originalSectionId: currentSection.id }],
+              };
+            }
+            return section;
+          });
+
+          return updatedSections;
+        });
+
+        toast.success("Task marked as completed and moved to Done!");
+      }
+    } catch (err) {
+      console.error("Error moving task:", err.response?.data || err.message);
+      toast.error("Task does not move");
+    }
+  };
+
+  const updateTaskSection = async (taskId, newSectionId) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.post(
+        "http://localhost:5017/api/Board/MoveTask",
+        null,
+        {
+          params: {
+            TaskId: taskId,
+            SectionId: newSectionId,
+          },
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      toast.success("Task section updated successfully!");
+    } catch (err) {
+      console.error("Error updating task section:", err.response?.data || err.message);
+      toast.error("Failed to update task section. Please try again.");
     }
   };
 
   return (
     <>
-    <BoardNav/>
-    <div className={`${style.boardListContainer} flex-wrap`}>
-      {/* <h1 className='bg-red-200 my-5'>Navbar</h1> */}
-      <div className={style.boardList}>
-        {sections.map((section) => (
-          <div className={`${style.boardSection}`} key={section.id}>
-            <div className='flex justify-between'>
-              <h2 className='w-[95%]'>{section.name}</h2>
-              <div>
-                <Dropdown>
-                  <Dropdown.Toggle variant="light" id="dropdown-basic">
-                    <FaEllipsisV />
-                  </Dropdown.Toggle>
+      <BoardNav />
+      <DragDropContext onDragEnd={onDragEnd}>
+        <div className={`${style.boardListContainer} flex-wrap`}>
+          <div className={style.boardList}>
+            {sections.map((section) => (
+              <Droppable key={section.id} droppableId={section.id}>
+                {(provided) => (
+                  <div
+                    className={`${style.boardSection}`}
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                  >
+                    <div className="flex justify-between mb-2">
+                      {editingSection === section.id ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            className={style.inputField_pass}
+                            value={updatedSectionName}
+                            onChange={(e) => setUpdatedSectionName(e.target.value)}
+                            autoFocus
+                          />
+                          <button
+                            className="text-sm text-[#639eb0] font-semibold"
+                            onClick={() => {
+                              editSection(section.id, { name: updatedSectionName });
+                              setEditingSection(null);
+                            }}
+                          >
+                            OK
+                          </button>
+                        </div>
+                      ) : (
+                        <h2 className="w-[95%]">{section.name}</h2>
+                      )}
+                      
+                      <div className="relative">
+                        <button
+                          onClick={() => toggleDropdown(section.id)}
+                          className="p-2 hover:bg-gray-200 rounded"
+                        >
+                          <FaEllipsisV className="w-4 h-4 text-gray-500"/>
+                        </button>
+                        {dropdownOpen === section.id && (
+                          <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                            <button
+                              className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              onClick={() => {
+                                setEditingSection(section.id);
+                                setUpdatedSectionName(section.name);
+                                closeDropdown();
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="block w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+                              onClick={() => {
+                                handleDeleteSection(section.id);
+                                closeDropdown();
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
 
-                  <Dropdown.Menu className='flex flex-col'>
-                    <Dropdown.Item onClick={() => { setEditingSection(section.id); }}>
-                      Edit
-                    </Dropdown.Item>
-                    <Dropdown.Item onClick={() => handleDeleteSection(section.id)}>
-                      Delete
-                    </Dropdown.Item>
-                  </Dropdown.Menu>
-                </Dropdown>
+                    {section.tasks.map((task, index) => (
+                      <Draggable key={task.id} draggableId={task.id} index={index}>
+                        {(provided) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            {...provided.dragHandleProps}
+                            className={style.taskCard}
+                            onClick={() => handleTaskClick(task.id)}
+                          >
+                            {editingTaskId === task.id ? (
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  className={style.inputField_pass}
+                                  value={updatedTaskName}
+                                  onChange={(e) => setUpdatedTaskName(e.target.value)}
+                                  autoFocus
+                                />
+                                <button
+                                  className="text-sm text-[#639eb0] font-semibold"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    editTask(task.id, { name: updatedTaskName });
+                                    setEditingTaskId(null);
+                                  }}
+                                >
+                                  OK
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="flex justify-between items-center">
+                                <div className="flex items-center gap-2">
+                                  <CheckCircleIcon
+                                    className={`w-6 h-6 cursor-pointer ${
+                                      section.name.toLowerCase() === "done" ? "text-[#639eb0]" : "text-[#87C2D4]/80"
+                                    }`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      markTaskAsCompleted(task.id);
+                                    }}
+                                  />
+                                  <p>{task.name}</p>
+                                </div>
+                                
+                                <div className="relative">
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleTaskDropdown(task.id);
+                                    }}
+                                    className="p-2 hover:bg-gray-200 rounded"
+                                  >
+                                    <FaEllipsisH className="w-4 h-4 text-gray-500" /> 
+                                  </button>
+                                  {taskDropdownOpen === task.id && (
+                                    <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                                      <button
+                                        className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setEditingTaskId(task.id);
+                                          setUpdatedTaskName(task.name);
+                                          closeDropdowns();
+                                        }}
+                                      >
+                                        Edit
+                                      </button>
+                                      <button
+                                        className="block w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDeleteTask(task.id);
+                                          closeDropdowns();
+                                        }}
+                                      >
+                                        Delete
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+
+                    {provided.placeholder}
+
+                    {section.name.toLowerCase() !== "done" && (
+                      showAddTaskInput[section.id] ? (
+                        <div className="flex items-center gap-2 mt-2">
+                          <input
+                            type="text"
+                            value={newTasks[section.id] || ""}
+                            onChange={(e) =>
+                              setNewTasks({ ...newTasks, [section.id]: e.target.value })
+                            }
+                            placeholder="Enter task name"
+                            className={style.inputField_pass}
+                            autoFocus
+                          />
+                          <button
+                            className="text-sm text-[#639eb0] font-semibold"
+                            onClick={() => addTask(section.id, newTasks[section.id])}
+                          >
+                            OK
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          className="mt-2 text-[#639eb0]"
+                          onClick={() => {
+                            setShowAddTaskInput((prev) => ({ ...prev, [section.id]: true }));
+                            setNewTasks((prevTasks) => ({ ...prevTasks, [section.id]: "" }));
+                          }}
+                        >
+                          + Add a card
+                        </button>
+                      )
+                    )}
+                  </div>
+                )}
+              </Droppable>
+            ))}
+
+            <button
+              className={style.addSectionButton}
+              onClick={() => setShowAddSectionModal(true)}
+            >
+              + Add Another Section
+            </button>
+          </div>
+        </div>
+      </DragDropContext>
+
+      {showAddSectionModal && (
+        <div
+          id="add-section-modal"
+          tabIndex="-1"
+          aria-hidden="true"
+          className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
+        >
+          <div className="relative p-4 w-full max-w-md max-h-full">
+            <div className="relative bg-white rounded-lg shadow-sm">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b rounded-t">
+                <h3 className="text-xl font-semibold text-gray-900">Add New Section</h3>
+                <button
+                  type="button"
+                  className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
+                  onClick={() => setShowAddSectionModal(false)}
+                >
+                  <svg
+                    className="w-3 h-3"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 14 14"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                    />
+                  </svg>
+                  <span className="sr-only">Close modal</span>
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-4">
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Section Name:</span>
+                  <input
+                    type="text"
+                    className={`${style.inputField_pass}`}
+                    value={newSectionName}
+                    onChange={(e) => setNewSectionName(e.target.value)}
+                    placeholder="Enter section name"
+                    autoFocus
+                  />
+                </label>
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
+                <button
+                  type="button"
+                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+                  onClick={() => setShowAddSectionModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={`${style.save_btn}`}
+                  onClick={handleAddSection}
+                >
+                  Add Section
+                </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
 
-            {section.tasks && section.tasks.map((task) => (
-              <div key={task.id} className={style.taskCard} onClick={() => handleTaskClick(task.id)}>
-                {editingTaskId === task.id ? (
-                  <div className="flex items-center gap-2">
+      {showModal && selectedTask && (
+        <div
+          id="default-modal"
+          tabIndex="-1"
+          aria-hidden="true"
+          className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
+        >
+          <div className="relative p-4 w-full max-w-2xl max-h-full">
+            <div className="relative bg-white rounded-lg shadow-sm">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b rounded-t">
+                <h3 className="text-xl font-semibold text-gray-900">Edit Task</h3>
+                <button
+                  type="button"
+                  className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
+                  onClick={() => setShowModal(false)}
+                >
+                  <svg
+                    className="w-3 h-3"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 14 14"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                    />
+                  </svg>
+                  <span className="sr-only">Close modal</span>
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-4">
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Task Name: </span>
+                  <input
+                    type="text"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedTask.name}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, name: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Description:</span>
+                  <textarea
+                    className={`${style.inputField_subTask}`}
+                    rows="3"
+                    value={selectedTask.description}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, description: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Start Date:</span>
+                  <input
+                    type="date"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedTask.startDate}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, startDate: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Due Date:</span>
+                  <input
+                    type="date"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedTask.dueDate}
+                    onChange={(e) =>
+                      setSelectedTask({ ...selectedTask, dueDate: e.target.value })
+                    }
+                  />
+                </label>
+
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold text-gray-900">Subtasks</h4>
+                  {selectedTask.subTasks && selectedTask.subTasks.map((subTask, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-gray-100 rounded-md mt-2">
+                      {editingSubTaskId === subTask.id ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            className={style.inputField_pass}
+                            value={updatedSubTaskName}
+                            onChange={(e) => setUpdatedSubTaskName(e.target.value)}
+                            autoFocus
+                          />
+                          <button
+                            className="text-sm text-[#639eb0] font-semibold"
+                            onClick={() => {
+                              editSubTask(subTask.id, { name: updatedSubTaskName });
+                              setEditingSubTaskId(null);
+                            }}
+                          >
+                            OK
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span>{subTask.name}</span>
+                          <div>
+                            <button
+                              className="text-sm text-[#639eb0] mr-2"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingSubTaskId(subTask.id);
+                                setUpdatedSubTaskName(subTask.name);
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="text-red-500 text-sm hover:text-red-700"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteSubTask(subTask.id);
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  className="mt-2 text-[#639eb0]"
+                  onClick={() => setShowAddSubTaskInput(true)}
+                >
+                  + Add Sub Task
+                </button>
+
+                {showAddSubTaskInput && (
+                  <div className="flex items-center gap-2 mt-2">
                     <input
                       type="text"
+                      value={newSubTaskName}
+                      onChange={(e) => setNewSubTaskName(e.target.value)}
+                      placeholder="Enter subtask name"
                       className={style.inputField_pass}
-                      value={updatedTaskName}
-                      onChange={(e) => setUpdatedTaskName(e.target.value)}
                       autoFocus
                     />
                     <button
                       className="text-sm text-[#639eb0] font-semibold"
-                      onClick={() => {
-                        editTask(task.id, { name: updatedTaskName });
-                        setEditingTaskId(null);
-                      }}
+                      onClick={handleAddSubTask}
                     >
                       OK
                     </button>
                   </div>
-                ) : (
-                  <div className='flex justify-between'>
-                    <p>{task.name}</p>
-                    <button
-                      className='text-sm text-[#639eb0]'
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingTaskId(task.id);
-                        setUpdatedTaskName(task.name);
-                      }}
-                    >
-                      Edit
-                    </button>
-                  </div>
                 )}
               </div>
-            ))}
 
-              {showAddTaskInput[section.id] ? (
-                <div className="flex items-center gap-2 mt-2">
-                  <input
-                    type="text"
-                    value={newTasks[section.id] || ""}
-                    onChange={(e) =>
-                      setNewTasks({ ...newTasks, [section.id]: e.target.value })
-                    }
-                    placeholder="Enter task name"
-                    className={style.inputField_pass}
-                    autoFocus
-                  />
-                  <button
-                    className="text-sm text-[#639eb0] font-semibold"
-                    onClick={() => addTask(section.id, newTasks[section.id])}
-                  >
-                    OK
-                  </button>
-                </div>
-              ) : (
+              {/* Footer */}
+              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
                 <button
-                  className="mt-2 text-[#639eb0]"
-                  onClick={() => {
-                    setShowAddTaskInput((prev) => ({
-                      ...prev,
-                      [section.id]: true,
-                    }));
-                    setNewTasks((prevTasks) => ({
-                      ...prevTasks,
-                      [section.id]: "",
-                    }));
-                  }}
+                  type="button"
+                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+                  onClick={() => setShowModal(false)}
                 >
-                  + Add a card
+                  Cancel
                 </button>
-              )}
+                <button
+                  type="button"
+                  className={`${style.save_btn}`}
+                  onClick={() => editTask(selectedTask.id, selectedTask)}
+                >
+                  Save Changes
+                </button>
+              </div>
             </div>
-          ))}
-
-          <button className={style.addSectionButton} onClick={handleAddSection}>
-            + Add Another Section
-          </button>
+          </div>
         </div>
-
-{showModal && selectedTask && (
-  <div
-    id="default-modal"
-    tabIndex="-1"
-    aria-hidden="true"
-    className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
-  >
-    <div className="relative p-4 w-full max-w-2xl max-h-full">
-      <div className="relative bg-white rounded-lg shadow-sm">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b rounded-t">
-          <h3 className="text-xl font-semibold text-gray-900">Edit Task</h3>
-          <button
-            type="button"
-            className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
-            onClick={() => setShowModal(false)}
-          >
-            <svg
-              className="w-3 h-3"
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 14 14"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
-              />
-            </svg>
-            <span className="sr-only">Close modal</span>
-          </button>
-        </div>
-
-        {/* Body */}
-       <div className='flex flex-row'>
-        <div>
-        <div className="p-4 space-y-4">
-          <label className="block">
-            <span className="text-gray-700 font-semibold">Task Name: </span>
-            <input
-              type="text"
-              className={`${style.inputField_pass}`}
-              value={selectedTask.name}
-              onChange={(e) =>
-                setSelectedTask({ ...selectedTask, name: e.target.value })
-              }
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-gray-700 font-semibold">Description:</span>
-            <textarea
-              className={`${style.inputField_pass}`}
-              rows="3"
-              value={selectedTask.description}
-              onChange={(e) =>
-                setSelectedTask({ ...selectedTask, description: e.target.value })
-              }
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-gray-700 font-semibold">Start Date:</span>
-            <input
-              type="date"
-              className={`${style.inputField_pass}`}
-              value={selectedTask.startDate}
-              onChange={(e) =>
-                setSelectedTask({ ...selectedTask, startDate: e.target.value })
-              }
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-gray-700 font-semibold">Due Date:</span>
-            <input
-              type="date"
-              className={`${style.inputField_pass}`}
-              value={selectedTask.dueDate}
-              onChange={(e) =>
-                setSelectedTask({ ...selectedTask, dueDate: e.target.value })
-              }
-            />
-          </label>
-
-        
-        </div>
-        </div>
-        <div>
-        
-        </div>
-       </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
-          <button
-            type="button"
-            className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
-            onClick={() => setShowModal(false)}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={`${style.save_btn}`}
-            onClick={() => editTask(selectedTask.id, selectedTask)}
-          >
-            Save Changes
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-)}
-
-    </div>
-  </>
-
+      )}
+    </>
   );
 }
