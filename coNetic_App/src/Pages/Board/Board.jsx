@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
-import { FaEllipsisV } from 'react-icons/fa';
-import Dropdown from 'react-bootstrap/Dropdown';
+import { FaEllipsisV,FaEllipsisH } from 'react-icons/fa';
 import { useParams } from 'react-router-dom';
 import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
@@ -24,6 +23,9 @@ export default function Board() {
   const [newSubTaskName, setNewSubTaskName] = useState("");
   const [editingSubTaskId, setEditingSubTaskId] = useState(null);
   const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(null);
+  const [taskDropdownOpen, setTaskDropdownOpen] = useState(null);
+
 
   useEffect(() => {
     fetchSections();
@@ -82,6 +84,23 @@ export default function Board() {
 
     // Update the task's section in the database
     await updateTaskSection(movedTask.id, destinationSection.id);
+  };
+// handle dropdown for sections
+  const toggleDropdown = (sectionId) => {
+    setDropdownOpen(dropdownOpen === sectionId ? null : sectionId);
+  };
+  // Close dropdown
+  const closeDropdown = () => {
+    setDropdownOpen(null);
+  };
+  // Toggle dropdown for tasks
+  const toggleTaskDropdown = (taskId) => {
+    setTaskDropdownOpen(taskDropdownOpen === taskId ? null : taskId);
+  };
+   // Close dropdowns
+   const closeDropdowns = () => {
+    setDropdownOpen(null);
+    setTaskDropdownOpen(null);
   };
 
   // Add a new section
@@ -601,26 +620,37 @@ export default function Board() {
                       ) : (
                         <h2 className="w-[95%]">{section.name}</h2>
                       )}
-                      <div>
-                        <Dropdown>
-                          <Dropdown.Toggle variant="light" id="dropdown-basic">
-                            <FaEllipsisV />
-                          </Dropdown.Toggle>
-
-                          <Dropdown.Menu className="flex flex-col">
-                            <Dropdown.Item
+                      
+                      <div className="relative">
+                        <button
+                          onClick={() => toggleDropdown(section.id)}
+                          className="p-2 hover:bg-gray-200 rounded"
+                        >
+                          <FaEllipsisV className="w-4 h-4 text-gray-500"/>
+                        </button>
+                        {dropdownOpen === section.id && (
+                          <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                            <button
+                              className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                               onClick={() => {
                                 setEditingSection(section.id);
                                 setUpdatedSectionName(section.name);
+                                closeDropdown();
                               }}
                             >
                               Edit
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => handleDeleteSection(section.id)}>
+                            </button>
+                            <button
+                              className="block w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+                              onClick={() => {
+                                handleDeleteSection(section.id);
+                                closeDropdown();
+                              }}
+                            >
                               Delete
-                            </Dropdown.Item>
-                          </Dropdown.Menu>
-                        </Dropdown>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -668,26 +698,42 @@ export default function Board() {
                                   />
                                   <p>{task.name}</p>
                                 </div>
-                                <div>
+                                
+                                <div className="relative">
                                   <button
-                                    className="text-sm text-[#639eb0] mr-2"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      setEditingTaskId(task.id);
-                                      setUpdatedTaskName(task.name);
+                                      toggleTaskDropdown(task.id);
                                     }}
+                                    className="p-2 hover:bg-gray-200 rounded"
                                   >
-                                    Edit
+                                    <FaEllipsisH className="w-4 h-4 text-gray-500" /> 
                                   </button>
-                                  <button
-                                    className="text-sm text-red-500"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleDeleteTask(task.id);
-                                    }}
-                                  >
-                                    Delete
-                                  </button>
+                                  {taskDropdownOpen === task.id && (
+                                    <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                                      <button
+                                        className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setEditingTaskId(task.id);
+                                          setUpdatedTaskName(task.name);
+                                          closeDropdowns();
+                                        }}
+                                      >
+                                        Edit
+                                      </button>
+                                      <button
+                                        className="block w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDeleteTask(task.id);
+                                          closeDropdowns();
+                                        }}
+                                      >
+                                        Delete
+                                      </button>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             )}
@@ -935,3 +981,7 @@ export default function Board() {
     </>
   );
 }
+
+
+
+
