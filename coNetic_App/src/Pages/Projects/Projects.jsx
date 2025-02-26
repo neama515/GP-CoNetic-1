@@ -35,7 +35,9 @@ export default function Projects() {
   const [openModal2, setOpenModal2] = useState(false);
   const [openModal3, setOpenModal3] = useState(false);
   const location = useLocation();
-
+console.log('====================================');
+console.log(obj);
+console.log('====================================');
   const [formDataa, setFormDataa] = useState({
     name: "",
     type: "",
@@ -65,6 +67,9 @@ const handleCopyCode = (code) => {
     setFormDataa({ ...formDataa, [e.target.name]: e.target.value });
   }
   function createProject(formDataa) {
+    console.log('================prrrrrr====================');
+    console.log(formDataa);
+    console.log('====================================');
     if (!formDataa || !formDataa.name) {
       console.error("formData is undefined or missing required fields");
       return;

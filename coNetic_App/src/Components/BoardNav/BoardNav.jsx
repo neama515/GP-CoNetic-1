@@ -20,7 +20,7 @@ export default function BoardNav() {
   return (
     <>
       <Profile_nav />
-      <div className="my-1 py-2 flex justify-between text-[1rem]">
+      <div className=" py-2 flex justify-between text-[1rem]">
         <ul className="flex">
           {tabs.map((tab) => (
             <li key={tab.name} className="group relative mx-2 py-1 px-3">
@@ -49,7 +49,7 @@ export default function BoardNav() {
             </Link>
           </li>
           <li className="py-1 mx-2">
-            <Link to="/files">
+            <Link to="/files/id">
               <i className="fa-regular fa-folder text-[#93cee0] text-xl cursor-pointer"></i>
             </Link>
           </li>

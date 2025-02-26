@@ -59,7 +59,7 @@ function App() {
     { path: "/ForgetPassword", element: <ForgetPassword /> },
     { path: "/VerifyCode", element: <VerifyCode /> },
     { path: "/ResetPassword", element: <ResetPassword /> },
-    { path: "/files", element: <Files/> },
+    { path: "/files/:id", element: <Files/> },
     { path: "/tasks", element: <MyTasks/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
