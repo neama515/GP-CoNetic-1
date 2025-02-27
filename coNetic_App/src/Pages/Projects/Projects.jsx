@@ -250,7 +250,7 @@ const handleCopyCode = (code) => {
     searchProjects(value);
   }
 
-  function goBoard(id, name) {
+  function goBoard(id, name,createdBy) {
     axios
       .get(`http://localhost:5017/api/Board/GetAllSections?ProjectId=${id}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -262,6 +262,7 @@ const handleCopyCode = (code) => {
         
        
         localStorage.setItem("selectedProjectName", name);
+        localStorage.setItem("createdBy", createdBy);
   
         navigate(`/board/${id}`, { state: { projectName: name } });
       })
@@ -442,7 +443,11 @@ const handleCopyCode = (code) => {
                         <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer"></i>
                       )}
                     >
-                      <Dropdown.Item onClick={() => {getProjectCode(ob.id)  }}>
+                      <Dropdown.Item
+                        onClick={() => {
+                          getProjectCode(ob.id);
+                        }}
+                      >
                         Get Code
                       </Dropdown.Item>
                       <Dropdown.Item onClick={() => handleEditClick(ob)}>
@@ -459,10 +464,12 @@ const handleCopyCode = (code) => {
                       )}
                     </Dropdown>
                   </div>
-                  <Button onClick={() => goBoard(ob.id, ob.name)} className={`place-self-center ${styles.profile_Button}`}>
-  Go to Board
-</Button>
-
+                  <Button
+                    onClick={() => goBoard(ob.id, ob.name, ob.createdBy)}
+                    className={`place-self-center ${styles.profile_Button}`}
+                  >
+                    Go to Board
+                  </Button>
                 </Card>
               ))
             ) : (

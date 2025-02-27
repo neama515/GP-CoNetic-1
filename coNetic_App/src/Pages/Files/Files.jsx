@@ -8,35 +8,39 @@ import axios from "axios";
 import { usercontext } from "../../Components/UserContext/UserContext";
 
 export default function Files() {
-  const { id } = useParams();
+  const { projectId } = useParams();
   const [flag, setFlag] = useState(false);
   const [flag1, setFlag1] = useState(false);
   const [Pdf, setPdf] = useState(null);
 
-const handleClick = (index) => {
-  setFlags((prevFlags) => {
-    const newFlags = [...prevFlags]; // ✅ Ensure React detects change
-    newFlags[index] = !newFlags[index]; // Toggle the flag at index
-    return newFlags;
-  });
-};
-const handleClickFile = (index) => {
-  setFlags1((prevFlags) => {
-    const newFlags = [...prevFlags]; // ✅ Ensure React detects change
-    newFlags[index] = !newFlags[index]; // Toggle the flag at index
-    return newFlags;
-  });
-};
+  const handleClick = (index) => {
+    setFlags((prevFlags) => {
+      const newFlags = [...prevFlags]; // ✅ Ensure React detects change
+      newFlags[index] = !newFlags[index]; // Toggle the flag at index
+      return newFlags;
+    });
+  };
+  const handleClickFile = (index) => {
+    setFlags1((prevFlags) => {
+      const newFlags = [...prevFlags]; // ✅ Ensure React detects change
+      newFlags[index] = !newFlags[index]; // Toggle the flag at index
+      return newFlags;
+    });
+  };
   const [obj, setObj] = useState("");
-  const [flags, setFlags] = useState(new Array(obj?.folders?.length).fill(false));
-  const [flags1, setFlags1] = useState(new Array(obj?.files?.length).fill(false));
+  const [flags, setFlags] = useState(
+    new Array(obj?.folders?.length).fill(false)
+  );
+  const [flags1, setFlags1] = useState(
+    new Array(obj?.files?.length).fill(false)
+  );
 
   const [obj1, setObj1] = useState("");
   let { setToken } = useContext(usercontext);
 
   let token = localStorage.getItem("token");
   const [formDataa, setFormDataa] = useState({
-    projectId: id,
+    projectId: projectId,
     folderName: "",
     newFolderName: "",
     parentFolderId: "",
@@ -45,7 +49,7 @@ const handleClickFile = (index) => {
     oldFileName: "",
     parentHistory: [],
   });
-  
+
   const [file, setFile] = useState(null);
 
   const handleFileChange = (e) => {
@@ -74,7 +78,7 @@ const handleClickFile = (index) => {
         setToken(token);
         setObj(res.data);
         setFlag(false);
-        listContents(id, formDataa.parentFolderId);
+        listContents(projectId, formDataa.parentFolderId);
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
@@ -92,7 +96,7 @@ const handleClickFile = (index) => {
 
     const form = new FormData();
     form.append("file", file); // Append file to FormData
-    form.append("ProjectId", id); // Append file to FormData
+    form.append("ProjectId", projectId); // Append file to FormData
     form.append("parentFolderId", formDataa.parentFolderId); // Append file to FormData
 
     axios
@@ -106,9 +110,8 @@ const handleClickFile = (index) => {
         setToken(token);
         setObj(res.data);
 
-       
         setFlag1(false);
-        listContents(id, formDataa.parentFolderId);
+        listContents(projectId, formDataa.parentFolderId);
       })
       .catch((err) => {
         alert(err.response?.data || err);
@@ -118,11 +121,10 @@ const handleClickFile = (index) => {
       });
   }
 
-  async function listContents(id, objid) {
-  
+  async function listContents(projectId, objid) {
     axios
       .get(
-        `http://localhost:5017/api/Files/list-contents?FolderId=${objid}&ProjectId=${id}`,
+        `http://localhost:5017/api/Files/list-contents?FolderId=${objid}&ProjectId=${projectId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -134,9 +136,9 @@ const handleClickFile = (index) => {
         setToken(token);
 
         setObj(res.data);
-      console.log('====================================');
-      console.log(res.data);
-      console.log('====================================');
+        console.log("====================================");
+        console.log(res.data);
+        console.log("====================================");
       })
       .catch((err) => {
         console.error("Error:", err.response?.data || err);
@@ -144,12 +146,12 @@ const handleClickFile = (index) => {
   }
 
   function deleteFolder(namee) {
-    console.log('====================================');
+    console.log("====================================");
     console.log(namee);
-    console.log('====================================');
-    console.log('====================================');
+    console.log("====================================");
+    console.log("====================================");
     console.log(formDataa);
-    console.log('====================================');
+    console.log("====================================");
     axios
       .delete(`http://localhost:5017/api/Files/delete-folder`, {
         data: {
@@ -163,18 +165,17 @@ const handleClickFile = (index) => {
         },
       })
       .then((res) => {
-       
         setObj((obj) => obj.folders.filter((p) => p.name !== namee));
-        listContents(id, formDataa.parentFolderId);
+        listContents(projectId, formDataa.parentFolderId);
       })
       .catch((err) => {
         console.error("Error deleting project:", err.response?.data || err);
       });
   }
   function deleteFile(namee) {
-   console.log('====================================');
-   console.log(namee);
-   console.log('====================================');
+    console.log("====================================");
+    console.log(namee);
+    console.log("====================================");
     axios
       .delete(`http://localhost:5017/api/Files/delete-file`, {
         data: {
@@ -188,16 +189,14 @@ const handleClickFile = (index) => {
         },
       })
       .then((res) => {
-       
         setObj((obj) => obj.files.filter((p) => p.name !== namee));
-        listContents(id, formDataa.parentFolderId);
+        listContents(projectId, formDataa.parentFolderId);
       })
       .catch((err) => {
         console.error("Error deleting project:", err.response?.data || err);
       });
   }
-  function renameFile(formDataa, namee,index) {
-
+  function renameFile(formDataa, namee, index) {
     const form = {
       projectId: formDataa.projectId,
       oldFileName: namee,
@@ -217,8 +216,8 @@ const handleClickFile = (index) => {
       .then((res) => {
         setToken(token);
         setObj(res.data);
-handleClickFile(index)
-        listContents(id, formDataa.parentFolderId);
+        handleClickFile(index);
+        listContents(projectId, formDataa.parentFolderId);
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
@@ -250,8 +249,8 @@ handleClickFile(index)
       .then((res) => {
         setToken(token);
         setObj(res.data);
-        handleClick(index)
-   listContents(id, formDataa.parentFolderId);
+        handleClick(index);
+        listContents(projectId, formDataa.parentFolderId);
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
@@ -261,7 +260,7 @@ handleClickFile(index)
       });
   }
   useEffect(() => {
-    listContents(id, formDataa.parentFolderId);
+    listContents(projectId, formDataa.parentFolderId);
   }, []);
 
   return (
@@ -271,15 +270,14 @@ handleClickFile(index)
         <ul className="flex items-center text-base">
           <li
             onClick={() => {
-                        formDataa.parentFolderId =
-                          formDataa.parentHistory[
-                            formDataa.parentHistory.length - 1
-                          ];   
+              formDataa.parentFolderId =
+                formDataa.parentHistory[formDataa.parentHistory.length - 1];
 
-        const lastParent = formDataa.parentHistory.pop();  
-         formDataa.prevParentFolderId = formDataa.parentHistory[formDataa.parentHistory.length - 1];   
+              const lastParent = formDataa.parentHistory.pop();
+              formDataa.prevParentFolderId =
+                formDataa.parentHistory[formDataa.parentHistory.length - 1];
               if (lastParent || lastParent == "") {
-                listContents(id, lastParent);
+                listContents(projectId, lastParent);
               }
             }}
             className="border-[#93cee0] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md focus:outline-none rounded-md p-[5px] cursor-pointer bg-white text-black flex items-center mx-1"
@@ -306,7 +304,9 @@ handleClickFile(index)
                 onChange={handleChange}
               />
               <li
-                onClick={() => {createFile(formDataa) }}
+                onClick={() => {
+                  createFile(formDataa);
+                }}
                 className=" border-[#93cee0] h-[30px] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none cursor-pointer rounded-md text-black flex items-center mx-1 px-1"
               >
                 Create
@@ -331,7 +331,9 @@ handleClickFile(index)
                 onChange={handleFileChange}
               />
               <li
-                onClick={() =>{ uploadFile(file)}}
+                onClick={() => {
+                  uploadFile(file);
+                }}
                 className=" border-[#93cee0] h-[30px] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none cursor-pointer rounded-md text-black flex items-center mx-1 px-1"
               >
                 Submit
@@ -379,8 +381,8 @@ handleClickFile(index)
                             onChange={handleChange}
                           />
                           <li
-                            onClick={() =>
-                              {renameFolder(formDataa, ob?.name, index),
+                            onClick={() => {
+                              renameFolder(formDataa, ob?.name, index),
                                 setFormDataa((prev) => ({
                                   ...prev,
                                   parentHistory: [
@@ -389,11 +391,11 @@ handleClickFile(index)
                                   ],
                                   prevParentFolderId: ob?.parentFolderId,
                                   parentFolderId: ob?.id,
-                                }));}
-                            }
+                                }));
+                            }}
                             className=" border-[#93cee0] h-[30px] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none cursor-pointer rounded-md text-black flex items-center mx-1 px-1"
                           >
-                            Change
+                            Rename
                           </li>
                           <li
                             onClick={() => {
@@ -407,7 +409,7 @@ handleClickFile(index)
                       ) : (
                         <div
                           onClick={() => {
-                            listContents(id, ob?.id);
+                            listContents(projectId, ob?.id);
                             setFormDataa((prev) => ({
                               ...prev,
                               parentHistory: [
@@ -434,7 +436,7 @@ handleClickFile(index)
                         ></i>
                         <i
                           onClick={() => {
-                            deleteFolder(ob?.name); 
+                            deleteFolder(ob?.name);
                           }}
                           class="fa-solid fa-trash text-red-600 cursor-pointer"
                         ></i>
@@ -478,16 +480,18 @@ handleClickFile(index)
                             onChange={handleChange}
                           />
                           <li
-                            onClick={() => {renameFile(formDataa, ob?.name, index),
-                              setFormDataa((prev) => ({
-                                ...prev,
-                                parentHistory: [
-                                  ...prev.parentHistory,
-                                  prev.parentFolderId,
-                                ],
-                                prevParentFolderId: ob?.parentFolderId,
-                                parentFolderId: ob?.id,
-                              }));}}
+                            onClick={() => {
+                              renameFile(formDataa, ob?.name, index),
+                                setFormDataa((prev) => ({
+                                  ...prev,
+                                  parentHistory: [
+                                    ...prev.parentHistory,
+                                    prev.parentFolderId,
+                                  ],
+                                  prevParentFolderId: ob?.parentFolderId,
+                                  parentFolderId: ob?.id,
+                                }));
+                            }}
                             className=" border-[#93cee0] h-[30px] shadow-md shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none cursor-pointer rounded-md text-black flex items-center mx-1 px-1"
                           >
                             Change
@@ -515,13 +519,14 @@ handleClickFile(index)
                       <div className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 ">
                         <i
                           onClick={() => {
-                            handleClickFile(index)
+                            handleClickFile(index);
                           }}
                           class="fa-solid fa-pen mr-4 text-gray-400 cursor-pointer"
                         ></i>
                         <i
-                          onClick={() => {deleteFile(ob?.name)
-                           }}
+                          onClick={() => {
+                            deleteFile(ob?.name);
+                          }}
                           class="fa-solid fa-trash text-red-600 cursor-pointer"
                         ></i>
                       </div>
