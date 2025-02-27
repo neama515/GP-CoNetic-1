@@ -28,9 +28,6 @@ import Members from "./Pages/Members/Members";
 import Calendar from "./Pages/Calendar/Calendar";
 import { jwtDecode } from "jwt-decode";
 import Board from "./Pages/Board/Board";
-
-const GOOGLE_CLIENT_ID =
-  "880863870116-tarqejl8oj6phvimduii7k5p91edd9dp.apps.googleusercontent.com";
 import Teams from "./Components/Teams/Teams";
 
 import Files from './Pages/Files/Files';
@@ -38,6 +35,8 @@ import BoardNav from './Components/BoardNav/BoardNav';
 import Dashboard from './Pages/Dashboard/Dashboard';
 import NoFound from './Components/NoFound/NoFound';
 
+const GOOGLE_CLIENT_ID =
+  "880863870116-tarqejl8oj6phvimduii7k5p91edd9dp.apps.googleusercontent.com";
 
 function App() {
   const handleGoogleSuccess = (response) => {
@@ -125,7 +124,7 @@ function App() {
       path: "/Board/:projectId",
       element: (
         <ProtectedRoute>
-          <Board />{" "}
+          <Board />
         </ProtectedRoute>
       ),
     },
@@ -133,7 +132,7 @@ function App() {
       path: "/dashboard/:projectId",
       element: (
         <ProtectedRoute>
-          <Dashboard />{" "}
+          <Dashboard />
         </ProtectedRoute>
       ),
     },
