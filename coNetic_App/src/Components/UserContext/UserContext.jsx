@@ -15,12 +15,11 @@ export default function UserContext({ children }) {
             headers: { Authorization: `Bearer ${token}` },
           });
 
-          console.log(" User Profile API Response:", response.data);
+          // console.log(" User Profile API Response:", response.data);
 
           if (!response.data.id) {
             console.error(" API response is missing user ID!");
           }
-
           const updatedUser = {
             ...response.data,
             id: response.data.id, 

@@ -17,6 +17,7 @@ export default function BoardNav() {
     }
   }, [location]);
 
+
   const tabs = [
     { name: "Board", path: `/Board/${projectId}` },
     { name: "List", path: `/list/${projectId}` },
@@ -26,6 +27,7 @@ export default function BoardNav() {
     { name: "Dashboard", path: `/dashboard/${projectId}` },
   ];
 
+  
   return (
     <>
       <Profile_nav />

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import BoardNav from "../../Components/BoardNav/BoardNav";
+import person from '../../Images/image.png'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -16,10 +17,11 @@ import { useParams } from "react-router-dom";
 
 ChartJS.register(CategoryScale, LinearScale, ArcElement, BarElement, Tooltip, Legend);
 
+
 export default function Dashboard() {
   const { projectId } = useParams(); 
   const [dashboardData, setDashboardData] = useState(null);
-  const [assigneesData, setAssigneesData] = useState(null);
+  const [assigneesData, setAssigneesData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -44,13 +46,13 @@ export default function Dashboard() {
   const fetchAssigneesData = async (id) => {
     try {
       const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`);
-      setAssigneesData(response.data);
       setLoading(false);
     } catch (err) {
       setError("Failed to load assignees data.");
       setLoading(false);
     }
   };
+  
 
   if (loading) return <div className="text-center text-blue-500">Loading dashboard...</div>;
   if (error) return <div className="text-center text-red-500">{error}</div>;
@@ -62,28 +64,30 @@ export default function Dashboard() {
     datasets: [
       {
         label: "Number of Tasks",
-        data: [4, 7],
-        backgroundColor: ["#9fdaed", "rgba(255, 206, 86,0.5)"],
-        borderColor: ["#abe7f9", "rgba(255, 206, 86, 1)"],
+        // data: [completedTasks,incompleteTasks ],
+        data: [2,4],
+        backgroundColor: ["rgba(0, 188, 212, 0.5)", "rgba(255, 206, 86,0.5)"],
+        borderColor: ["rgba(0, 188, 212, 1)", "rgba(255, 206, 86, 1)"],
         borderWidth: 1,
       },
     ],
   };
 
   const barData = {
-    labels: ["All", "On Time", "Overdue", "Incomplete"],
+    labels: ["All", "Completed", "Overdue", "Incomplete"],
     datasets: [
       {
         label: "Number of tasks",
-        data: [totalTasks, 3, overdueTasks, incompleteTasks],
+        // data: [totalTasks, completedTasks , overdueTasks, incompleteTasks],
+        data: [10,4,5,1],
         backgroundColor: [
-          "#9fdaed",
+          "rgba(75, 192, 192, 0.5)",
           "rgba(54, 162, 235, 0.5)",
           "rgba(255, 99, 132, 0.5)",
           "rgba(255, 206, 86, 0.5)",
         ],
         borderColor: [
-          "#abe7f9",
+          "rgba(75, 192, 192, 1)",
           "rgba(54, 162, 235, 1)",
           "rgba(255, 99, 132, 1)",
           "rgba(255, 206, 86, 1)",
@@ -103,6 +107,7 @@ export default function Dashboard() {
         backgroundColor: "rgba(75, 192, 192, 0.5)",
         borderColor: "rgba(75, 192, 192, 1)",
         borderWidth: 1,
+        barThickness: 50,
       },
       {
         label: "Incomplete Tasks",
@@ -110,17 +115,28 @@ export default function Dashboard() {
         backgroundColor: "rgba(255, 99, 132, 0.5)",
         borderColor: "rgba(255, 99, 132, 1)",
         borderWidth: 1,
+        barThickness: 50,
       },
     ],
   };
-
+  
+  
   const chartOptions = {
     scales: {
-      x: { grid: { display: false } },
-      y: { grid: { display: true } },
+      x: {
+        stacked: true,
+        grid: { display: false },
+      },
+      y: {
+        stacked: true,
+        grid: { display: true },
+      },
     },
-    plugins: { legend: { display: false } },
+    plugins: {
+      legend: { display: false },
+    },
   };
+  
 
   return (
     <>
@@ -158,13 +174,12 @@ export default function Dashboard() {
               <div className={styles.bar}>
                 <Bar options={chartOptions} data={barData} />
               </div>
-            </div>
+           
 
-            {/* New Bar Chart for Tasks by Owner */}
             <div className={styles.bar}>
-                <Bar options={chartOptions} data={assigneeBarData} />
+                <Bar options={chartOptions} data={assigneeBarData}  />
               </div>
-   
+              </div>
           </div>
         </div>
       </div>

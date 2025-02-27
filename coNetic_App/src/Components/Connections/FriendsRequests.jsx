@@ -201,39 +201,50 @@ export default function FriendsRequests() {
         connections.length === 0 ? (
           <div className={styles.nofound}> No requests</div>
         ) : (
-          <div className={styles.scroll}> { connections.map((friend) => (<div key={friend.id}>
-            <hr styles={{ color: "black", paddingTop: "20px" }} />
-            <div className={styles.Section2}>
+          <div className={styles.scroll}> 
+        {connections.map((friend) => (
+  <div key={friend.id}>
+    <hr styles={{ color: "black", paddingTop: "20px" }} />
+    <div className={styles.Section2}>
 
-            <Link to={`/profile/${friend.id}`}>
-                <div className={styles.imginfo}>
-                  <div className={styles.Sec1}>
-                    <img
-                      className={styles.img}
-                      src={`${friend.image}`}
-                    ></img>
-                  </div>
-                  <div className={styles.Sec2}>
-                    <div className={styles.namelastseen}> <div className={styles.name}>{friend.firstName} {friend.lastName}</div></div>
-                    <div className={styles.job} >{friend.jobRole} </div>
-                    <div className={styles.location}>{friend.country}</div>
-                  </div>
-
-                </div>
-              </Link>
-              <div className={styles.secbtn3}>
-                <div className={styles.iconbutton} >
-                  <div><button className={styles.MassegeBtn} onClick={() =>handleAcceptRequest(friend.id)}>Accept</button></div>
-                  <div><button className={styles.MassegeBtn} onClick={() => handleRejectRequest(friend.id)}>Reject</button></div>
-                  <div><button className={styles.MassegeBtn2}><SiMinutemailer /></button></div>
-
-
-                </div>
-              </div>
-            </div>
+      <Link to={`/profile/${friend.id}`}>
+        <div className={styles.imginfo}>
+          <div className={styles.Sec1}>
+            <img className={styles.img} src={`${friend.image}`} alt="Profile" />
           </div>
-          )
-          )}</div>)}
+          <div className={styles.Sec2}>
+            <div className={styles.namelastseen}>
+              <div className={styles.name}>{friend.firstName} {friend.lastName}</div>
+            </div>
+            <div className={styles.job}>{friend.jobRole}</div>
+            <div className={styles.location}>{friend.country}</div>
+          </div>
+        </div>
+      </Link>
+
+      {/* Buttons Section */}
+      <div className={styles.secbtn3}>
+        <div className={styles.iconbutton}>
+
+          {/* Accept & Reject Requests */}
+          <div>
+            <button className={styles.MassegeBtn} onClick={() => handleAcceptRequest(friend.id)}>
+              Accept
+            </button>
+          </div>
+          <div>
+            <button className={styles.MassegeBtn} onClick={() => handleRejectRequest(friend.id)}>
+              Reject
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+))}
+</div>)}
 
     </div>
             

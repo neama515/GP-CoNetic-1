@@ -157,15 +157,13 @@ export default function Calendar() {
   eventContent={renderEventContent} 
 />
 
-
-            {/* Tailwind Tooltip */}
             {hoveredEvent && (
   <div
     className="absolute z-50 bg-gray-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg transition-opacity duration-200"
     style={{
       top: hoveredEvent.y, 
       left: hoveredEvent.x,
-      transform: "translate(-50%, -100%)", // Center and position above
+      transform: "translate(-50%, -100%)", 
       position: "absolute",
       maxWidth: "200px",
       whiteSpace: "nowrap",

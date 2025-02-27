@@ -35,6 +35,7 @@ const GOOGLE_CLIENT_ID = "880863870116-tarqejl8oj6phvimduii7k5p91edd9dp.apps.goo
 import Files from './Pages/Files/Files';
 import BoardNav from './Components/BoardNav/BoardNav';
 import Dashboard from './Pages/Dashboard/Dashboard';
+import NoFound from './Components/NoFound/NoFound';
 
 
 function App() {
@@ -43,7 +44,6 @@ function App() {
     const credential = response.credential;
     const user = jwtDecode(credential);
     console.log("Google User:", user);
-   
   };
 
   const router = createBrowserRouter([
@@ -63,15 +63,17 @@ function App() {
     { path: "/ForgetPassword", element: <ForgetPassword /> },
     { path: "/VerifyCode", element: <VerifyCode /> },
     { path: "/ResetPassword", element: <ResetPassword /> },
-    { path: "/files/:id", element: <Files/> },
+    { path: "/files/:projectId", element: <Files/> },
     { path: "/tasks", element: <MyTasks/> },
     { path: "/boardNav/:projectId", element: <BoardNav/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "*", element: <ProtectedRoute><NoFound /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
     ]}
   ]);
   
+
   
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>

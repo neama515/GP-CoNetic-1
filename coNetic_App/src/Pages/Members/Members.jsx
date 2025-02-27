@@ -18,6 +18,7 @@ export default function Members() {
   const [projectOwner, setProjectOwner] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
+  
 
   async function fetchMembers() {
     try {
@@ -69,10 +70,10 @@ export default function Members() {
 
     setShowConfirm(false);
   }
-
   useEffect(() => {
-    fetchMembers();
-  }, [projectId]);
+    if (token) fetchMembers();
+  }, [projectId, token]);
+  
 
   return (
     <>
@@ -90,7 +91,7 @@ export default function Members() {
           <p className="text-red-500 text-center">{error}</p>
         ) : members.length === 0 ? (
           <div className="flex flex-col items-center mt-6">
-            <img src="" alt="No members" className="w-32 h-32" />
+           <img src={person} alt="No members" className="w-32 h-32" />
             <p className="text-gray-500 text-lg mt-2">No members found.</p>
            
           </div>
@@ -109,9 +110,8 @@ export default function Members() {
         <p className="text-lg font-medium text-gray-800">{member.fullName}</p>
       </div>
 
-      {/* 🚀 Only show remove button if the logged-in user is the project owner and the member is NOT themselves */}
       {user?.fullName?.trim().toLowerCase() === projectOwner?.trim().toLowerCase() &&
-        user?.id !== member.id && ( // ✅ Prevent self-removal
+        user?.id !== member.id && ( 
           <CiCircleRemove
             className="text-2xl text-red-500 cursor-pointer hover:text-red-700"
             onClick={() => handleRemoveClick(member.id)}
@@ -123,8 +123,6 @@ export default function Members() {
 
         )}
       </div>
-
-      {/* Confirmation Modal */}
       {showConfirm && (
         <div className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50">
           <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
@@ -134,8 +132,9 @@ export default function Members() {
               <button onClick={() => setShowConfirm(false)} className="mr-3 px-4 py-2 bg-gray-300 rounded">
                 Cancel
               </button>
+              
               {user?.fullName?.trim().toLowerCase() === projectOwner?.trim().toLowerCase() &&
-  user?.id !== member.id && ( // ⛔ Prevent removing yourself
+  user?.id !== member.id && ( 
     <CiCircleRemove
       className="text-2xl text-red-500 cursor-pointer hover:text-red-700"
       onClick={() => handleRemoveClick(member.id)}
