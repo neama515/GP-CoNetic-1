@@ -43,6 +43,7 @@
     "react-image": "^4.1.0",
     "react-pdf": "^9.2.1",
     "react-router-dom": "^7.1.5",
+    "react-select": "^5.10.0",
     "react-toastify": "^11.0.3",
     "sass": "^1.83.4",
     "toast": "^0.5.4",
