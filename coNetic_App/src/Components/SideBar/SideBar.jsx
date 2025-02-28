@@ -7,8 +7,8 @@ import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 export default function SideBar() {
   const [isOpen, setIsOpen] = useState(false);
-const proj1 = localStorage.getItem("proj1");      
-const proj2 = localStorage.getItem("proj2");      
+  const proj1 = localStorage.getItem("proj1");
+  const proj2 = localStorage.getItem("proj2");
 
   return (
     <div>
@@ -34,7 +34,7 @@ const proj2 = localStorage.getItem("proj2");
         >
           <div className="flex justify-between">
             <h1 className="text-[25px] p-5 font-extrabold text-[#93cee0]">
-              CoNetic{" "}
+              CoNetic
             </h1>
             <button
               onClick={() => setIsOpen(false)}
