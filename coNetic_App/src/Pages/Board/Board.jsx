@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
-import { FaEllipsisV, FaEllipsisH } from 'react-icons/fa';
+import { FaEllipsisV, FaEllipsisH, FaUser, FaCheckCircle } from 'react-icons/fa';
 import { useParams } from 'react-router-dom';
 import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
@@ -14,8 +14,6 @@ export default function Board() {
   const [newTasks, setNewTasks] = useState({});
   const [editingSection, setEditingSection] = useState(null);
   const [updatedSectionName, setUpdatedSectionName] = useState("");
-  const [editingTaskId, setEditingTaskId] = useState(null);
-  const [updatedTaskName, setUpdatedTaskName] = useState("");
   const [showAddTaskInput, setShowAddTaskInput] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
@@ -27,9 +25,12 @@ export default function Board() {
   const [taskDropdownOpen, setTaskDropdownOpen] = useState(null);
   const [newSectionName, setNewSectionName] = useState(""); 
   const [showAddSectionModal, setShowAddSectionModal] = useState(false); 
+  const [members, setMembers] = useState([]);
+  const [tempSelectedMembers, setTempSelectedMembers] = useState([]);
 
   useEffect(() => {
     fetchSections();
+    fetchMembers();
   }, [projectId]);
 
   // Fetch all sections
@@ -91,8 +92,9 @@ export default function Board() {
   const toggleDropdown = (sectionId) => {
     setDropdownOpen(dropdownOpen === sectionId ? null : sectionId);
   };
-   // Close dropdown
-   const closeDropdown = () => {
+
+  // Close dropdown
+  const closeDropdown = () => {
     setDropdownOpen(null);
   };
 
@@ -264,7 +266,7 @@ export default function Board() {
     }
   }
 
-  // Edit a task
+  // Task edit
   async function editTask(taskId, updatedTaskData) {
     try {
       const token = localStorage.getItem("token");
@@ -284,18 +286,42 @@ export default function Board() {
         prevSections.map((section) => ({
           ...section,
           tasks: section.tasks.map((task) =>
-            task.id === taskId ? { ...task, ...updatedTaskData, originalSectionId: task.originalSectionId } : task
+            task.id === taskId ? { ...task, ...updatedTaskData } : task
           ),
         }))
       );
-
-      setShowModal(false);
-      toast.success("Task updated successfully!");
     } catch (err) {
       console.error("Error editing task:", err.response?.data || err.message);
       toast.error("Failed to edit task. Please try again.");
     }
   }
+
+  // Assign task to members
+  const assignTaskToMembers = async (taskId, memberIds) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const task = await fetchTaskById(taskId);
+
+      const updatedTaskData = {
+        ...task,
+        assigneeuser: memberIds.map((memberId) => ({
+          userId: memberId,
+          fullName: members.find((member) => member.id === memberId)?.fullName || "Unknown",
+          image: members.find((member) => member.id === memberId)?.image || "",
+        })),
+      };
+
+      await editTask(taskId, updatedTaskData);
+
+      setSelectedTask(updatedTaskData);
+
+      console.log("Updated Assigned Members:", updatedTaskData.assigneeuser);
+    } catch (err) {
+      console.error("Error assigning task:", err.response?.data || err.message);
+      toast.error("Failed to assign task. Please try again.");
+    }
+  };
 
   // Fetch task by ID
   async function fetchTaskById(taskId) {
@@ -343,9 +369,12 @@ export default function Board() {
 
   // Handle task click to open modal
   const handleTaskClick = async (taskId) => {
+    console.log("Task clicked:", taskId);
     const task = await fetchTaskById(taskId);
     if (task) {
+      console.log("Fetched Task:", task);
       setSelectedTask(task);
+      setTempSelectedMembers(task.assigneeuser?.map(m => m.userId) || []); 
       setShowModal(true);
     }
   };
@@ -589,6 +618,21 @@ export default function Board() {
     }
   };
 
+  // Fetch members of the project
+  async function fetchMembers() {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get(
+        `http://localhost:5017/api/Board/GetMembersOfProject?Id=${projectId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setMembers(response.data.members || []);
+      console.log("Members fetched:", response.data.members);
+    } catch (err) {
+      console.error("Error fetching members:", err.response?.data || err.message);
+    }
+  }
+
   return (
     <>
       <BoardNav />
@@ -635,9 +679,9 @@ export default function Board() {
                           <FaEllipsisV className="w-4 h-4 text-gray-500"/>
                         </button>
                         {dropdownOpen === section.id && (
-                          <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                          <div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
                             <button
-                              className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              className="block w-full px-4 py-2 text-sm text-gray-500 hover:bg-gray-100"
                               onClick={() => {
                                 setEditingSection(section.id);
                                 setUpdatedSectionName(section.name);
@@ -647,7 +691,7 @@ export default function Board() {
                               Edit
                             </button>
                             <button
-                              className="block w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
+                              className="block w-full px-4 py-2 text-sm text-gray-500 hover:bg-gray-100"
                               onClick={() => {
                                 handleDeleteSection(section.id);
                                 closeDropdown();
@@ -670,79 +714,57 @@ export default function Board() {
                             className={style.taskCard}
                             onClick={() => handleTaskClick(task.id)}
                           >
-                            {editingTaskId === task.id ? (
+                            <div className="flex justify-between items-center">
                               <div className="flex items-center gap-2">
-                                <input
-                                  type="text"
-                                  className={style.inputField_pass}
-                                  value={updatedTaskName}
-                                  onChange={(e) => setUpdatedTaskName(e.target.value)}
-                                  autoFocus
-                                />
-                                <button
-                                  className="text-sm text-[#639eb0] font-semibold"
+                                <CheckCircleIcon
+                                  className={`w-6 h-6 cursor-pointer ${
+                                    section.name.toLowerCase() === "done" ? "text-[#639eb0]" : "text-[#87C2D4]/80"
+                                  }`}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    editTask(task.id, { name: updatedTaskName });
-                                    setEditingTaskId(null);
+                                    markTaskAsCompleted(task.id);
                                   }}
+                                />
+                                <p>{task.name}</p>
+                              </div>
+                              
+                              <div className="relative">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleTaskDropdown(task.id);
+                                  }}
+                                  className="p-2 hover:bg-gray-200 rounded"
                                 >
-                                  OK
+                                  <FaEllipsisH className="w-4 h-4 text-gray-500" /> 
                                 </button>
-                              </div>
-                            ) : (
-                              <div className="flex justify-between items-center">
-                                <div className="flex items-center gap-2">
-                                  <CheckCircleIcon
-                                    className={`w-6 h-6 cursor-pointer ${
-                                      section.name.toLowerCase() === "done" ? "text-[#639eb0]" : "text-[#87C2D4]/80"
-                                    }`}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      markTaskAsCompleted(task.id);
-                                    }}
-                                  />
-                                  <p>{task.name}</p>
-                                </div>
                                 
-                                <div className="relative">
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      toggleTaskDropdown(task.id);
-                                    }}
-                                    className="p-2 hover:bg-gray-200 rounded"
-                                  >
-                                    <FaEllipsisH className="w-4 h-4 text-gray-500" /> 
-                                  </button>
-                                  {taskDropdownOpen === task.id && (
-                                    <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-                                      <button
-                                        className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setEditingTaskId(task.id);
-                                          setUpdatedTaskName(task.name);
-                                          closeDropdowns();
-                                        }}
-                                      >
-                                        Edit
-                                      </button>
-                                      <button
-                                        className="block w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-100"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDeleteTask(task.id);
-                                          closeDropdowns();
-                                        }}
-                                      >
-                                        Delete
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
+                                {taskDropdownOpen === task.id && (
+                                  <div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                                    <button
+                                      className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleTaskClick(task.id); 
+                                        closeDropdowns();
+                                      }}
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDeleteTask(task.id);
+                                        closeDropdowns();
+                                      }}
+                                    >
+                                      Delete
+                                    </button>
+                                  </div>
+                                )}
                               </div>
-                            )}
+                            </div>
                           </div>
                         )}
                       </Draggable>
@@ -957,7 +979,7 @@ export default function Board() {
                 </label>
 
                 <div className="mt-4">
-                  <h4 className="text-lg font-semibold text-gray-900">Subtasks</h4>
+                  <h4 className="text-lg font-semibold text-gray-900">Subtasks:</h4>
                   {selectedTask.subTasks && selectedTask.subTasks.map((subTask, index) => (
                     <div key={index} className="flex items-center justify-between p-2 bg-gray-100 rounded-md mt-2">
                       {editingSubTaskId === subTask.id ? (
@@ -1034,7 +1056,87 @@ export default function Board() {
                     </button>
                   </div>
                 )}
-              </div>
+
+  {/* Display Members */}
+
+<div className="mt-4 relative">
+  <h4 className="text-lg font-semibold text-gray-900">Available Members:</h4>
+
+  {/* Button to Open/Close Dropdown */}
+  <button
+    onClick={() => setDropdownOpen(!dropdownOpen)}
+    className="w-full bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-left flex justify-between items-center"
+  >
+    Select Members
+    <span>{dropdownOpen ? "▲" : "▼"}</span>
+  </button>
+
+  {/* Dropdown Menu */}
+  {dropdownOpen && (
+    <div className="absolute w-full bg-white border border-gray-300 mt-1 rounded-md shadow-lg max-h-40 overflow-y-auto z-10">
+      {members.map((member) => {
+        const isSelected = tempSelectedMembers.includes(member.id);
+        return (
+          <div
+            key={member.id}
+            className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${isSelected ? "bg-gray-100" : ""}`}
+            onClick={() => {
+              setTempSelectedMembers((prevSelected) =>
+                isSelected
+                  ? prevSelected.filter((id) => id !== member.id)
+                  : [...prevSelected, member.id]
+              );
+            }}
+          >
+            {member.image ? (
+              <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full" />
+            ) : (
+              <FaUser className="w-8 h-8 rounded-full text-gray-500" />
+            )}
+            <span className="text-gray-700">{member.fullName}</span>
+            {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}          </div>
+        );
+      })}
+
+      {/* Assign Button */}
+      <div className="p-2 border-t bg-gray-50 flex justify-end">
+        <button
+          onClick={() => {
+            assignTaskToMembers(selectedTask.id, tempSelectedMembers);
+            setDropdownOpen(false); 
+          }}
+          className="bg-[#639eb0] text-white px-4 py-2 rounded-md hover:bg-[#517f91] transition"
+        >
+          Assign
+        </button>
+      </div>
+    </div>
+  )}
+</div>
+
+{/* Display Assigned Members */}
+<div className="mt-4">
+  <h4 className="text-lg font-semibold text-gray-900">Assigned Members:</h4>
+  <div className="flex flex-wrap gap-2">
+    {selectedTask.assigneeuser && selectedTask.assigneeuser.length > 0 ? (
+      selectedTask.assigneeuser.map((member) => (
+        <div key={member.userId} className="flex items-center bg-gray-100 p-2 rounded-lg">
+          {member.image ? (
+            <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full mr-2" />
+          ) : (
+            <FaUser className="w-8 h-8 rounded-full mr-2 text-gray-500" />
+          )}
+          <span>{member.fullName}</span>
+        </div>
+      ))
+    ) : (
+      <p className="text-gray-500">No members assigned</p>
+    )}
+  </div>
+</div>
+
+
+</div>
 
               {/* Footer */}
               <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
@@ -1046,12 +1148,33 @@ export default function Board() {
                   Cancel
                 </button>
                 <button
-                  type="button"
-                  className={`${style.save_btn}`}
-                  onClick={() => editTask(selectedTask.id, selectedTask)}
-                >
-                  Save Changes
-                </button>
+  type="button"
+  className={`${style.save_btn}`}
+  onClick={async () => {
+    const updatedTask = { 
+      ...selectedTask, 
+      assigneeuser: members.filter(m => tempSelectedMembers.includes(m.id))
+    };
+
+    await editTask(selectedTask.id, updatedTask);
+
+    setSections(prevSections =>
+      prevSections.map(section => ({
+        ...section,
+        tasks: section.tasks.map(task =>
+          task.id === selectedTask.id ? updatedTask : task
+        )
+      }))
+    );
+
+    setSelectedTask(updatedTask); 
+
+    setShowModal(false);
+  }}
+>
+  Save Changes
+</button>
+
               </div>
             </div>
           </div>
