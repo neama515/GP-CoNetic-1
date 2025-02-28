@@ -461,42 +461,66 @@ export default function Teams() {
                       <h3 className="w-fit py-1">{ob.name}</h3>
                     </div>
                   </div>
-                  <Dropdown
-                    label=""
-                    dismissOnClick={false}
-                    renderTrigger={() => (
-                      <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer "></i>
-                    )}
-                  >
-                    <Dropdown.Item
-                      onClick={() => {
-                        setOpenModal2(true),
-                          fetchMembers(),
-                          setSelectedTeamId(ob.id);
-                      }}
+                  {name == createdBy ? (
+                    <Dropdown
+                      label=""
+                      dismissOnClick={false}
+                      renderTrigger={() => (
+                        <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer "></i>
+                      )}
                     >
-                      {" "}
-                      <i class="fa-solid fa-plus  self-center cursor-pointer px-1"></i>
-                      Add Members
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      onClick={() => {
-                        getMembers(projectId, ob.id),
-                          setOpenModal3(true),
-                          setSelectedTeamId(ob.id);
-                      }}
+                      <Dropdown.Item
+                        onClick={() => {
+                          setOpenModal2(true),
+                            fetchMembers(),
+                            setSelectedTeamId(ob.id);
+                        }}
+                      >
+                        {" "}
+                        <i class="fa-solid fa-plus  self-center cursor-pointer px-1"></i>
+                        Add Members
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onClick={() => {
+                          getMembers(projectId, ob.id),
+                            setOpenModal3(true),
+                            setSelectedTeamId(ob.id);
+                        }}
+                      >
+                        <i class="fa-solid fa-users cursor-pointer px-1"></i>
+                        Members of Team
+                      </Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleEditClick(ob)}>
+                        <i className="fa-solid fa-pen px-1"></i>Rename
+                      </Dropdown.Item>
+                      <Dropdown.Item onClick={() => deleteTeam(ob.name)}>
+                        <i className="fa-solid fa-trash text-red-600 cursor-pointer px-1"></i>{" "}
+                        Delete
+                      </Dropdown.Item>
+                    </Dropdown>
+                  ) : (
+                    <Dropdown
+                      label=""
+                      dismissOnClick={false}
+                      renderTrigger={() => (
+                        <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer "></i>
+                      )}
                     >
-                      <i class="fa-solid fa-users cursor-pointer px-1"></i>
-                      Members of Team
-                    </Dropdown.Item>
-                    <Dropdown.Item onClick={() => handleEditClick(ob)}>
-                      <i className="fa-solid fa-pen px-1"></i>Rename
-                    </Dropdown.Item>
-                    <Dropdown.Item onClick={() => deleteTeam(ob.name)}>
-                      <i className="fa-solid fa-trash text-red-600 cursor-pointer px-1"></i>{" "}
-                      Delete
-                    </Dropdown.Item>
-                  </Dropdown>
+                      
+                      <Dropdown.Item
+                        onClick={() => {
+                          getMembers(projectId, ob.id),
+                            setOpenModal3(true),
+                            setSelectedTeamId(ob.id);
+                        }}
+                      >
+                        <i class="fa-solid fa-users cursor-pointer px-1"></i>
+                        Members of Team
+                      </Dropdown.Item>
+                      
+                    </Dropdown>
+                  )}
+
                   <ul className="flex ">
                     <li className="px-1">
                       <i className="fa-regular fa-comment"></i>{" "}

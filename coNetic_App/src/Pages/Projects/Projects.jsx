@@ -11,6 +11,7 @@ import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
 
 import { useRef, useState } from "react";
 export default function Projects() {
+  
     const [copiedCode, setCopiedCode] = useState(null);
 
   const name = localStorage.getItem("name");
@@ -22,8 +23,6 @@ export default function Projects() {
     description: "",
   });
   const [searchTerm, setSearchTerm] = useState("");
-  const [results, setResults] = useState([]);
-  const [error, setError] = useState("");
   const [str1, setStr1] = useState("");
   const [flag, setFlag] = useState(false);
   const [obj, setObj] = useState("");
@@ -45,6 +44,10 @@ console.log('====================================');
     createdBy: "",
     id: "",
   });
+    if (obj.length > 0) {
+      localStorage.setItem("proj1", obj[0]?.name||"Create your first project");
+      if (obj.length > 1) localStorage.setItem("proj2", obj[1].name||"Create Your second project");
+    }
 const handleCopyCode = (code) => {
   navigator.clipboard
     .writeText(code)
@@ -97,6 +100,17 @@ const handleCopyCode = (code) => {
         }
       });
     setOpenModal(false);
+     if (obj.length > 0) {
+       localStorage.setItem(
+         "proj1",
+         obj[0]?.name || "Create your first project"
+       );
+       if (obj.length > 1)
+         localStorage.setItem(
+           "proj2",
+           obj[1].name || "Create Your second project"
+         );
+     }
   }
   async function getProjects() {
     axios
@@ -118,8 +132,15 @@ const handleCopyCode = (code) => {
         console.log(res);
       });
      if (obj.length > 0) {
-       localStorage.setItem("proj1", obj[0].name);
-       if (obj.length > 1) localStorage.setItem("proj2", obj[1].name);
+       localStorage.setItem(
+         "proj1",
+         obj[0]?.name || "Create your first project"
+       );
+       if (obj.length > 1)
+         localStorage.setItem(
+           "proj2",
+           obj[1].name || "Create Your second project"
+         );
      }
   }
   async function getProjectById(id) {
@@ -143,6 +164,14 @@ const handleCopyCode = (code) => {
         alert(err.response?.data || err);
       });
     setOpenModal2(false);
+   if (obj.length > 0) {
+     localStorage.setItem("proj1", obj[0]?.name || "Create your first project");
+     if (obj.length > 1)
+       localStorage.setItem(
+         "proj2",
+         obj[1].name || "Create Your second project"
+       );
+   }
   }
   async function getProjectCode(id) {
     handleCopyCode(id);
@@ -163,7 +192,11 @@ const handleCopyCode = (code) => {
           console.error("Validation Errors:", err.response.data.errors);
         }
       });
-
+ if (obj.length > 0) {
+   localStorage.setItem("proj1", obj[0]?.name || "Create your first project");
+   if (obj.length > 1)
+     localStorage.setItem("proj2", obj[1].name || "Create Your second project");
+ }
   }
 
   function deleteProject(projectId) {
@@ -180,6 +213,17 @@ const handleCopyCode = (code) => {
       .catch((err) => {
         console.error("Error deleting project:", err.response?.data || err);
       });
+      if (obj.length > 0) {
+        localStorage.setItem(
+          "proj1",
+          obj[0]?.name || "Create your first project"
+        );
+        if (obj.length > 1)
+          localStorage.setItem(
+            "proj2",
+            obj[1].name || "Create Your second project"
+          );
+      }
   }
   function leaveProject(projectId) {
     axios
@@ -195,6 +239,17 @@ const handleCopyCode = (code) => {
       .catch((err) => {
         console.error("Error deleting project:", err.response?.data || err);
       });
+      if (obj.length > 0) {
+        localStorage.setItem(
+          "proj1",
+          obj[0]?.name || "Create your first project"
+        );
+        if (obj.length > 1)
+          localStorage.setItem(
+            "proj2",
+            obj[1].name || "Create Your second project"
+          );
+      }
   }
   function updateProject(updatedData) {
     updatedData.id = selectedProject.id;
@@ -220,6 +275,17 @@ const handleCopyCode = (code) => {
           console.error("Validation Errors:", err.response.data.errors);
         }
       });
+     if (obj.length > 0) {
+       localStorage.setItem(
+         "proj1",
+         obj[0]?.name || "Create your first project"
+       );
+       if (obj.length > 1)
+         localStorage.setItem(
+           "proj2",
+           obj[1].name || "Create Your second project"
+         );
+     }
   }
   function searchProjects(searchTerm) {
     const encodedSearchTerm = encodeURIComponent(searchTerm);
@@ -243,6 +309,17 @@ const handleCopyCode = (code) => {
         }
         alert(err.response?.data || err);
       });
+        if (obj.length > 0) {
+          localStorage.setItem(
+            "proj1",
+            obj[0]?.name || "Create your first project"
+          );
+          if (obj.length > 1)
+            localStorage.setItem(
+              "proj2",
+              obj[1].name || "Create Your second project"
+            );
+        }
   }
   function handleSearchChange(event) {
     const value = event.target.value;
@@ -274,6 +351,17 @@ const handleCopyCode = (code) => {
   
   useEffect(() => {
     getProjects();
+      if (obj.length > 0) {
+        localStorage.setItem(
+          "proj1",
+          obj[0]?.name || "Create your first project"
+        );
+        if (obj.length > 1)
+          localStorage.setItem(
+            "proj2",
+            obj[1]?.name || "Create Your second project"
+          );
+      }
   }, []);
 
   return (
@@ -436,7 +524,33 @@ const handleCopyCode = (code) => {
                         Created By {ob.createdBy}
                       </span>
                     </div>
-                    
+                    <Dropdown
+                      label=""
+                      dismissOnClick={false}
+                      renderTrigger={() => (
+                        <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer"></i>
+                      )}
+                    >
+                      <Dropdown.Item
+                        onClick={() => {
+                          getProjectCode(ob.id);
+                        }}
+                      >
+                        Get Code
+                      </Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleEditClick(ob)}>
+                        Edit
+                      </Dropdown.Item>
+                      {ob.createdBy == name ? (
+                        <Dropdown.Item onClick={() => deleteProject(ob.id)}>
+                          Delete
+                        </Dropdown.Item>
+                      ) : (
+                        <Dropdown.Item onClick={() => leaveProject(ob.id)}>
+                          Leave
+                        </Dropdown.Item>
+                      )}
+                    </Dropdown>
                   </div>
                   <Button
                     onClick={() => goBoard(ob.id, ob.name, ob.createdBy)}

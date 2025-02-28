@@ -27,7 +27,7 @@ const proj2 = localStorage.getItem("proj2");
       <div className="flex">
         {/* Sidebar */}
         <aside
-          className={`fixed top-0 shadow-xl left-0 z-40 w-72 h-full bg-white dark:bg-gray-800 transition-transform duration-300 ${
+          className={`fixed top-0 shadow-xl left-0 z-40 w-78 h-full bg-white dark:bg-gray-800 transition-transform duration-300 ${
             isOpen ? "transform translate-x-0" : "-translate-x-full"
           }`}
           aria-label="Sidebar"
@@ -91,17 +91,33 @@ const proj2 = localStorage.getItem("proj2");
                   View All
                 </Link>
               </div>
-              <ul className="text-black pl-6 py-1">
-                <li className="py-2 flex items-center w-fit">
-                  <div className="w-3 h-3 bg-[#93cee0] rounded-full mx-1"></div>
-                  {proj1}
-                </li>
-                <li className="py-2 flex items-center w-fit">
+              {proj1 ? (
+                <ul className="text-black pl-6 py-1">
+                  <li className="py-2 flex items-center w-fit">
+                    <div className="w-3 h-3 bg-[#93cee0] rounded-full mx-1"></div>
+                    {proj1}
+                  </li>
+                  <li className="py-2 flex items-center w-fit">
+                    {" "}
+                    <div className="w-3 h-3 bg-slate-400 rounded-full mx-1"></div>
+                    {proj2 ? (
+                      proj2
+                    ) : (
+                      <Link to="/projects" className="text-black w-[100%]">
+                        Create your Second project
+                      </Link>
+                    )}
+                  </li>
+                </ul>
+              ) : (
+                <div className="flex items-center">
                   {" "}
-                  <div className="w-3 h-3 bg-slate-400 rounded-full mx-1"></div>
-                  {proj2}
-                </li>
-              </ul>
+                  <div className="w-3 h-3 bg-[#93cee0] rounded-full mx-1"></div>
+                  <Link to="/projects" className="text-black">
+                    Create your first project
+                  </Link>
+                </div>
+              )}
               <hr className="border-gray-300 my-5" />
               <h3 className="text-[#93cee0] pl-3 font-semibold">
                 Recommendations
