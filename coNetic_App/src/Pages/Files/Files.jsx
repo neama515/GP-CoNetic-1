@@ -6,7 +6,7 @@ import { FaUserCircle } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { usercontext } from "../../Components/UserContext/UserContext";
-
+import profile from "../../Images/download.jpg";
 export default function Files() {
   const { projectId } = useParams();
   const [flag, setFlag] = useState(false);
@@ -350,8 +350,8 @@ export default function Files() {
             <tr>
               <th className="px-4 py-2 text-center w-[10%] ">Type</th>
               <th className="px-4 py-2 text-left w-[50%]">Name</th>
-              <th className="px-4 py-2 text-center w-[27%]">Modified</th>
-              <th className="px-4 py-2 text-center w-[13%] ">Modified By</th>
+              <th className="px-4 py-2 text-center w-[25%]">Modified</th>
+              <th className="px-4 py-2 text-center w-[15%] ">Modified By</th>
             </tr>
           </thead>
           <tbody>
@@ -445,7 +445,8 @@ export default function Files() {
                   </td>
                   <td className="px-4 py-2">{ob?.modified}</td>
                   <td className="px-4 py-2 flex justify-center items-center w-full text-center">
-                    <FaUserCircle className="text-gray-400 text-lg text-center mx-1 " />
+                    <img src={ob?.userImage || profile} alt="User Image" className="w-8 h-8 rounded-full mx-1"/>
+
                     <div className="w-fit justify-center">{ob?.modifiedBy}</div>
                   </td>
                 </tr>
@@ -533,8 +534,8 @@ export default function Files() {
                     </div>
                   </td>
                   <td className="px-4 py-2">{ob?.modified}</td>
-                  <td className="px-4 py-2 flex justify-center items-center">
-                    <FaUserCircle className="text-gray-400 text-lg text-center mx-1" />{" "}
+                  <td className="px-4 py-2 flex justify-center items-center ">
+                    <img src={ob?.userImage || profile} alt="User Image" className="w-8 h-8 rounded-full mx-1"/>{" "}
                     {ob?.modifiedBy}
                   </td>
                 </tr>
