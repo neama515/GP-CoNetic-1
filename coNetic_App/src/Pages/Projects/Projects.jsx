@@ -436,33 +436,7 @@ const handleCopyCode = (code) => {
                         Created By {ob.createdBy}
                       </span>
                     </div>
-                    <Dropdown
-                      label=""
-                      dismissOnClick={false}
-                      renderTrigger={() => (
-                        <i className="fa-solid fa-ellipsis absolute top-1 right-3 place-self-stretch cursor-pointer"></i>
-                      )}
-                    >
-                      <Dropdown.Item
-                        onClick={() => {
-                          getProjectCode(ob.id);
-                        }}
-                      >
-                        Get Code
-                      </Dropdown.Item>
-                      <Dropdown.Item onClick={() => handleEditClick(ob)}>
-                        Edit
-                      </Dropdown.Item>
-                      {ob.createdBy == name ? (
-                        <Dropdown.Item onClick={() => deleteProject(ob.id)}>
-                          Delete
-                        </Dropdown.Item>
-                      ) : (
-                        <Dropdown.Item onClick={() => leaveProject(ob.id)}>
-                          Leave
-                        </Dropdown.Item>
-                      )}
-                    </Dropdown>
+                    
                   </div>
                   <Button
                     onClick={() => goBoard(ob.id, ob.name, ob.createdBy)}
