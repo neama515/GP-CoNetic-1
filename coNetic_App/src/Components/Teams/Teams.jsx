@@ -20,7 +20,8 @@ export default function Teams() {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchTermMembers, setSearchTermMembers] = useState("");
   const [searchTermMembers2, setSearchTermMembers2] = useState("");
-
+  const [searchTeamMembers, setSearchTeamMembers] = useState([]);
+  const [searchMembers, setSearchMembers] = useState([]);
   const createdBy = localStorage.getItem("createdBy");
   const name = localStorage.getItem("name");
 
@@ -28,6 +29,8 @@ export default function Teams() {
   const [openModal1, setOpenModal1] = useState(false);
   const [openModal2, setOpenModal2] = useState(false);
   const [openModal3, setOpenModal3] = useState(false);
+  const [flag, setFlag] = useState(false);
+  const [flag1, setFlag1] = useState(false);
 
   const [formDataa, setFormDataa] = useState({
     name: "",
@@ -105,21 +108,29 @@ export default function Teams() {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      
+      if (flag1 == false) {
+        console.log("off");
 
-      if (Array.isArray(response.data.members)) {
-        if (members.length == 0) {
-          setMembers(response.data.members);
+        if (Array.isArray(response.data.members)) {
+          if (members.length == 0) {
+            setMembers(response.data.members);
+          } else {
+            setMembers(
+              (prevMembers) =>
+                Array.isArray(prevMembers)
+                  ? prevMembers.filter((p) => p.id !== response.data.members.id)
+                  : [] // If prevMembers is not an array, reset to empty array
+            );
+          }
         } else {
-          setMembers(
-            (prevMembers) =>
-              Array.isArray(prevMembers)
-                ? prevMembers.filter((p) => p.id !== response.data.members.id)
-                : [] // If prevMembers is not an array, reset to empty array
-          );
+          console.error("Unexpected API response format:", response.data);
+          setMembers([]);
         }
       } else {
-        console.error("Unexpected API response format:", response.data);
-        setMembers([]);
+        console.log("here");
+
+        setMembers(searchMembers);
       }
 
       // setLoading(false);
@@ -172,7 +183,7 @@ export default function Teams() {
         );
 
         setOpenModal1(false);
-        getProjects();
+        getTeams(projectId);
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
@@ -223,7 +234,11 @@ export default function Teams() {
       )
       .then((res) => {
         setToken(token);
-        setTeamMembers(res.data);
+        if (flag == false) {
+          setTeamMembers(res.data);
+        } else {
+          setTeamMembers(searchTeamMembers);
+        }
       })
       .catch((err) => {
         console.error("Error", err.response?.data || err);
@@ -246,8 +261,8 @@ export default function Teams() {
         },
       })
       .then((res) => {
-        setTeamMembers((obj) => obj?.filter((p) => p.id !== memberId));
-
+        setTeamMembers((teamMembers) => teamMembers?.filter((p) => p.id !== memberId));
+        
         getTeams(projectId);
         setOpenModal3(false);
         alert("Member is removed");
@@ -308,8 +323,10 @@ export default function Teams() {
         }
       )
       .then((res) => {
-        setTeamMembers(res.data);
-        getMembers(projectId, selectedTeamId);
+        setSearchTeamMembers(res.data); // Set new values
+        setFlag(true);
+        console.log(res.data);
+          
       })
       .catch((err) => {
         getTeams(projectId);
@@ -322,13 +339,19 @@ export default function Teams() {
       });
   }
 
+  useEffect(() => {
+    console.log("Updated searchTeamMembers:", searchTeamMembers);
+ if (selectedTeamId) {
+   getMembers(projectId, selectedTeamId);
+ } else {
+   console.warn("Skipping getMembers: selectedTeamId is undefined or empty");
+ }  }, [searchTeamMembers]);
+  useEffect(() => {
+    console.log("Updated searchTeamMembers:", searchMembers);
+    fetchMembers(projectId);
+  }, [searchMembers]);
   function searchTeamsMembers(searchTermMembers) {
-    console.log("======================================");
-
-    console.log(members);
-    console.log("=================sssssssssssssss===================");
-    console.log(searchTermMembers);
-    console.log("====================================");
+    
     const encodedSearchTermm = encodeURIComponent(searchTermMembers);
 
     axios
@@ -339,10 +362,14 @@ export default function Teams() {
         }
       )
       .then((res) => {
+        console.log("res");
         console.log(res.data);
 
-        setMembers(res.data);
-        fetchMembers(projectId);
+        setSearchMembers(res.data);
+        console.log("memafter");
+        setFlag1(true);
+       
+        
       })
       .catch((err) => {
         getTeams(projectId);
@@ -548,7 +575,7 @@ export default function Teams() {
             onChange={handleSearchChangeMembers}
           />
           {Array.isArray(members) && members.length > 0 ? (
-            members?.map((member) => {
+            members?.map((member, index) => {
               if (members.length == 1 && member.fullName === createdBy) {
                 return (
                   <div className="text-center" key={member.id}>
@@ -563,7 +590,7 @@ export default function Teams() {
 
               return (
                 <div
-                  key={member.id}
+                  key={`${member.id}-${index}`}
                   className="flex items-center justify-between p-2 my-2 bg-gray-100 rounded-lg shadow-sm"
                 >
                   <div className="flex items-center space-x-4">
@@ -580,6 +607,12 @@ export default function Teams() {
                   <i
                     onClick={() => {
                       addMembers(member.id, selectedTeamId);
+                      setMembers(
+                        (members) =>
+                          Array.isArray(members)
+                            ? members.filter((p) => p.id !== member.id) // Remove the clicked member by id
+                            : [] // If prevMembers is not an array, reset to empty array
+                      );
                     }}
                     class="fa-solid fa-plus p-2 self-center cursor-pointer"
                   ></i>
@@ -605,7 +638,7 @@ export default function Teams() {
           />
           {Array.isArray(teamMembers) && teamMembers.length > 0 ? (
             teamMembers?.map((member) => {
-              if (teamMembers.length === 1) {
+              if (teamMembers.length == 1 && member.fullName === createdBy) {
                 return (
                   <div className="text-center" key={member.id}>
                     There is no members
