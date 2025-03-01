@@ -22,19 +22,22 @@ export default function Board() {
   const [showAddSubTaskInput, setShowAddSubTaskInput] = useState(false);
   const [newSubTaskName, setNewSubTaskName] = useState("");
   const [editingSubTaskId, setEditingSubTaskId] = useState(null);
-  const [updatedSubTaskName, setUpdatedSubTaskName] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(null);
   const [taskDropdownOpen, setTaskDropdownOpen] = useState(null);
   const [newSectionName, setNewSectionName] = useState(""); 
   const [showAddSectionModal, setShowAddSectionModal] = useState(false); 
   const [members, setMembers] = useState([]);
   const [tempSelectedMembers, setTempSelectedMembers] = useState([]);
+  const [showSubTaskModal, setShowSubTaskModal] = useState(false);
+  const [selectedSubTask, setSelectedSubTask] = useState(null);
+ 
+ 
 
   useEffect(() => {
     fetchSections();
     fetchMembers();
   }, [projectId]);
-
+  
   // Fetch all sections
   async function fetchSections() {
     try {
@@ -86,8 +89,6 @@ export default function Board() {
     await updateTaskSection(movedTask.id, destinationSection.id, isTaskCompleted);
   };
   
-  
-
   // Toggle dropdown for sections
   const toggleDropdown = (sectionId) => {
     setDropdownOpen(dropdownOpen === sectionId ? null : sectionId);
@@ -272,7 +273,7 @@ export default function Board() {
         )
       );
   
-      // ✅ Reset input fields
+      //  Reset input fields
       setNewTasks((prevTasks) => ({ ...prevTasks, [sectionId]: "" }));
       setShowAddTaskInput((prev) => ({ ...prev, [sectionId]: false }));
   
@@ -296,8 +297,6 @@ export default function Board() {
   
     await editTask(updatedTask.id, updatedTask);
   };
-  
-  
 
   // Task edit
   async function editTask(taskId, updatedTaskData) {
@@ -311,7 +310,7 @@ export default function Board() {
     try {
       const token = localStorage.getItem("token");
   
-      // ✅ Ensure `assigneeUsers` is correctly set before sending the request
+      //  Ensure `assigneeUsers` is correctly set before sending the request
       const formattedAssignees = updatedTaskData.assigneeUsers?.map(user => ({
         userId: user.userId || user.id, 
         image: user.image || ""
@@ -325,7 +324,7 @@ export default function Board() {
         dueDate: updatedTaskData.dueDate,
         isCompleted: updatedTaskData.isCompleted,
         subTasks: updatedTaskData.subTasks || [],
-        assigneeUsers: formattedAssignees, // ✅ Ensure this is always included
+        assigneeUsers: formattedAssignees, //  Ensure this is always included
       };
   
       console.log("Final API Payload:", formattedTaskData); // Debugging
@@ -353,7 +352,7 @@ export default function Board() {
     }
   }
   
-  
+  // Assign task to members
   const assignTaskToMembers = async (taskId, memberIds) => {
     try {
       const token = localStorage.getItem("token");
@@ -373,7 +372,7 @@ export default function Board() {
         };
       });
   
-      console.log("Updated Assigned Members:", updatedAssignees); // 🔹 Log assigned members before API call
+      console.log("Updated Assigned Members:", updatedAssignees); //  Log assigned members before API call
   
       const updatedTaskData = {
         ...task,
@@ -383,7 +382,7 @@ export default function Board() {
       await editTask(taskId, updatedTaskData);
       setSelectedTask(updatedTaskData);
   
-      console.log("Final Task Data After Assigning Members:", updatedTaskData); // 🔹 Log final task data
+      console.log("Final Task Data After Assigning Members:", updatedTaskData); // Log final task data
   
     } catch (err) {
       console.error("Error assigning task:", err.response?.data || err.message);
@@ -442,8 +441,6 @@ export default function Board() {
    
     const task = await fetchTaskById(taskId);
     if (task) {
-
-    
       const updatedAssignees = task.assigneeUsers.map((user) => {
         const foundMember = members.find((m) => m.id === user.userId);
         
@@ -456,7 +453,7 @@ export default function Board() {
       
         return {
           ...user,
-          fullName: foundMember ? foundMember.fullName : "Unknown User",
+          fullName: foundMember ? foundMember.fullName : user.fullName || "Unknown User",
           image: imageUrl  // Use the constructed image URL
         };
       });
@@ -470,11 +467,10 @@ export default function Board() {
       });
   
       console.log("Updated Assigned Members:", updatedAssignees);
+      setTempSelectedMembers(updatedAssignees.map(m => m.userId));
       setShowModal(true);
     }
   };
-  
-  
 
   // Add a new subtask
   const handleAddSubTask = async () => {
@@ -572,8 +568,6 @@ export default function Board() {
       toast.alert("Failed to delete subtask. Please try again.");
     }
   };
-
-  
 
   // Mark task as completed and move it to the "Done" section
   const markTaskAsCompleted = async (taskId) => {
@@ -693,8 +687,6 @@ export default function Board() {
     }
   };
   
-
-
   const updateTaskSection = async (taskId, newSectionId, isTaskCompleted) => {
     try {
       const token = localStorage.getItem("token");
@@ -718,8 +710,7 @@ export default function Board() {
     }
   };
   
-
-  // Fetch members of the project
+ // Fetch members of the project
   async function fetchMembers() {
     try {
       const token = localStorage.getItem("token");
@@ -734,6 +725,12 @@ export default function Board() {
     }
   }
 
+  //handle subtask click
+  const handleEditSubTaskClick = (subTask) => {
+    setSelectedSubTask(subTask); 
+    setShowSubTaskModal(true); 
+  };
+  
   return (
     <>
       <BoardNav />
@@ -805,71 +802,118 @@ export default function Board() {
                       </div>
                     </div>
 
-                    {section.tasks.map((task, index) => (
-                      <Draggable key={task.id} draggableId={task.id} index={index}>
-                        {(provided) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            className={style.taskCard}
-                            onClick={() => handleTaskClick(task.id)}
-                          >
-                            <div className="flex justify-between items-center">
-                              <div className="flex items-center gap-2">
-                                <CheckCircleIcon
-                                  className={`w-6 h-6 cursor-pointer ${
-                                    section.name.toLowerCase() === "done" ? "text-[#639eb0]" : "text-[#87C2D4]/80"
-                                  }`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    markTaskAsCompleted(task.id);
-                                  }}
-                                />
-                                <p>{task.name}</p>
-                              </div>
-                              
-                              <div className="relative">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    toggleTaskDropdown(task.id);
-                                  }}
-                                  className="p-2 hover:bg-gray-200 rounded"
-                                >
-                                  <FaEllipsisH className="w-4 h-4 text-gray-500" /> 
-                                </button>
-                                
-                                {taskDropdownOpen === task.id && (
-                                  <div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-                                    <button
-                                      className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleTaskClick(task.id); 
-                                        closeDropdowns();
-                                      }}
-                                    >
-                                      Edit
-                                    </button>
-                                    <button
-                                      className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleDeleteTask(task.id);
-                                        closeDropdowns();
-                                      }}
-                                    >
-                                      Delete
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
+{section.tasks.map((task, index) => (
+  <Draggable key={task.id} draggableId={task.id} index={index}>
+    {(provided) => (
+      <div
+        ref={provided.innerRef}
+        {...provided.draggableProps}
+        {...provided.dragHandleProps}
+        className={style.taskCard}
+        onClick={() => handleTaskClick(task.id)}
+      >
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <CheckCircleIcon
+              className={`w-6 h-6 cursor-pointer ${
+                section.name.toLowerCase() === "done" ? "text-[#639eb0]" : "text-[#87C2D4]/80"
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                markTaskAsCompleted(task.id);
+              }}
+            />
+            <p>{task.name}</p>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            {task.assigneeUsers && task.assigneeUsers.length > 0 ? (
+              <>
+                {task.assigneeUsers.slice(0, 3).map((member, index) => {
+                  const foundMember = members.find((m) => m.id === member.userId);
+                  const imageUrl = member.image && typeof member.image === "string" && member.image.startsWith("http")
+                    ? member.image
+                    : member.image
+                      ? `http://localhost:5017/${member.image.replace("\\", "/")}`
+                      : person;
+
+                  return (
+                    <div key={member.userId} className="relative group">
+                      <img
+                        src={imageUrl}
+                        alt={member.fullName || "User"}
+                        className="w-6 h-6 rounded-full border-2 border-gray-300 shadow-sm transition-transform duration-200 transform hover:scale-110 -ml-2 first:ml-0"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = person;
+                        }}
+                      />
+                      <span className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                        {foundMember ? foundMember.fullName : "User"}
+                      </span>
+                    </div>
+                  );
+                })}
+                {task.assigneeUsers.length > 3 && (
+                  <div className="w-6 h-6 flex items-center justify-center bg-gray-300 text-gray-700 text-xs font-semibold rounded-full border-2 border-gray-300 shadow-sm">
+                    +{task.assigneeUsers.length - 3}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="relative group flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 border-2 border-gray-200 shadow-sm">
+                <FaUser className="w-3 h-3 text-gray-500" />
+                <span className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                  No Assigned User
+                </span>
+              </div>
+            )}
+
+            <div className="relative">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleTaskDropdown(task.id);
+                }}
+                className="p-2 hover:bg-gray-200 rounded"
+              >
+                <FaEllipsisH className="w-3 h-3 text-gray-500" />
+              </button>
+
+              {taskDropdownOpen === task.id && (
+                <div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                  <button
+                    className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleTaskClick(task.id);
+                      closeDropdowns();
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteTask(task.id);
+                      closeDropdowns();
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+  </Draggable>
+))}
+
+
+
 
                     {provided.placeholder}
 
@@ -920,6 +964,7 @@ export default function Board() {
         </div>
       </DragDropContext>
 
+       {/* Add new section Modal */}
       {showAddSectionModal && (
         <div
           id="add-section-modal"
@@ -992,7 +1037,8 @@ export default function Board() {
           </div>
         </div>
       )}
-
+      
+       {/* Task Modal */}
       {showModal && selectedTask && (
         <div
           id="default-modal"
@@ -1061,7 +1107,7 @@ export default function Board() {
                   <input
                     type="date"
                     className={`${style.inputField_subTask}`}
-                    value={selectedTask.startDate}
+                    value={selectedTask.startDate  || ""}
                     onChange={(e) =>
                       setSelectedTask({ ...selectedTask, startDate: e.target.value })
                     }
@@ -1073,64 +1119,77 @@ export default function Board() {
                   <input
                     type="date"
                     className={`${style.inputField_subTask}`}
-                    value={selectedTask.dueDate}
+                    value={selectedTask.dueDate || ""}
                     onChange={(e) =>
                       setSelectedTask({ ...selectedTask, dueDate: e.target.value })
                     }
                   />
                 </label>
+               
+
+
+
 
                 <div className="mt-4">
                   <h4 className="text-lg font-semibold text-gray-900">Subtasks:</h4>
-                  {selectedTask.subTasks && selectedTask.subTasks.map((subTask, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 bg-gray-100 rounded-md mt-2">
-                      {editingSubTaskId === subTask.id ? (
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            className={style.inputField_pass}
-                            value={updatedSubTaskName}
-                            onChange={(e) => setUpdatedSubTaskName(e.target.value)}
-                            autoFocus
-                          />
-                          <button
-                            className="text-sm text-[#639eb0] font-semibold"
-                            onClick={() => {
-                              editSubTask(subTask.id, { name: updatedSubTaskName });
-                              setEditingSubTaskId(null);
-                            }}
-                          >
-                            OK
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <span>{subTask.name}</span>
-                          <div>
-                            <button
-                              className="text-sm text-[#639eb0] mr-2"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingSubTaskId(subTask.id);
-                                setUpdatedSubTaskName(subTask.name);
-                              }}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              className="text-red-500 text-sm hover:text-red-700"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteSubTask(subTask.id);
-                              }}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
+                 
+                 {selectedTask.subTasks && selectedTask.subTasks.map((subTask, index) => (
+  <div
+    key={index}
+    className="flex items-center justify-between p-2 bg-gray-100 rounded-md mt-2 cursor-pointer"
+    onClick={() => handleEditSubTaskClick(subTask)} 
+  >
+    <div className="flex items-center gap-2">
+      <span>{subTask.name}</span>
+      {subTask.assigneeUsers && subTask.assigneeUsers.length > 0 && (
+        <div className="flex items-center">
+          {subTask.assigneeUsers.slice(0, 3).map((member, idx) => {
+            const imageUrl = member.image && typeof member.image === "string" && member.image.startsWith("http")
+              ? member.image
+              : member.image
+                ? `http://localhost:5017/${member.image.replace("\\", "/")}`
+                : person;
+
+            return (
+              <img
+                key={idx}
+                src={imageUrl}
+                alt="Assignee"
+                className="w-6 h-6 rounded-full border-2 border-white -ml-2 first:ml-0"
+                onError={(e) => { e.target.onerror = null; e.target.src = person; }}
+              />
+            );
+          })}
+          {subTask.assigneeUsers.length > 3 && (
+            <div className="w-6 h-6 flex items-center justify-center bg-gray-300 text-gray-700 text-xs font-semibold rounded-full border-2 border-gray-300 shadow-sm">
+              +{subTask.assigneeUsers.length - 3}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+    <div>
+      <button
+        className="text-sm text-[#639eb0] mr-2"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleEditSubTaskClick(subTask); 
+        }}
+      >
+        Edit
+      </button>
+      <button
+        className="text-red-500 text-sm hover:text-red-700"
+        onClick={(e) => {
+          e.stopPropagation();
+          deleteSubTask(subTask.id);
+        }}
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+                 ))}
                 </div>
 
                 <button
@@ -1196,7 +1255,14 @@ export default function Board() {
               <FaUser className="w-8 h-8 rounded-full text-gray-500" />
             )}
             <span className="text-gray-700">{member.fullName}</span>
-            {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}          </div>
+            {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}  
+            {/* <button
+                onClick={() => deleteMember(member.id)}
+                className="text-red-500 hover:text-red-700 transition-colors"
+              >
+                <FaTrash className="w-4 h-4" />
+              </button>  */}
+                   </div>
         );
       })}
 
@@ -1264,10 +1330,6 @@ export default function Board() {
   </div>
 </div>
 
-
-
-
-
 </div>
 
               {/* Footer */}
@@ -1287,7 +1349,7 @@ export default function Board() {
       ...selectedTask,
       startDate: new Date(selectedTask.startDate).toISOString().split("T")[0],
       dueDate: new Date(selectedTask.dueDate).toISOString().split("T")[0],
-      assigneeUsers: members.filter((m) => tempSelectedMembers.includes(m.id)), // ✅ Correctly store assigned members
+      assigneeUsers: members.filter((m) => tempSelectedMembers.includes(m.id)), // Correctly store assigned members
     };
 
     await editTask(selectedTask.id, updatedTask);
@@ -1315,6 +1377,203 @@ export default function Board() {
           </div>
         </div>
       )}
+
+      {/* subTask Modal */}
+      {showSubTaskModal && selectedSubTask && (
+        <div
+          id="subtask-modal"
+          tabIndex="-1"
+          aria-hidden="true"
+          className="overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 flex justify-center items-center w-full h-full bg-black bg-opacity-50"
+        >
+          <div className="relative p-4 w-full max-w-2xl max-h-full">
+            <div className="relative bg-white rounded-lg shadow-sm">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 border-b rounded-t">
+                <h3 className="text-xl font-semibold text-gray-900">Edit Subtask</h3>
+                <button
+                  type="button"
+                  className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center"
+                  onClick={() => setShowSubTaskModal(false)}
+                >
+                  <svg
+                    className="w-3 h-3"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 14 14"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                    />
+                  </svg>
+                  <span className="sr-only">Close modal</span>
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-4">
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Subtask Name:</span>
+                  <input
+                    type="text"
+                    className={`${style.inputField_subTask}`}
+                    value={selectedSubTask.name}
+                    onChange={(e) =>
+                      setSelectedSubTask({ ...selectedSubTask, name: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-gray-700 font-semibold">Description:</span>
+                  <textarea
+                    className={`${style.inputField_subTask}`}
+                    rows="3"
+                    value={selectedSubTask.description || ""}
+                    onChange={(e) =>
+                      setSelectedSubTask({ ...selectedSubTask, description: e.target.value })
+                    }
+                  />
+                </label>
+
+                {/* Display Available Members */}
+                <div className="mt-4 relative">
+                  <h4 className="text-lg font-semibold text-gray-900">Available Members:</h4>
+                  <button
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="w-full bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-left flex justify-between items-center"
+                  >
+                    Select Members
+                    <span>{dropdownOpen ? "▲" : "▼"}</span>
+                  </button>
+
+                  {dropdownOpen && (
+                    <div className="absolute w-full bg-white border border-gray-300 mt-1 rounded-md shadow-lg max-h-40 overflow-y-auto z-10">
+                      {members.map((member) => {
+                        const isSelected = selectedSubTask.assigneeUsers?.some(
+                          (m) => m.userId === member.id
+                        );
+                        return (
+                          <div
+                            key={member.id}
+                            className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${isSelected ? "bg-gray-100" : ""}`}
+                            onClick={() => {
+                              const updatedAssignees = isSelected
+                                ? selectedSubTask.assigneeUsers.filter((m) => m.userId !== member.id)
+                                : [
+                                    ...(selectedSubTask.assigneeUsers || []),
+                                    {
+                                      userId: member.id,
+                                      image: member.image,
+                                    },
+                                  ];
+                              setSelectedSubTask({
+                                ...selectedSubTask,
+                                assigneeUsers: updatedAssignees,
+                              });
+                            }}
+                          >
+                            {member.image ? (
+                              <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full" />
+                            ) : (
+                              <FaUser className="w-8 h-8 rounded-full text-gray-500" />
+                            )}
+                            <span className="text-gray-700">{member.fullName}</span>
+                            {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}
+                          </div>
+                        );
+                      })}
+
+                      {/* Assign Button */}
+                      <div className="p-2 border-t bg-gray-50 flex justify-end">
+                        <button
+                          onClick={() => {
+                            setDropdownOpen(false);
+                          }}
+                          className="bg-[#639eb0] text-white px-4 py-2 rounded-md hover:bg-[#517f91] transition"
+                        >
+                          Assign
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Display Assigned Members */}
+                <div className="mt-4">
+  <h4 className="text-lg font-semibold text-gray-900">Assigned Members:</h4>
+  <div className="flex flex-wrap gap-2">
+    {selectedSubTask.assigneeUsers && selectedSubTask.assigneeUsers.length > 0 ? (
+      <>
+        {selectedSubTask.assigneeUsers.slice(0, 3).map((member, index) => {
+          const foundMember = members.find((m) => m.id === member.userId);
+          const imageUrl =
+            member.image && typeof member.image === "string" && member.image.startsWith("http")
+              ? member.image
+              : member.image
+                ? `http://localhost:5017/${member.image.replace("\\", "/")}`
+                : person;
+
+          return (
+            <div key={index} className="flex items-center bg-gray-100 p-2 rounded-lg">
+              <img
+                src={imageUrl}
+                alt="Assignee"
+                className="w-8 h-8 rounded-full mr-2"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = person;
+                }}
+              />
+              <span>{foundMember ? foundMember.fullName : "Unknown User"}</span>
+            </div>
+          );
+        })}
+
+        {selectedSubTask.assigneeUsers.length > 3 && (
+          <div className="w-8 h-8 flex items-center justify-center bg-gray-300 text-xs font-bold text-white rounded-full border">
+            +{selectedSubTask.assigneeUsers.length - 3}
+          </div>
+        )}
+      </>
+    ) : (
+      <p className="text-gray-500">No members assigned</p>
+    )}
+  </div>
+</div>
+
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-end p-4 border-t border-gray-200 rounded-b">
+                <button
+                  type="button"
+                  className="text-gray-500 bg-gray-200 hover:bg-gray-300 rounded-lg px-4 py-2 mr-2"
+                  onClick={() => setShowSubTaskModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={`${style.save_btn}`}
+                  onClick={async () => {
+                    await editSubTask(selectedSubTask.id, selectedSubTask);
+                    setShowSubTaskModal(false);
+                  }}
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
+
 }
