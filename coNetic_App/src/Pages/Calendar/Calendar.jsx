@@ -13,7 +13,7 @@ export default function Calendar() {
   const { setToken } = useContext(usercontext);
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
-  const { id } = useParams(); // Get task ID from URL params
+  const { id } = useParams(); 
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export default function Calendar() {
   const [hoveredEvent, setHoveredEvent] = useState(null);
 
   useEffect(() => {
-    console.log("Task ID from URL:", id); // Debugging
+    console.log("Task ID from URL:", id); 
     if (id) {
       fetchTasks();
     }
@@ -53,7 +53,7 @@ export default function Calendar() {
   
       console.log("API Response:", response.data);
   
-      // Check if the API response is an array
+      
       if (!Array.isArray(response.data)) {
         throw new Error("Unexpected API response format");
       }
@@ -63,9 +63,10 @@ export default function Calendar() {
         title: task.name,
         start: task.startDate ? new Date(task.startDate).toISOString() : null,
         end: task.dueDate ? new Date(task.dueDate).toISOString() : null,
-        allDay: false, // Ensures it shows as a full block
+        allDay: false, 
         backgroundColor: "#87C2D4", 
-        textColor: "#ffffff", // White text for visibility
+        borderColor: "#87C2D4", 
+        textColor: "#ffffff", 
         extendedProps: {
           description: task.description || "",
           type: task.type || "",
@@ -150,14 +151,14 @@ export default function Calendar() {
   eventMouseEnter={handleMouseEnter}
   eventMouseLeave={handleMouseLeave}
   views={{
-    dayGridMonth: { eventTimeFormat: {} }, // No time in month view
-    timeGridWeek: { eventTimeFormat: {} }, // No time in week view
-    timeGridDay: { eventTimeFormat: {} } // No time in day view
+    dayGridMonth: { eventTimeFormat: {} },
+    timeGridWeek: { eventTimeFormat: {} }, 
+    timeGridDay: { eventTimeFormat: {} } 
   }}
   eventContent={renderEventContent} 
 />
 
-            {hoveredEvent && (
+  {hoveredEvent && (
   <div
     className="absolute z-50 bg-gray-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg transition-opacity duration-200"
     style={{

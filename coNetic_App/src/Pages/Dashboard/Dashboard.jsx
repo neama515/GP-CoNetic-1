@@ -35,6 +35,7 @@ export default function Dashboard() {
   const fetchDashboardData = async (id) => {
     try {
       const response = await axios.get(`http://localhost:5017/api/DashBoard/Overview?ProjectId=${id}`);
+      console.log(response.data);  
       setDashboardData(response.data);
       setLoading(false);
     } catch (err) {
@@ -42,61 +43,88 @@ export default function Dashboard() {
       setLoading(false);
     }
   };
+  
+const fetchAssigneesData = async (id) => {
+  try {
+    const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`);
+    
 
-  const fetchAssigneesData = async (id) => {
-    try {
-      const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`);
-      setLoading(false);
-    } catch (err) {
-      setError("Failed to load assignees data.");
-      setLoading(false);
-    }
-  };
+    const groupedAssignees = response.data.reduce((acc, assignee) => {
+      const { name, completeTasks, inCompleteTasks } = assignee;
+
+      
+      if (acc[name]) {
+        acc[name].completeTasks += completeTasks;
+        acc[name].inCompleteTasks += inCompleteTasks;
+      } else {
+        acc[name] = { name, completeTasks, inCompleteTasks };
+      }
+
+      return acc;
+    }, {});
+
+
+    const uniqueAssigneesData = Object.values(groupedAssignees);
+
+    setAssigneesData(uniqueAssigneesData);
+    setLoading(false);
+  } catch (err) {
+    setError("Failed to load assignees data.");
+    setLoading(false);
+  }
+};
+
+  
   
 
   if (loading) return <div className="text-center text-blue-500">Loading dashboard...</div>;
   if (error) return <div className="text-center text-red-500">{error}</div>;
 
-  const { completedTasks, incompleteTasks, overdueTasks, totalTasks } = dashboardData || {};
+  const { completeTasks = 0, inCompleteTasks = 0, overDueTasks = 0, totalTasks = 0 } = dashboardData || {};
 
-  const pieData = {
-    labels: ["Completed Tasks", "Incomplete Tasks"],
-    datasets: [
-      {
-        label: "Number of Tasks",
-        // data: [completedTasks,incompleteTasks ],
-        data: [2,4],
-        backgroundColor: ["rgba(0, 188, 212, 0.5)", "rgba(255, 206, 86,0.5)"],
-        borderColor: ["rgba(0, 188, 212, 1)", "rgba(255, 206, 86, 1)"],
-        borderWidth: 1,
-      },
-    ],
-  };
+console.log(dashboardData); 
 
-  const barData = {
-    labels: ["All", "Completed", "Overdue", "Incomplete"],
-    datasets: [
-      {
-        label: "Number of tasks",
-        // data: [totalTasks, completedTasks , overdueTasks, incompleteTasks],
-        data: [10,4,5,1],
-        backgroundColor: [
-          "rgba(75, 192, 192, 0.5)",
-          "rgba(54, 162, 235, 0.5)",
-          "rgba(255, 99, 132, 0.5)",
-          "rgba(255, 206, 86, 0.5)",
-        ],
-        borderColor: [
-          "rgba(75, 192, 192, 1)",
-          "rgba(54, 162, 235, 1)",
-          "rgba(255, 99, 132, 1)",
-          "rgba(255, 206, 86, 1)",
-        ],
-        borderWidth: 1,
-        barThickness: 50,
-      },
-    ],
-  };
+const pieData = {
+  labels: ["Complete Tasks", "Incomplete Tasks"],
+  datasets: [
+    {
+      label: "Number of Tasks",
+      data: [completeTasks, inCompleteTasks], 
+      backgroundColor: ["rgba(0, 188, 212, 0.5)", "rgba(255, 206, 86,0.5)"],
+      borderColor: ["rgba(0, 188, 212, 1)", "rgba(255, 206, 86, 1)"],
+      borderWidth: 1,
+    },
+  ],
+};
+
+const barData = {
+  labels: ["All", "Completed", "Overdue", "Incomplete"],
+  datasets: [
+    {
+      label: "Number of tasks",
+      data: [
+        totalTasks,
+        completeTasks,
+        overDueTasks,
+        inCompleteTasks,
+      ],
+      backgroundColor: [
+        "rgba(75, 192, 192, 0.5)",
+        "rgba(54, 162, 235, 0.5)",
+        "rgba(255, 99, 132, 0.5)",
+        "rgba(255, 206, 86, 0.5)",
+      ],
+      borderColor: [
+        "rgba(75, 192, 192, 1)",
+        "rgba(54, 162, 235, 1)",
+        "rgba(255, 99, 132, 1)",
+        "rgba(255, 206, 86, 1)",
+      ],
+      borderWidth: 1,
+      barThickness: 50,
+    },
+  ],
+};
 
   const assigneeBarData = {
     labels: assigneesData ? assigneesData.map((assignee) => assignee.name) : [],
@@ -147,17 +175,17 @@ export default function Dashboard() {
             <div className={styles.cards}>
               <div className={styles.card}>
                 <div className={styles.cardTitle}>Completed Tasks</div>
-                <div className={styles.number}>{completedTasks}</div>
+                <div className={styles.number}>{completeTasks}</div>
                 <div className={styles.cardTitle}>Tasks</div>
               </div>
               <div className={styles.card}>
                 <div className={styles.cardTitle}>Incomplete Tasks</div>
-                <div className={styles.number}>{incompleteTasks}</div>
+                <div className={styles.number}>{inCompleteTasks}</div>
                 <div className={styles.cardTitle}>Tasks</div>
               </div>
               <div className={styles.card}>
                 <div className={styles.cardTitle}>Overdue Tasks</div>
-                <div className={styles.number}>{overdueTasks}</div>
+                <div className={styles.number}>{overDueTasks}</div>
                 <div className={styles.cardTitle}>Tasks</div>
               </div>
               <div className={styles.card}>
@@ -176,9 +204,12 @@ export default function Dashboard() {
               </div>
            
 
-            <div className={styles.bar}>
-                <Bar options={chartOptions} data={assigneeBarData}  />
-              </div>
+              {assigneesData.length > 0 && (
+  <div className={styles.bar}>
+    <Bar options={chartOptions} data={assigneeBarData} />
+  </div>
+)}
+
               </div>
           </div>
         </div>

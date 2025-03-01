@@ -29,7 +29,6 @@ import Calendar from "./Pages/Calendar/Calendar";
 import { jwtDecode } from "jwt-decode";
 import Board from "./Pages/Board/Board";
 import Teams from "./Components/Teams/Teams";
-
 import Files from './Pages/Files/Files';
 import BoardNav from './Components/BoardNav/BoardNav';
 import Dashboard from './Pages/Dashboard/Dashboard';

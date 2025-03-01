@@ -7,6 +7,8 @@ import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import { toast } from "react-toastify";
+import person from '../../Images/image.png';  
+
 
 export default function Board() {
   const { projectId } = useParams();
@@ -45,7 +47,7 @@ export default function Board() {
 
       const apiSections = response.data || [];
       setSections(apiSections);
-      console.log("Loaded projects:", apiSections);
+     
     } catch (err) {
       console.error("Error fetching tasks:", err.response?.data || err.message);
     }
@@ -54,39 +56,37 @@ export default function Board() {
   // Drag and Drop Logic
   const onDragEnd = async (result) => {
     const { source, destination } = result;
-
-    if (!destination) {
-      return;
-    }
-
-    if (
-      source.droppableId === destination.droppableId &&
-      source.index === destination.index
-    ) {
-      return;
-    }
-
+    if (!destination) return;
+  
     const sourceSection = sections.find((sec) => sec.id === source.droppableId);
     const destinationSection = sections.find((sec) => sec.id === destination.droppableId);
-
+  
     const [movedTask] = sourceSection.tasks.splice(source.index, 1);
-    destinationSection.tasks.splice(destination.index, 0, { ...movedTask, originalSectionId: destinationSection.id });
+    
 
+    const isTaskCompleted = destinationSection.name.toLowerCase() === "done";
+  
+    movedTask.isCompleted = isTaskCompleted; 
+  
+    destinationSection.tasks.splice(destination.index, 0, movedTask);
+  
     setSections((prevSections) =>
-      prevSections.map((section) => {
-        if (section.id === sourceSection.id) {
-          return { ...section, tasks: sourceSection.tasks };
-        }
-        if (section.id === destinationSection.id) {
-          return { ...section, tasks: destinationSection.tasks };
-        }
-        return section;
-      })
+      prevSections.map((section) =>
+        section.id === sourceSection.id
+          ? { ...section, tasks: sourceSection.tasks }
+          : section.id === destinationSection.id
+          ? { ...section, tasks: destinationSection.tasks }
+          : section
+      )
     );
-
-    // Update the task's section in the database
-    await updateTaskSection(movedTask.id, destinationSection.id);
+  
+    console.log(`Moving Task ${movedTask.id} to section ${destinationSection.name}, isCompleted: ${isTaskCompleted}`);
+  
+ 
+    await updateTaskSection(movedTask.id, destinationSection.id, isTaskCompleted);
   };
+  
+  
 
   // Toggle dropdown for sections
   const toggleDropdown = (sectionId) => {
@@ -216,30 +216,37 @@ export default function Board() {
       alert("Task name is required.");
       return;
     }
-
+  
     const token = localStorage.getItem("token");
     if (!token) {
       console.error("No token found. Please login first.");
       return;
     }
-
+  
     const section = sections.find((sec) => sec.id === sectionId);
     if (!section) {
       console.error("Section not found:", sectionId);
       alert("Section not found!");
       return;
     }
-
+  
+    const today = new Date();
+    const dueDate = new Date(today);
+    dueDate.setDate(dueDate.getDate() + 7); // Set due date a week later
+    const isTaskCompleted = section.name.toLowerCase() === "done";
+  
+    const newTaskData = {
+      sectionId: section.id,
+      name: taskName.trim(),
+      description: "Task description",
+      startDate: new Date().toISOString().split("T")[0],
+      dueDate: new Date().toISOString().split("T")[0],
+      isCompleted: isTaskCompleted, // ✅ Set flag correctly
+    };
+  
+    // console.log("New Task Data Before API Call:", newTaskData); // Now it's safe to log the data
+  
     try {
-      const newTaskData = {
-        sectionId: section.id,
-        name: taskName.trim(),
-        description: "Task description",
-        startDate: new Date().toISOString().split("T")[0],
-        dueDate: new Date().toISOString().split("T")[0],
-        isCompleted: false,
-      };
-
       const response = await axios.post(
         "http://localhost:5017/api/Board/AddTask",
         newTaskData,
@@ -250,30 +257,82 @@ export default function Board() {
           },
         }
       );
-
+  
+      // console.log("New Task API Response:", response.data); // Debugging API Response
+  
+      if (!response.data) {
+        throw new Error("Task creation failed, response data is empty.");
+      }
+  
       const addedTask = response.data;
+  
       setSections((prevSections) =>
         prevSections.map((sec) =>
-          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, { ...addedTask, originalSectionId: section.id }] } : sec
+          sec.id === section.id ? { ...sec, tasks: [...sec.tasks, addedTask] } : sec
         )
       );
-
+  
+      // ✅ Reset input fields
       setNewTasks((prevTasks) => ({ ...prevTasks, [sectionId]: "" }));
       setShowAddTaskInput((prev) => ({ ...prev, [sectionId]: false }));
+  
+      toast.success("Task added successfully!");
     } catch (err) {
       console.error("Error adding task:", err.response?.data || err.message);
       alert("Failed to add task. Please try again.");
     }
   }
+  
+  
+  const handleSaveTask = async () => {
+    // Ensure the state is updated before sending
+    const updatedTask = {
+      ...selectedTask,
+      startDate: selectedTask.startDate ? new Date(selectedTask.startDate).toISOString().split("T")[0] : new Date().toISOString().split("T")[0], 
+      dueDate: selectedTask.dueDate ? new Date(selectedTask.dueDate).toISOString().split("T")[0] : new Date().toISOString().split("T")[0], 
+    };
+  
+    console.log("Final Updated Task Before API Call:", updatedTask); // Debugging
+  
+    await editTask(updatedTask.id, updatedTask);
+  };
+  
+  
 
   // Task edit
   async function editTask(taskId, updatedTaskData) {
+    if (!taskId) {
+      console.error("Error: Task ID is missing.");
+      toast.error("Task ID is missing.");
+      return;
+    }
+    
+  
     try {
       const token = localStorage.getItem("token");
-
+  
+      // ✅ Ensure `assigneeUsers` is correctly set before sending the request
+      const formattedAssignees = updatedTaskData.assigneeUsers?.map(user => ({
+        userId: user.userId || user.id, 
+        image: user.image || ""
+      })) || [];
+  
+      const formattedTaskData = {
+        id: taskId,
+        name: updatedTaskData.name,
+        description: updatedTaskData.description || "",
+        startDate: updatedTaskData.startDate,
+        dueDate: updatedTaskData.dueDate,
+        isCompleted: updatedTaskData.isCompleted,
+        subTasks: updatedTaskData.subTasks || [],
+        assigneeUsers: formattedAssignees, // ✅ Ensure this is always included
+      };
+  
+      console.log("Final API Payload:", formattedTaskData); // Debugging
+  
       const response = await axios.post(
         "http://localhost:5017/api/Board/EditTask",
-        { id: taskId, ...updatedTaskData },
+        formattedTaskData,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -281,47 +340,58 @@ export default function Board() {
           },
         }
       );
-
-      setSections((prevSections) =>
-        prevSections.map((section) => ({
-          ...section,
-          tasks: section.tasks.map((task) =>
-            task.id === taskId ? { ...task, ...updatedTaskData } : task
-          ),
-        }))
-      );
+  
+      if (response.status === 200) {
+        toast.success("Task updated successfully!");
+      } else {
+        console.error("Unexpected API response:", response);
+        toast.error("Failed to update task.");
+      }
     } catch (err) {
       console.error("Error editing task:", err.response?.data || err.message);
       toast.error("Failed to edit task. Please try again.");
     }
   }
-
-  // Assign task to members
+  
+  
   const assignTaskToMembers = async (taskId, memberIds) => {
     try {
       const token = localStorage.getItem("token");
-
       const task = await fetchTaskById(taskId);
-
+      
+      if (!task) {
+        console.error("Task not found.");
+        return;
+      }
+  
+      const updatedAssignees = memberIds.map((memberId) => {
+        const member = members.find((m) => m.id === memberId);
+        return {
+          userId: member.id,
+          fullName: member.fullName,
+          image: member.image.startsWith("http") ? member.image : `http://localhost:5017/${member.image}`,
+        };
+      });
+  
+      console.log("Updated Assigned Members:", updatedAssignees); // 🔹 Log assigned members before API call
+  
       const updatedTaskData = {
         ...task,
-        assigneeuser: memberIds.map((memberId) => ({
-          userId: memberId,
-          fullName: members.find((member) => member.id === memberId)?.fullName || "Unknown",
-          image: members.find((member) => member.id === memberId)?.image || "",
-        })),
+        assigneeUsers: updatedAssignees,
       };
-
+  
       await editTask(taskId, updatedTaskData);
-
       setSelectedTask(updatedTaskData);
-
-      console.log("Updated Assigned Members:", updatedTaskData.assigneeuser);
+  
+      console.log("Final Task Data After Assigning Members:", updatedTaskData); // 🔹 Log final task data
+  
     } catch (err) {
       console.error("Error assigning task:", err.response?.data || err.message);
       toast.error("Failed to assign task. Please try again.");
     }
   };
+  
+  
 
   // Fetch task by ID
   async function fetchTaskById(taskId) {
@@ -369,15 +439,42 @@ export default function Board() {
 
   // Handle task click to open modal
   const handleTaskClick = async (taskId) => {
-    console.log("Task clicked:", taskId);
+   
     const task = await fetchTaskById(taskId);
     if (task) {
-      console.log("Fetched Task:", task);
-      setSelectedTask(task);
-      setTempSelectedMembers(task.assigneeuser?.map(m => m.userId) || []); 
+
+    
+      const updatedAssignees = task.assigneeUsers.map((user) => {
+        const foundMember = members.find((m) => m.id === user.userId);
+        
+        // Check if user.image is a valid string before calling startsWith
+        const imageUrl = user.image && typeof user.image === 'string' && user.image.startsWith("http")
+          ? user.image
+          : user.image
+            ? `http://localhost:5017/${user.image.replace("\\", "/")}`  // Handle path and replace slashes
+            : person;  // Fallback to 'person' image if user.image is null or invalid
+      
+        return {
+          ...user,
+          fullName: foundMember ? foundMember.fullName : "Unknown User",
+          image: imageUrl  // Use the constructed image URL
+        };
+      });
+      
+  
+      setSelectedTask({
+        ...task,
+        assigneeUsers: updatedAssignees,
+        startDate: task.startDate ? new Date(task.startDate).toISOString().split("T")[0] : "",
+        dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split("T")[0] : "",
+      });
+  
+      console.log("Updated Assigned Members:", updatedAssignees);
       setShowModal(true);
     }
   };
+  
+  
 
   // Add a new subtask
   const handleAddSubTask = async () => {
@@ -476,31 +573,33 @@ export default function Board() {
     }
   };
 
+  
+
   // Mark task as completed and move it to the "Done" section
   const markTaskAsCompleted = async (taskId) => {
     try { 
       const token = localStorage.getItem("token");
-
+  
       const doneSection = sections.find((section) => section.name === "Done");
       const currentSection = sections.find((section) =>
         section.tasks.some((task) => task.id === taskId)
       );
-
+  
       if (!doneSection || !currentSection) {
         alert("No 'Done' section found.");
         return;
       }
-
+  
       if (currentSection.id === doneSection.id) {
         // If the task is already in the "Done" section, move it back to its original section
         const taskToMove = doneSection.tasks.find((task) => task.id === taskId);
         const originalSectionId = taskToMove.originalSectionId;
-
+  
         if (!originalSectionId) {
           alert("Original section not found.");
           return;
         }
-
+  
         // Update the task's section in the database
         await axios.post(
           "http://localhost:5017/api/Board/MoveTask",
@@ -516,7 +615,7 @@ export default function Board() {
             },
           }
         );
-
+  
         // Update the task's section in the frontend
         setSections((prevSections) => {
           const updatedSections = prevSections.map((section) => {
@@ -536,15 +635,15 @@ export default function Board() {
             }
             return section;
           });
-
+  
           return updatedSections;
         });
-
+  
         toast.success("Task moved back to its original section!");
       } else {
         // Move the task to the "Done" section
         const taskToMove = currentSection.tasks.find((task) => task.id === taskId);
-
+  
         // Update the task's section in the database
         await axios.post(
           "http://localhost:5017/api/Board/MoveTask",
@@ -560,7 +659,7 @@ export default function Board() {
             },
           }
         );
-
+  
         // Update the task's section in the frontend
         setSections((prevSections) => {
           const updatedSections = prevSections.map((section) => {
@@ -580,43 +679,45 @@ export default function Board() {
             }
             return section;
           });
-
+  
           return updatedSections;
         });
-
+  
         toast.success("Task marked as completed and moved to Done!");
       }
+  
+   
     } catch (err) {
       console.error("Error moving task:", err.response?.data || err.message);
       toast.error("Task does not move");
     }
   };
+  
 
-  const updateTaskSection = async (taskId, newSectionId) => {
+
+  const updateTaskSection = async (taskId, newSectionId, isTaskCompleted) => {
     try {
       const token = localStorage.getItem("token");
-
-      await axios.post(
-        "http://localhost:5017/api/Board/MoveTask",
-        null,
+  
+      // Correct API request with query parameters
+      const response = await axios.post(
+        `http://localhost:5017/api/Board/MoveTask?TaskId=${taskId}&SectionId=${newSectionId}`,
+        { isCompleted: isTaskCompleted },
         {
-          params: {
-            TaskId: taskId,
-            SectionId: newSectionId,
-          },
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
         }
       );
-
+  
       toast.success("Task section updated successfully!");
     } catch (err) {
       console.error("Error updating task section:", err.response?.data || err.message);
       toast.error("Failed to update task section. Please try again.");
     }
   };
+  
 
   // Fetch members of the project
   async function fetchMembers() {
@@ -627,7 +728,7 @@ export default function Board() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setMembers(response.data.members || []);
-      console.log("Members fetched:", response.data.members);
+      // console.log("Members fetched:", response.data.members);
     } catch (err) {
       console.error("Error fetching members:", err.response?.data || err.message);
     }
@@ -947,11 +1048,12 @@ export default function Board() {
                   <textarea
                     className={`${style.inputField_subTask}`}
                     rows="3"
-                    value={selectedTask.description}
-                    onChange={(e) =>
-                      setSelectedTask({ ...selectedTask, description: e.target.value })
-                    }
+                  
+                    value={selectedTask.description || ""}  // Ensure it never gets a null value
+                    onChange={(e) => setSelectedTask({ ...selectedTask, description: e.target.value })}
                   />
+      
+             
                 </label>
 
                 <label className="block">
@@ -1098,42 +1200,72 @@ export default function Board() {
         );
       })}
 
-      {/* Assign Button */}
-      <div className="p-2 border-t bg-gray-50 flex justify-end">
-        <button
-          onClick={() => {
-            assignTaskToMembers(selectedTask.id, tempSelectedMembers);
-            setDropdownOpen(false); 
-          }}
-          className="bg-[#639eb0] text-white px-4 py-2 rounded-md hover:bg-[#517f91] transition"
-        >
-          Assign
-        </button>
-      </div>
+     
+  {/* Assign Button */}
+<div className="p-2 border-t bg-gray-50 flex justify-end">
+  <button
+    onClick={() => {
+      assignTaskToMembers(selectedTask.id, tempSelectedMembers);
+      setDropdownOpen(false); // Close dropdown
+    }}
+    className="bg-[#639eb0] text-white px-4 py-2 rounded-md hover:bg-[#517f91] transition"
+  >
+    Assign
+  </button>
+</div>
+
     </div>
   )}
 </div>
 
+
+
 {/* Display Assigned Members */}
+
 <div className="mt-4">
   <h4 className="text-lg font-semibold text-gray-900">Assigned Members:</h4>
+
+  {/* Debugging Log: Show Current Assigned Members */}
+  {console.log("Rendering Assigned Members:", selectedTask.assigneeUsers)}
+
+
   <div className="flex flex-wrap gap-2">
-    {selectedTask.assigneeuser && selectedTask.assigneeuser.length > 0 ? (
-      selectedTask.assigneeuser.map((member) => (
-        <div key={member.userId} className="flex items-center bg-gray-100 p-2 rounded-lg">
-          {member.image ? (
-            <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full mr-2" />
-          ) : (
-            <FaUser className="w-8 h-8 rounded-full mr-2 text-gray-500" />
-          )}
-          <span>{member.fullName}</span>
-        </div>
-      ))
-    ) : (
-      <p className="text-gray-500">No members assigned</p>
-    )}
+  {selectedTask.assigneeUsers && selectedTask.assigneeUsers.length > 0 ? (
+  selectedTask.assigneeUsers.map((member) => {
+    // Debugging logs
+    console.log('Member Image:', member.image);
+
+    // Only use startsWith if member.image is a valid string and not null
+    const imageUrl = member.image && typeof member.image === 'string' && member.image.startsWith("http")
+      ? member.image
+      : member.image 
+        ? `http://localhost:5017/${member.image.replace("\\", "/")}` 
+        : person;  // Use person as fallback if image is null or invalid
+
+    console.log('Image URL:', imageUrl);  // Log the constructed image URL
+
+    return (
+      <div key={member.userId} className="flex items-center bg-gray-100 p-2 rounded-lg">
+        <img 
+          src={imageUrl} 
+          alt={member.fullName || "User"} 
+          className="w-8 h-8 rounded-full mr-2"
+          onError={(e) => { e.target.onerror = null; e.target.src = person; }}  // Fallback on error
+        />
+        <span>{member.fullName || "Unknown User"}</span>
+      </div>
+    );
+  })
+) : (
+  <p className="text-gray-500">No members assigned</p>
+)}
+
+
   </div>
 </div>
+
+
+
 
 
 </div>
@@ -1151,9 +1283,11 @@ export default function Board() {
   type="button"
   className={`${style.save_btn}`}
   onClick={async () => {
-    const updatedTask = { 
-      ...selectedTask, 
-      assigneeuser: members.filter(m => tempSelectedMembers.includes(m.id))
+    const updatedTask = {
+      ...selectedTask,
+      startDate: new Date(selectedTask.startDate).toISOString().split("T")[0],
+      dueDate: new Date(selectedTask.dueDate).toISOString().split("T")[0],
+      assigneeUsers: members.filter((m) => tempSelectedMembers.includes(m.id)), // ✅ Correctly store assigned members
     };
 
     await editTask(selectedTask.id, updatedTask);
@@ -1168,12 +1302,13 @@ export default function Board() {
     );
 
     setSelectedTask(updatedTask); 
-
     setShowModal(false);
   }}
 >
   Save Changes
 </button>
+
+
 
               </div>
             </div>
