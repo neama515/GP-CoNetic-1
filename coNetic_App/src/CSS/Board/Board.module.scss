@@ -84,7 +84,7 @@ body{
   
   // Applying the mixin to the Full Name input
   .inputField_pass {
-    @include inputField(300px, 38px, $black, $white, $grey200, $grey100, $white, $blue300);
+    @include inputField(380px, 38px, $black, $white, $grey200, $grey100, $white, $blue300);
   }
   .inputField_subTask {
     @include inputField(605px, 38px, $black, $white, $grey200, $grey100, $white, $blue300);

@@ -1,7 +1,7 @@
 import { useParams, Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Profile_nav from "../Profile_nav/Profile_nav";
-import { FaVideo, FaRegFolder, FaUsers, FaPlus } from "react-icons/fa";
+import { FaVideo, FaRegFolder, FaUsers, FaPlus, FaUser } from "react-icons/fa";
 import { AiOutlineCalendar } from "react-icons/ai";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -89,8 +89,7 @@ export default function BoardNav() {
       toast.error(err.response?.data?.message || "Failed to invite user.");
     }
   };
-  
-  
+
 
   const handleCopyCode = (code) => {
     navigator.clipboard
@@ -131,11 +130,17 @@ export default function BoardNav() {
           <div className="flex items-center">
             {members.slice(0, 3).map((member, index) => (
               <div key={member.id} className="relative group">
-                <img
-                  src={member.image || "default-image-url"}
-                  alt={member.fullName}
-                  className="w-8 h-8 rounded-full mr-2"
-                />
+                {member.image ? (
+                  <img
+                    src={member.image}
+                    alt={member.fullName}
+                    className="w-8 h-8 rounded-full mr-2"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full mr-2 flex items-center justify-center bg-gray-200">
+                    <FaUser className="w-4 h-4 text-gray-500" />
+                  </div>
+                )}
                 <span className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                   {member.fullName}
                 </span>

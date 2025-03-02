@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import style from "../../CSS/Board/Board.module.scss";
-import { FaEllipsisV, FaEllipsisH, FaUser, FaCheckCircle } from 'react-icons/fa';
+import { FaEllipsisV, FaEllipsisH, FaUser, FaCheckCircle ,FaTrash} from 'react-icons/fa';
 import { useParams } from 'react-router-dom';
 import BoardNav from '../../Components/BoardNav/BoardNav';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
@@ -30,12 +30,12 @@ export default function Board() {
   const [tempSelectedMembers, setTempSelectedMembers] = useState([]);
   const [showSubTaskModal, setShowSubTaskModal] = useState(false);
   const [selectedSubTask, setSelectedSubTask] = useState(null);
+  
  
- 
-
   useEffect(() => {
     fetchSections();
     fetchMembers();
+    fetchAllTasks();
   }, [projectId]);
   
   // Fetch all sections
@@ -55,6 +55,26 @@ export default function Board() {
       console.error("Error fetching tasks:", err.response?.data || err.message);
     }
   }
+  // Fetch all tasks
+  const fetchAllTasks = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get(
+        `http://localhost:5007/api/Board/AllTasksOfProject?projectId=${projectId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+  
+      const tasks = response.data || [];
+      setSections((prevSections) => {
+        return prevSections.map((section) => ({
+          ...section,
+          tasks: tasks.filter((task) => task.sectionId === section.id),
+        }));
+      });
+    } catch (err) {
+      console.error("Error fetching tasks:", err.response?.data || err.message);
+    }
+  };
 
   // Drag and Drop Logic
   const onDragEnd = async (result) => {
@@ -730,7 +750,24 @@ export default function Board() {
     setSelectedSubTask(subTask); 
     setShowSubTaskModal(true); 
   };
+  //to delete member
+  const deleteMember = async (memberId) => {
+    try {
+      const token = localStorage.getItem("token");
+      await axios.delete(
+        `http://localhost:8087/api/Board/DelcteMember?projectId=${projectId}&MemberId=${memberId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
   
+      setMembers((prevMembers) => prevMembers.filter((member) => member.id !== memberId));
+      toast.success("Member deleted successfully!");
+    } catch (err) {
+      console.error("Error deleting member:", err.response?.data || err.message);
+      toast.error("Failed to delete member. Please try again.");
+    }
+  };
   return (
     <>
       <BoardNav />
@@ -911,8 +948,6 @@ export default function Board() {
     )}
   </Draggable>
 ))}
-
-
 
 
                     {provided.placeholder}
@@ -1235,36 +1270,40 @@ export default function Board() {
   {/* Dropdown Menu */}
   {dropdownOpen && (
     <div className="absolute w-full bg-white border border-gray-300 mt-1 rounded-md shadow-lg max-h-40 overflow-y-auto z-10">
-      {members.map((member) => {
-        const isSelected = tempSelectedMembers.includes(member.id);
-        return (
-          <div
-            key={member.id}
-            className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${isSelected ? "bg-gray-100" : ""}`}
-            onClick={() => {
-              setTempSelectedMembers((prevSelected) =>
-                isSelected
-                  ? prevSelected.filter((id) => id !== member.id)
-                  : [...prevSelected, member.id]
-              );
-            }}
-          >
-            {member.image ? (
-              <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full" />
-            ) : (
-              <FaUser className="w-8 h-8 rounded-full text-gray-500" />
-            )}
-            <span className="text-gray-700">{member.fullName}</span>
-            {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}  
-            {/* <button
-                onClick={() => deleteMember(member.id)}
-                className="text-red-500 hover:text-red-700 transition-colors"
-              >
-                <FaTrash className="w-4 h-4" />
-              </button>  */}
-                   </div>
+
+{members.map((member) => {
+  const isSelected = tempSelectedMembers.includes(member.id);
+  return (
+    <div
+      key={member.id}
+      className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${isSelected ? "bg-gray-100" : ""}`}
+      onClick={() => {
+        setTempSelectedMembers((prevSelected) =>
+          isSelected
+            ? prevSelected.filter((id) => id !== member.id)
+            : [...prevSelected, member.id]
         );
-      })}
+      }}
+    >
+      {member.image ? (
+        <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full" />
+      ) : (
+        <FaUser className="w-8 h-8 rounded-full text-gray-500" />
+      )}
+      <span className="text-gray-700">{member.fullName}</span>
+      {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          deleteMember(member.id);
+        }}
+        className="text-red-500 hover:text-red-700 transition-colors"
+      >
+        <FaTrash className="w-4 h-4" />
+      </button>
+    </div>
+  );
+})}
 
      
   {/* Assign Button */}
@@ -1454,40 +1493,49 @@ export default function Board() {
 
                   {dropdownOpen && (
                     <div className="absolute w-full bg-white border border-gray-300 mt-1 rounded-md shadow-lg max-h-40 overflow-y-auto z-10">
-                      {members.map((member) => {
-                        const isSelected = selectedSubTask.assigneeUsers?.some(
-                          (m) => m.userId === member.id
-                        );
-                        return (
-                          <div
-                            key={member.id}
-                            className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${isSelected ? "bg-gray-100" : ""}`}
-                            onClick={() => {
-                              const updatedAssignees = isSelected
-                                ? selectedSubTask.assigneeUsers.filter((m) => m.userId !== member.id)
-                                : [
-                                    ...(selectedSubTask.assigneeUsers || []),
-                                    {
-                                      userId: member.id,
-                                      image: member.image,
-                                    },
-                                  ];
-                              setSelectedSubTask({
-                                ...selectedSubTask,
-                                assigneeUsers: updatedAssignees,
-                              });
-                            }}
-                          >
-                            {member.image ? (
-                              <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full" />
-                            ) : (
-                              <FaUser className="w-8 h-8 rounded-full text-gray-500" />
-                            )}
-                            <span className="text-gray-700">{member.fullName}</span>
-                            {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}
-                          </div>
-                        );
-                      })}
+                     {members.map((member) => {
+  const isSelected = selectedSubTask.assigneeUsers?.some(
+    (m) => m.userId === member.id
+  );
+  return (
+    <div
+      key={member.id}
+      className={`flex items-center gap-3 px-4 py-2 cursor-pointer ${isSelected ? "bg-gray-100" : ""}`}
+      onClick={() => {
+        const updatedAssignees = isSelected
+          ? selectedSubTask.assigneeUsers.filter((m) => m.userId !== member.id)
+          : [
+              ...(selectedSubTask.assigneeUsers || []),
+              {
+                userId: member.id,
+                image: member.image,
+              },
+            ];
+        setSelectedSubTask({
+          ...selectedSubTask,
+          assigneeUsers: updatedAssignees,
+        });
+      }}
+    >
+      {member.image ? (
+        <img src={member.image} alt={member.fullName} className="w-8 h-8 rounded-full" />
+      ) : (
+        <FaUser className="w-8 h-8 rounded-full text-gray-500" />
+      )}
+      <span className="text-gray-700">{member.fullName}</span>
+      {isSelected && <FaCheckCircle className="text-[#639eb0] ml-auto w-5 h-5" />}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          deleteMember(member.id);
+        }}
+        className="text-red-500 hover:text-red-700 transition-colors"
+      >
+        <FaTrash className="w-4 h-4" />
+      </button>
+    </div>
+  );
+})}
 
                       {/* Assign Button */}
                       <div className="p-2 border-t bg-gray-50 flex justify-end">
