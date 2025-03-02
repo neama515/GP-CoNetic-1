@@ -774,12 +774,12 @@ export default function Board() {
                           onClick={() => toggleDropdown(section.id)}
                           className="p-2 hover:bg-gray-200 rounded"
                         >
-                          <FaEllipsisV className="w-4 h-4 text-gray-500"/>
+                          <FaEllipsisV className="w-4 h-4 text-gray-700"/>
                         </button>
                         {dropdownOpen === section.id && (
-                          <div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                          <div className="absolute right-0 mt-2 w-24 bg-white border border-gray-200 rounded-md shadow-lg z-10">
                             <button
-                              className="block w-full px-4 py-2 text-sm text-gray-500 hover:bg-gray-100"
+                              className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left"
                               onClick={() => {
                                 setEditingSection(section.id);
                                 setUpdatedSectionName(section.name);
@@ -789,7 +789,7 @@ export default function Board() {
                               Edit
                             </button>
                             <button
-                              className="block w-full px-4 py-2 text-sm text-gray-500 hover:bg-gray-100"
+                              className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left"
                               onClick={() => {
                                 handleDeleteSection(section.id);
                                 closeDropdown();
@@ -877,13 +877,13 @@ export default function Board() {
                 }}
                 className="p-2 hover:bg-gray-200 rounded"
               >
-                <FaEllipsisH className="w-3 h-3 text-gray-500" />
+                <FaEllipsisH className="w-3 h-3 text-gray-700" />
               </button>
 
               {taskDropdownOpen === task.id && (
-                <div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+                <div className="absolute right-0 mt-2 w-24 bg-white border border-gray-200 rounded-md shadow-lg z-10">
                   <button
-                    className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
+                    className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleTaskClick(task.id);
@@ -893,7 +893,7 @@ export default function Board() {
                     Edit
                   </button>
                   <button
-                    className="block w-full py-2 text-sm text-gray-500 hover:bg-gray-100"
+                    className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteTask(task.id);
