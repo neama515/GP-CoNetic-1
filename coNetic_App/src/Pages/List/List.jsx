@@ -874,41 +874,55 @@ export default function List() {
                                 <p>{task.name}</p>
                               </div>
                               <div className={style.taskActions}>
-                                
+
                               <div className={style.endDate}>
                                    <span className={style.endDateLabel}></span>
                                    <span>{task.dueDate ? new Date(task.dueDate).toLocaleDateString() : "No End Date"}</span>
                                 </div>
+                             
                                 <div className={style.assignees}>
-                                  {task.assigneeUsers && task.assigneeUsers.slice(0, 3).map((member, idx) => {
-                                                      const foundMember = members.find((m) => m.id === member.userId);
-                                    const imageUrl = member.image && typeof member.image === "string" && member.image.startsWith("http")
-                                      ? member.image
-                                      : member.image
-                                        ? `http://localhost:5017/${member.image.replace("\\", "/")}`
-                                        : person;
+  {task.assigneeUsers && task.assigneeUsers.length > 0 ? (
+    <>
+      {task.assigneeUsers.slice(0, 3).map((member, idx) => {
+        const foundMember = members.find((m) => m.id === member.userId);
+        const imageUrl = member.image && typeof member.image === "string" && member.image.startsWith("http")
+          ? member.image
+          : member.image
+            ? `http://localhost:5017/${member.image.replace("\\", "/")}`
+            : person;
 
-                                     return (
-                                                        <div key={member.userId} className="relative group">
-                                                          <img
-                                                            src={imageUrl}
-                                                            alt={member.fullName || "User"}
-                                                            className="w-6 h-6 rounded-full border-2 border-gray-300 shadow-sm transition-transform duration-200 transform hover:scale-110 -ml-2 first:ml-0"
-                                                            onError={(e) => {
-                                                              e.target.onerror = null;
-                                                              e.target.src = person;
-                                                            }}
-                                                          />
-                                                          <span className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                                                            {foundMember ? foundMember.fullName : "User"}
-                                                          </span>
-                                                        </div>
-                                                      );
-                                  })}
-                                  {task.assigneeUsers && task.assigneeUsers.length > 3 && (
-                                    <div className={style.moreAssignees}>+{task.assigneeUsers.length - 3}</div>
-                                  )}
-                                </div>
+        return (
+          <div key={member.userId} className="relative group">
+            <img
+              src={imageUrl}
+              alt={member.fullName || "User"}
+              className="w-6 h-6 rounded-full border-2 border-gray-300 shadow-sm transition-transform duration-200 transform hover:scale-110 -ml-2 first:ml-0"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = person;
+              }}
+            />
+            <span className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+              {foundMember ? foundMember.fullName : "User"}
+            </span>
+          </div>
+        );
+      })}
+      {task.assigneeUsers.length > 3 && (
+        <div className="w-6 h-6 flex items-center justify-center bg-gray-300 text-gray-700 text-xs font-semibold rounded-full border-2 border-gray-300 shadow-sm">
+          +{task.assigneeUsers.length - 3}
+        </div>
+      )}
+    </>
+  ) : (
+    <div className="relative group flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 border-2 border-gray-200 shadow-sm">
+      <FaUser className="w-3 h-3 text-gray-500" />
+      <span className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded-md px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+        No Assigned User
+      </span>
+    </div>
+  )}
+</div>
                                 
                                 <button onClick={() => handleTaskClick(task.id)}>
                                   <FaEdit className={style.icon} />
