@@ -35,6 +35,7 @@ import Dashboard from './Pages/Dashboard/Dashboard';
 import NoFound from './Components/NoFound/NoFound';
 import List from "./Pages/List/List";
 import Conversations from "./Pages/Conversations/Conversations";
+import Reports from "./Pages/Reports/Reports";
 
 
 
@@ -136,6 +137,14 @@ function App() {
       element: (
         <ProtectedRoute>
           <List />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/Reports/:projectId",
+      element: (
+        <ProtectedRoute>
+          <Reports />
         </ProtectedRoute>
       ),
     },
