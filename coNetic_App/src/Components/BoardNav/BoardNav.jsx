@@ -42,7 +42,7 @@ export default function BoardNav() {
   const tabs = [
     { name: "Board", path: `/Board/${projectId}` },
     { name: "List", path: `/list/${projectId}` },
-    { name: "Conversation", path: `/conversation/${projectId}` },
+    { name: "Conversations", path: `/conversations` },
     { name: "Teams", path: `/teams/${projectId}` },
     { name: "Reports", path: `/reports/${projectId}` },
     { name: "Dashboard", path: `/dashboard/${projectId}` },

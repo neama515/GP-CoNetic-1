@@ -126,7 +126,9 @@ const handleCopyCode = (code) => {
 
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
         setObj(sortedProjects);
-       
+       console.log('======ggggggggg==============================');
+       console.log(res.data);
+       console.log('====================================');
       })
       .catch((res) => {
         console.log(res);
@@ -362,6 +364,9 @@ const handleCopyCode = (code) => {
             obj[1]?.name || "Create Your second project"
           );
       }
+      console.log('====================================');
+      console.log(obj);
+      console.log('====================================');
   }, []);
 
   return (

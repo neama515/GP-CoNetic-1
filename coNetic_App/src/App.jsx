@@ -34,6 +34,7 @@ import BoardNav from './Components/BoardNav/BoardNav';
 import Dashboard from './Pages/Dashboard/Dashboard';
 import NoFound from './Components/NoFound/NoFound';
 import List from "./Pages/List/List";
+import Conversations from "./Pages/Conversations/Conversations";
 
 
 
@@ -155,6 +156,7 @@ function App() {
     { path: "/tasks", element: <MyTasks/> },
     { path: "/boardNav/:projectId", element: <BoardNav/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
+    { path: "/conversations", element: <ProtectedRoute><Conversations/></ProtectedRoute> },
     { path: "*", element: <ProtectedRoute><NoFound /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
