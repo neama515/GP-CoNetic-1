@@ -28,14 +28,13 @@ export default function Conversations() {
   );
   const [inputMessage, setInputMessage] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
+  const [indexx, setIndexx] = useState(null);
   const { user } = useContext(usercontext) || {};
   const [connection, setConnection] = useState(null);
   const chatContainerRef = useRef(null);
   const [dropdown, setDropdown] = useState({ visible: false, x: 0, y: 0 });
   const dropdownRef = useRef(null);
-  console.log("============fffffff========================");
-  console.log(flags);
-  console.log("====================================");
+
   // useEffect(() => {
   //   if (chat?.messages) {
   //     setFlags(new Array(chat.messages.length).fill(false));
@@ -87,44 +86,162 @@ export default function Conversations() {
       .build();
     setConnection(connection);
   }, []);
+useEffect(() => {
+  if (!connection) return;
 
-  useEffect(() => {
-    if (!connection) return;
+  connection.off("MessageDeleted"); // Prevent duplicate listeners
 
-    connection.off("ReceiveMessage"); // ✅ Prevent duplicate listeners BEFORE starting connection
+  connection.on("MessageDeleted", (deletedMessage) => {
+    console.log("Deleting Message:", deletedMessage);
 
-    connection
-      .start()
-      .then(() => {
-        console.log("Connected to SignalR!");
+    setChat((prevChat) => ({
+      ...prevChat,
+      messages: prevChat.messages.filter((msg) => msg.id !== deletedMessage.id),
+    }));
+  });
 
-        connection.on("ReceiveMessage", (newMessage) => {
-          setMessages((prevMessages) => {
-            // Check if the temp message exists
-            const tempIndex = prevMessages.findIndex(
-              (msg) => msg.id === newMessage.id || msg.isTemporary
-            );
+  return () => {
+    connection.off("MessageDeleted"); // Cleanup on unmount
+  };
+}, [connection]);
+console.log('====================================');
+console.log(chat.messages);
+console.log('====================================');
+  // useEffect(() => {
+  //   if (!connection) return;
+  //   connection.off("ReceiveMessage"); // ✅ Prevent duplicate listeners BEFORE starting connection
+  //   connection
+  //     .start()
+  //     .then(() => {
+  //       console.log("Connected to SignalR!");
+  //       connection.on("ReceiveMessage", (newMessage) => {
+  //         console.log('====================================');
+  //         console.log(newMessage);
+  //         console.log('====================================');
+  //         setMessages((prevMessages) => {
+  //           // Check if the temp message exists
+  //           const tempIndex = prevMessages.findIndex(
+  //             (msg) => msg.id === newMessage.id || msg.isTemporary
+  //           );
+  //           if (tempIndex !== -1) {
+  //             // ✅ Replace temp message with actual message
+  //             return prevMessages.map((msg, index) =>
+  //               index === tempIndex
+  //                 ? { ...newMessage, isTemporary: false }
+  //                 : msg
+  //             );
+  //           }
+  //           // ✅ Add only if it doesn't exist
+  //           return [...prevMessages, newMessage];
+  //         });
+  //       });
+  //     })
+  //     .catch((error) => console.error("Connection Error:", error));
+  //   return () => {
+  //     connection.off("ReceiveMessage"); // Cleanup
+  //   };
+  // }, [connection]);
+  //ttttttttttttttttttt useEffect(() => {
+  //   if (!connection) return;
+  //   connection.off("ReceiveMessage"); // ✅ Prevent duplicate listeners BEFORE starting connection
+  //   connection
+  //     .start()
+  //     .then(() => {
+  //       connection.on("ReceiveMessage", (newMessage) => {
+          
+  //         setChat((prevChat) => {
+  //           if (!prevChat || !prevChat.messages) return prevChat;
+  //           // Check if the temp message exists in chat.messages
+  //           const tempIndex = prevChat.messages.findIndex(
+  //             (msg) => msg.id === newMessage.id || msg.isTemporary
+  //           );
 
-            if (tempIndex !== -1) {
-              // ✅ Replace temp message with actual message
-              return prevMessages.map((msg, index) =>
-                index === tempIndex
-                  ? { ...newMessage, isTemporary: false }
-                  : msg
-              );
-            }
+  //           if (tempIndex !== -1) {
+  //             // ✅ Replace temp message with actual message
+  //             return {
+  //               ...prevChat,
+  //               messages: prevChat.messages.map((msg, index) =>
+  //                 index === tempIndex
+  //                   ? { ...newMessage, isTemporary: false }
+  //                   : msg
+  //               ),
+  //             };
+  //           }
+  //           // ✅ Add new message only if it doesn't exist
+  //           return {
+  //             ...prevChat,
+  //             messages: [...prevChat.messages, newMessage],
+  //           };
+  //         });
+  //       });
+  //     })
+  //     .catch((error) => console.error("Connection Error:", error));
+  //   return () => {
+  //     connection.off("ReceiveMessage"); // Cleanup
+  //   };
+  // }, [connection]);
 
-            // ✅ Add only if it doesn't exist
-            return [...prevMessages, newMessage];
-          });
-        });
-      })
-      .catch((error) => console.error("Connection Error:", error));
+ useEffect(() => {
+   if (!connection) return;
 
-    return () => {
-      connection.off("ReceiveMessage"); // Cleanup
-    };
-  }, [connection]);
+   connection.off("ReceiveMessage");
+   connection.off("MessageEdited"); // ✅ Prevent duplicate listeners
+
+   connection
+     .start()
+     .then(() => {
+       console.log("Connected to SignalR!");
+
+       // ✅ Handle new messages
+       connection.on("ReceiveMessage", (newMessage) => {
+         console.log("New Message:", newMessage);
+         setChat((prevChat) => {
+           if (!prevChat || !prevChat.messages) return prevChat;
+
+           const tempIndex = prevChat.messages.findIndex(
+             (msg) => msg.id === newMessage.id || msg.isTemporary
+           );
+
+           if (tempIndex !== -1) {
+             return {
+               ...prevChat,
+               messages: prevChat.messages.map((msg, index) =>
+                 index === tempIndex
+                   ? { ...newMessage, isTemporary: false }
+                   : msg
+               ),
+             };
+           }
+
+           return { ...prevChat, messages: [...prevChat.messages, newMessage] };
+         });
+       });
+
+       // ✅ Handle edited messages
+       connection.on("MessageEdited", (editedMessage) => {
+         console.log("Edited Message:", editedMessage);
+         setChat((prevChat) => {
+           if (!prevChat || !prevChat.messages) return prevChat;
+
+           return {
+             ...prevChat,
+             messages: prevChat.messages.map((msg) =>
+               msg.id === editedMessage.id
+                 ? { ...msg, content: editedMessage.content }
+                 : msg
+             ),
+           };
+         });
+       });
+     })
+     .catch((error) => console.error("Connection Error:", error));
+
+   return () => {
+     connection.off("ReceiveMessage");
+     connection.off("MessageEdited"); // ✅ Cleanup
+   };
+ }, [connection]);
+
 
   const getFileIcon = (type) => {
     if (type.includes("pdf"))
@@ -248,22 +365,19 @@ export default function Conversations() {
   //    }
 
   async function getChat(chatId) {
-    console.log("====================================");
-    console.log("lolo");
-    console.log("====================================");
     axios
       .get(`http://localhost:5017/api/Message/GetChat?ChatId=${chatId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
         setChat(res.data);
-        console.log("======================cccccccc==============");
-        console.log(chat);
-        console.log("====================================");
+        // console.log("======================cccccccc==============");
+        // console.log(chat);
+        // console.log("====================================");
         setMessages(res.data.messages);
-        console.log("====================================");
-        console.log(messages);
-        console.log("====================================");
+        // console.log("====================================");
+        // console.log(messages);
+        // console.log("====================================");
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -342,14 +456,19 @@ export default function Conversations() {
     Content: "",
     File: "",
   });
-  console.log("====sssssssssss================================");
-  console.log(selectedMsg);
-  console.log("====================================");
-  const handleEditClick = (index) => {
-    console.log("Toggling index:", index); // Debugging index
+  // console.log("====sssssssssss================================");
+  // console.log(selectedMsg);
+  // console.log("====================================");
+  const handleEditClick = (indexx, msg) => {
     setFlags((prevFlags) => {
       const newFlags = [...prevFlags];
-      newFlags[index] = !newFlags[index];
+      newFlags[indexx] = !newFlags[indexx];
+      setDropdown({
+        visible: false,
+        x: event.clientX,
+        y: event.clientY,
+      });
+
       return newFlags;
     });
 
@@ -363,19 +482,7 @@ export default function Conversations() {
     // });
   };
 
-  // function handleEditClick(msg) {
-  //   selectedMsg.MessageId = msg ? msg.id : null;
-  //   selectedMsg.Content = msg ? msg.content : null;
-  //   selectedMsg.MessageId = msg ? msg.fileUrl : null;
-  //   setFlag(true);
-  // }
-  function editMessage(updatedData, index) {
-    // console.log("========================updated============");
-    // console.log(updatedData);
-    // console.log("====================================");
-    // updatedData.id = selectedMsg.MessageId;
-    // updatedData.content = selectedMsg.Content;
-    // updatedData.fileUrl = selectedMsg.File;
+  function editMessage(index) {
     const form = new FormData(); // Use FormData correctly
     form.append("MessageId", selectedMsg.MessageId);
     form.append("Content", selectedMsg.Content);
@@ -385,12 +492,22 @@ export default function Conversations() {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
-        setMessages((msg) =>
-          msg.map((p) => (p.id === updatedData.id ? res.data : p))
-        );
-        handleClick(index);
+        console.log("====================================");
+        console.log(res.data);
+        console.log("====================================");
+        setChat((prevChat) => ({
+          ...prevChat,
+          messages: prevChat.messages.map((msg) =>
+            msg.id === res.data.id ? { ...msg, content: res.data.content } : msg
+          ),
+        }));
+        setFlags((prevFlags) => {
+          const newFlags = [...prevFlags];
+          newFlags[indexx] = !newFlags[indexx];
 
-        getChat();
+          return newFlags;
+        });
+        getChat(chatId);
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -399,10 +516,25 @@ export default function Conversations() {
         }
       });
   }
-  useEffect(() => {
-    console.log("Updated Flags:", flags);
-  }, [flags]);
-
+  function deleteMsg(msgId) {
+    axios
+      .delete(
+        `http://localhost:5017/api/Message/DeleteMessage?Id=${msgId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then(() => {
+setChat((prevChat) => ({
+  ...prevChat,
+  messages: prevChat.messages.filter((msg) => msg.id !== msgId),
+}));
+      })
+      .catch((err) => {
+        console.error("Error deleting project:", err.response?.data || err);
+      });
+   
+  }
   useEffect(() => {
     getChatsWithMessages();
   }, []);
@@ -503,41 +635,54 @@ export default function Conversations() {
                 >
                   {chat?.messages?.length > 0 ? (
                     chat?.messages?.map((msg, index) => {
-                      console.log("Message index: ", index); // Debugging the index
                       return msg?.senderName == name ? (
                         <div
                           className="w-full flex flex-col items-end "
                           key={msg.id || `msg-${index}`}
                         >
-                          {/* Ensure each element has a unique key */}
                           {flags[index] ? (
-                            // console.log("Message index: ", index);
-
                             <div className="cursor-pointer flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700">
                               <div className="flex items-center">
                                 <input
-                                  name="name"
+                                  name="Content"
                                   type="text"
-                                  value={msg.content || ""}
+                                  value={selectedMsg?.Content || msg.content}
                                   placeholder=""
                                   className="rounded-full w-full border-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md focus:outline-none"
                                   required
                                   onChange={(e) =>
-                                    setSelectedMsg({
-                                      ...selectedMsg,
-                                      Content: e.target.value,
-                                    })
+                                    setSelectedMsg((prev) => ({
+                                      MessageId: msg.id,
+                                      File: selectedMsg.File,
+                                      Content: e.target.value, // Update only Content
+                                    }))
                                   }
                                 />
+                                {/* <input
+                                  value={selectedProject?.description || ""}
+                                  name="description"
+                                  placeholder="Enter Information about project"
+                                  type="text"
+                                  required
+                                  className="rounded-full w-full  border-[#93cee0]  focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+                                  onChange={(e) =>
+                                    setSelectedProject({
+                                      ...selectedProject,
+                                      description: e.target.value,
+                                    })
+                                  }
+                                /> */}
                                 <Button
-                                  onClick={() => editMessage(msg)}
+                                  onClick={() => {
+                                    editMessage(selectedMsg);
+                                  }}
                                   className={` rounded-full w-38 mx-2 mt-2 ${styles.profile_Button}`}
                                 >
-                                  Edit{index}
+                                  Edit
                                 </Button>
                                 <Button
                                   onClick={() => {
-                                    handleEditClick(index); // Ensure this is the right index
+                                    handleEditClick(indexx, msg); // Ensure this is the right index
                                   }}
                                   className={` rounded-full w-fit mx-2 mt-2 ${styles.profile_Button}`}
                                 >
@@ -547,12 +692,13 @@ export default function Conversations() {
                             </div>
                           ) : (
                             <div
-                              onContextMenu={handleRightClick}
+                              onContextMenu={(event) => {
+                                handleRightClick(event), setIndexx(index);
+                              }}
                               className="cursor-pointer flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700"
                             >
                               <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
                                 {msg.content || msg.fileName}
-                                {index}
                               </p>
                               <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
                                 {msg.sentAt}
@@ -561,15 +707,22 @@ export default function Conversations() {
                                 <div
                                   ref={dropdownRef}
                                   className="absolute bg-gray-100 shadow-lg border rounded-lg py-2 w-40"
-                                  style={{ top: dropdown.y, left: dropdown.x }}
+                                  style={{
+                                    top: dropdown.y,
+                                    left: dropdown.x,
+                                  }}
                                 >
                                   <button
-                                    onClick={() => handleEditClick(index)} // Ensure correct index
+                                    onClick={(e) => {
+                                      e.stopPropagation(), // Prevent event bubbling issues
+                                        handleEditClick(indexx, msg);
+                                    }} // Ensure correct index
                                     className="block w-full text-left px-4 py-2 hover:bg-gray-100"
                                   >
                                     ✏️ Edit
                                   </button>
-                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
+                                  <button onClick={()=>{deleteMsg(msg.id)}}
+                                   className="block w-full text-left px-4 py-2 hover:bg-gray-100">
                                     🗑️ Delete
                                   </button>
                                   <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
@@ -588,7 +741,7 @@ export default function Conversations() {
                             </span>
                           </div>
                           <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
-                            {msg.content || msg.fileName}
+                            {(msg.content || msg.fileName)?(msg.content || msg.fileName):("This message is deleted")}
                           </p>
                           <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
                             {msg.sentAt}
