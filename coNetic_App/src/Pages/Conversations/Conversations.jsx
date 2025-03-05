@@ -86,162 +86,114 @@ export default function Conversations() {
       .build();
     setConnection(connection);
   }, []);
-useEffect(() => {
-  if (!connection) return;
+  console.log("====================================");
+  console.log(chat.messages);
+  console.log("====================================");
 
-  connection.off("MessageDeleted"); // Prevent duplicate listeners
+  useEffect(() => {
+    if (!connection) return;
 
-  connection.on("MessageDeleted", (deletedMessage) => {
-    console.log("Deleting Message:", deletedMessage);
+    // Remove previous listeners to prevent duplicates
+    connection.off("ReceiveMessage");
+    connection.off("MessageEdited");
+    connection.off("MessageDeleted");
 
-    setChat((prevChat) => ({
-      ...prevChat,
-      messages: prevChat.messages.filter((msg) => msg.id !== deletedMessage.id),
-    }));
-  });
+    connection
+      .start()
+      .then(() => {
+        console.log("✅ SignalR Connected");
 
-  return () => {
-    connection.off("MessageDeleted"); // Cleanup on unmount
-  };
-}, [connection]);
-console.log('====================================');
-console.log(chat.messages);
-console.log('====================================');
-  // useEffect(() => {
-  //   if (!connection) return;
-  //   connection.off("ReceiveMessage"); // ✅ Prevent duplicate listeners BEFORE starting connection
-  //   connection
-  //     .start()
-  //     .then(() => {
-  //       console.log("Connected to SignalR!");
-  //       connection.on("ReceiveMessage", (newMessage) => {
-  //         console.log('====================================');
-  //         console.log(newMessage);
-  //         console.log('====================================');
-  //         setMessages((prevMessages) => {
-  //           // Check if the temp message exists
-  //           const tempIndex = prevMessages.findIndex(
-  //             (msg) => msg.id === newMessage.id || msg.isTemporary
-  //           );
-  //           if (tempIndex !== -1) {
-  //             // ✅ Replace temp message with actual message
-  //             return prevMessages.map((msg, index) =>
-  //               index === tempIndex
-  //                 ? { ...newMessage, isTemporary: false }
-  //                 : msg
-  //             );
-  //           }
-  //           // ✅ Add only if it doesn't exist
-  //           return [...prevMessages, newMessage];
-  //         });
-  //       });
-  //     })
-  //     .catch((error) => console.error("Connection Error:", error));
-  //   return () => {
-  //     connection.off("ReceiveMessage"); // Cleanup
-  //   };
-  // }, [connection]);
-  //ttttttttttttttttttt useEffect(() => {
-  //   if (!connection) return;
-  //   connection.off("ReceiveMessage"); // ✅ Prevent duplicate listeners BEFORE starting connection
-  //   connection
-  //     .start()
-  //     .then(() => {
-  //       connection.on("ReceiveMessage", (newMessage) => {
-          
-  //         setChat((prevChat) => {
-  //           if (!prevChat || !prevChat.messages) return prevChat;
-  //           // Check if the temp message exists in chat.messages
-  //           const tempIndex = prevChat.messages.findIndex(
-  //             (msg) => msg.id === newMessage.id || msg.isTemporary
-  //           );
+        // 🔹 New message received
+        connection.on("ReceiveMessage", (newMessage) => {
+          console.log("📩 New Message:", newMessage);
 
-  //           if (tempIndex !== -1) {
-  //             // ✅ Replace temp message with actual message
-  //             return {
-  //               ...prevChat,
-  //               messages: prevChat.messages.map((msg, index) =>
-  //                 index === tempIndex
-  //                   ? { ...newMessage, isTemporary: false }
-  //                   : msg
-  //               ),
-  //             };
-  //           }
-  //           // ✅ Add new message only if it doesn't exist
-  //           return {
-  //             ...prevChat,
-  //             messages: [...prevChat.messages, newMessage],
-  //           };
-  //         });
-  //       });
-  //     })
-  //     .catch((error) => console.error("Connection Error:", error));
-  //   return () => {
-  //     connection.off("ReceiveMessage"); // Cleanup
-  //   };
-  // }, [connection]);
+          setChat((prevChat) => ({
+            ...prevChat,
+            messages: [...prevChat.messages, newMessage], // Append new message
+          }));
+          setObj((prevObj) =>
+            prevObj.map((conversation) =>
+              conversation?.lastMessage?.id === newMessage?.lastMessage?.id
+                ? {
+                    ...conversation,
+                    lastMessage: {
+                      ...conversation.lastMessage,
+                      content: newMessage.lastMessage.content,
+                      sentAt: newMessage.lastMessage.sentAt, // Update the sent time
+                      senderName: newMessage.lastMessage.senderName,
+                    },
+                  }
+                : conversation
+            )
+          );
+        });
 
- useEffect(() => {
-   if (!connection) return;
+        // 🔹 Message edited
+        connection.on("MessageEdited", (updatedMessage) => {
+          console.log("✏️ Edited Message:", updatedMessage);
 
-   connection.off("ReceiveMessage");
-   connection.off("MessageEdited"); // ✅ Prevent duplicate listeners
+          setChat((prevChat) => ({
+            ...prevChat,
+            messages: prevChat.messages.map((msg) =>
+              msg.id === updatedMessage.id
+                ? { ...msg, content: updatedMessage.content }
+                : msg
+            ),
+          }));
+          setObj((prevObj) =>
+            prevObj.map((conversation) =>
+              conversation?.lastMessage?.id === updatedMessage?.lastMessage?.id
+                ? {
+                    ...conversation,
+                    lastMessage: {
+                      ...conversation.lastMessage,
+                      content: updatedMessage.lastMessage.content,
+                      sentAt: updatedMessage.lastMessage.sentAt, // Update the sent time
+                      senderName: updatedMessage.lastMessage.senderName,
+                    },
+                  }
+                : conversation
+            )
+          );
+        });
 
-   connection
-     .start()
-     .then(() => {
-       console.log("Connected to SignalR!");
+        // 🔹 Message "deleted" (content removed but message stays)
+        connection.on("MessageDeleted", (deletedMessage) => {
+          console.log("🗑️ Deleted Message:", deletedMessage);
 
-       // ✅ Handle new messages
-       connection.on("ReceiveMessage", (newMessage) => {
-         console.log("New Message:", newMessage);
-         setChat((prevChat) => {
-           if (!prevChat || !prevChat.messages) return prevChat;
+          setChat((prevChat) => ({
+            ...prevChat,
+            messages: prevChat.messages.map((msg) =>
+              msg.id === deletedMessage.id
+                ? { ...msg, content: deletedMessage.content } // 👈 Update instead of removing
+                : msg
+            ),
+          }));
+          setObj((prevObj) =>
+            prevObj.map((conversation) =>
+              conversation?.lastMessage?.id === deletedMessage?.lastMessage?.id
+                ? {
+                    ...conversation,
+                    lastMessage: {
+                      ...conversation.lastMessage,
+                      content: deletedMessage.lastMessage.content,
+                      sentAt: deletedMessage.lastMessage.sentAt, // Update the sent time
+                      senderName: deletedMessage.lastMessage.senderName,
+                    },
+                  }
+                : conversation
+            )
+          );
+        });
+      })
+      .catch((error) => console.error("❌ SignalR Error:", error));
 
-           const tempIndex = prevChat.messages.findIndex(
-             (msg) => msg.id === newMessage.id || msg.isTemporary
-           );
-
-           if (tempIndex !== -1) {
-             return {
-               ...prevChat,
-               messages: prevChat.messages.map((msg, index) =>
-                 index === tempIndex
-                   ? { ...newMessage, isTemporary: false }
-                   : msg
-               ),
-             };
-           }
-
-           return { ...prevChat, messages: [...prevChat.messages, newMessage] };
-         });
-       });
-
-       // ✅ Handle edited messages
-       connection.on("MessageEdited", (editedMessage) => {
-         console.log("Edited Message:", editedMessage);
-         setChat((prevChat) => {
-           if (!prevChat || !prevChat.messages) return prevChat;
-
-           return {
-             ...prevChat,
-             messages: prevChat.messages.map((msg) =>
-               msg.id === editedMessage.id
-                 ? { ...msg, content: editedMessage.content }
-                 : msg
-             ),
-           };
-         });
-       });
-     })
-     .catch((error) => console.error("Connection Error:", error));
-
-   return () => {
-     connection.off("ReceiveMessage");
-     connection.off("MessageEdited"); // ✅ Cleanup
-   };
- }, [connection]);
-
+    return () => {
+      connection.off("ReceiveMessage");
+      connection.off("MessageEdited");
+      connection.off("MessageDeleted");
+    };
+  }, [connection]);
 
   const getFileIcon = (type) => {
     if (type.includes("pdf"))
@@ -265,6 +217,9 @@ console.log('====================================');
         setToken(token);
 
         setObj(res.data);
+        console.log("====================================");
+        console.log(res.data);
+        console.log("====================================");
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -323,8 +278,6 @@ console.log('====================================');
   }
 
   function renameChat(newName) {
-    console.log(newName);
-
     axios
       .post(
         "http://localhost:5017/api/Chat/RenameChat",
@@ -375,9 +328,21 @@ console.log('====================================');
         // console.log(chat);
         // console.log("====================================");
         setMessages(res.data.messages);
-        // console.log("====================================");
-        // console.log(messages);
-        // console.log("====================================");
+        setObj((prevObj) =>
+          prevObj.map((conversation) =>
+            conversation.lastMessage.id === res.data.lastMessage.id
+              ? {
+                  ...conversation,
+                  lastMessage: {
+                    ...conversation.lastMessage,
+                    content: res.data.lastMessage.content,
+                    sentAt: res.data.lastMessage.sentAt, // Update the sent time
+                    senderName: res.data.lastMessage.senderName,
+                  },
+                }
+              : conversation
+          )
+        );
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -430,14 +395,29 @@ console.log('====================================');
           },
         }
       );
-
-      console.log("Message sent:", response.data);
-
+      console.log("====================================");
+      console.log(response.data);
+      console.log("====================================");
       setMessages((prevMessages) =>
         prevMessages.map((msg) =>
-          msg.id === tempId
+          msg?.id === tempId
             ? { ...response.data, isTemporary: false } // Replace temp message
             : msg
+        )
+      );
+      setObj((prevObj) =>
+        prevObj.map((conversation) =>
+          conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+            ? {
+                ...conversation,
+                lastMessage: {
+                  ...conversation.lastMessage,
+                  content: response.data.lastMessage.content,
+                  sentAt: response.data.lastMessage.sentAt, // Update the sent time
+                  senderName: response.data.lastMessage.senderName,
+                },
+              }
+            : conversation
         )
       );
     } catch (error) {
@@ -492,9 +472,6 @@ console.log('====================================');
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
-        console.log("====================================");
-        console.log(res.data);
-        console.log("====================================");
         setChat((prevChat) => ({
           ...prevChat,
           messages: prevChat.messages.map((msg) =>
@@ -507,6 +484,22 @@ console.log('====================================');
 
           return newFlags;
         });
+
+        setObj((prevObj) =>
+          prevObj.map((conversation) =>
+            conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+              ? {
+                  ...conversation,
+                  lastMessage: {
+                    ...conversation.lastMessage,
+                    content: response.data.lastMessage.content,
+                    sentAt: response.data.lastMessage.sentAt, // Update the sent time
+                    senderName: response.data.lastMessage.senderName,
+                  },
+                }
+              : conversation
+          )
+        );
         getChat(chatId);
       })
       .catch((err) => {
@@ -516,24 +509,37 @@ console.log('====================================');
         }
       });
   }
-  function deleteMsg(msgId) {
+  function deleteMsg(indexx) {
+    const msgId = chat.messages[indexx].id;
+    console.log("====================================");
+    console.log(msgId);
+    console.log("====================================");
     axios
-      .delete(
-        `http://localhost:5017/api/Message/DeleteMessage?Id=${msgId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      )
+      .delete(`http://localhost:5017/api/Message/DeleteMessage?Id=${msgId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
       .then(() => {
-setChat((prevChat) => ({
-  ...prevChat,
-  messages: prevChat.messages.filter((msg) => msg.id !== msgId),
-}));
+        setDropdown({ visible: false, x: 0, y: 0 });
+        setObj((prevObj) =>
+          prevObj.map((conversation) =>
+            conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+              ? {
+                  ...conversation,
+                  lastMessage: {
+                    ...conversation.lastMessage,
+                    content: response.data.lastMessage.content,
+                    sentAt: response.data.lastMessage.sentAt, // Update the sent time
+                    senderName: response.data.lastMessage.senderName,
+                  },
+                }
+              : conversation
+          )
+        );
+        getChat(chatId);
       })
       .catch((err) => {
         console.error("Error deleting project:", err.response?.data || err);
       });
-   
   }
   useEffect(() => {
     getChatsWithMessages();
@@ -698,7 +704,9 @@ setChat((prevChat) => ({
                               className="cursor-pointer flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700"
                             >
                               <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
-                                {msg.content || msg.fileName}
+                                {msg.content == ""
+                                  ? "You deleted this message"
+                                  : msg.content}
                               </p>
                               <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
                                 {msg.sentAt}
@@ -721,8 +729,12 @@ setChat((prevChat) => ({
                                   >
                                     ✏️ Edit
                                   </button>
-                                  <button onClick={()=>{deleteMsg(msg.id)}}
-                                   className="block w-full text-left px-4 py-2 hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      deleteMsg(indexx);
+                                    }}
+                                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                  >
                                     🗑️ Delete
                                   </button>
                                   <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
@@ -741,7 +753,9 @@ setChat((prevChat) => ({
                             </span>
                           </div>
                           <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
-                            {(msg.content || msg.fileName)?(msg.content || msg.fileName):("This message is deleted")}
+                            {msg.content == ""
+                              ? "This message is deleted"
+                              : msg.content}
                           </p>
                           <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
                             {msg.sentAt}
