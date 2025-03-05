@@ -53,8 +53,16 @@ $shadowColor: #718096;
 :root{
      --fc-button-bg-color: #87C2D4;
      --fc-toolbar-title-font-size: 1.2em;
+
     
 }
+
+:global(.fc-event) {
+  background-color: $blue400 !important;
+  border-color: $blue400 !important;
+  color: $white !important;
+}
+
 .imgE{
   border-radius: 50%;
   width: 22px;

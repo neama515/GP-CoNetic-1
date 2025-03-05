@@ -54,8 +54,8 @@ const fetchAssigneesData = async (id) => {
 
       
       if (acc[name]) {
-        acc[name].completeTasks += completeTasks;
-        acc[name].inCompleteTasks += inCompleteTasks;
+        acc[name].completeTasks = completeTasks;
+        acc[name].inCompleteTasks = inCompleteTasks;
       } else {
         acc[name] = { name, completeTasks, inCompleteTasks };
       }
