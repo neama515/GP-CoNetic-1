@@ -1,26 +1,152 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import axios from "axios";
 import Navbar from "../../Components/NavbarHome/NavbarHome";
 import Profile_nav from "../../Components/Profile_nav/Profile_nav";
-import { Dropdown, DropdownItem } from "flowbite-react";
+import { Button, Dropdown, DropdownItem, Label, Modal } from "flowbite-react";
+import profile from "../../Images/download.jpg";
+import styles from "../../CSS/Profile.module.scss";
+import * as signalR from "@microsoft/signalr";
+
 export default function Conversations() {
   const { projectId } = useParams();
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
+  let name = localStorage.getItem("name");
   const [obj, setObj] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  async function getChatsWithMessages(id) {
+  const [chatId, setChatId] = useState("");
+  const [newName, setNewName] = useState("");
+  const [chat, setChat] = useState("");
+  const [members, setMembers] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [openModal1, setOpenModal1] = useState(false);
+  const [flags, setFlags] = useState(
+    new Array(chat?.messages?.length).fill(false)
+  );
+  const [inputMessage, setInputMessage] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const { user } = useContext(usercontext) || {};
+  const [connection, setConnection] = useState(null);
+  const chatContainerRef = useRef(null);
+  const [dropdown, setDropdown] = useState({ visible: false, x: 0, y: 0 });
+  const dropdownRef = useRef(null);
+  console.log("============fffffff========================");
+  console.log(flags);
+  console.log("====================================");
+  // useEffect(() => {
+  //   if (chat?.messages) {
+  //     setFlags(new Array(chat.messages.length).fill(false));
+  //   }
+  // }, [chat?.messages]);
+  useEffect(() => {
+    if (chat?.messages?.length !== flags.length) {
+      setFlags(new Array(chat?.messages?.length).fill(false));
+    }
+  }, [chat?.messages, flags.length]);
+
+  // Handle right-click
+  const handleRightClick = (event) => {
+    event.preventDefault();
+    setDropdown({
+      visible: true,
+      x: event.clientX,
+      y: event.clientY,
+    });
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdown({ visible: false, x: 0, y: 0 });
+      }
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
+    }
+  }, [chat?.messages]); // Runs when messages update
+  useEffect(() => {
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl("http://localhost:5017/chatHub", {
+        accessTokenFactory: () => token,
+        skipNegotiation: true,
+        transport: signalR.HttpTransportType.WebSockets,
+      })
+      .configureLogging(signalR.LogLevel.Information)
+      .build();
+    setConnection(connection);
+  }, []);
+
+  useEffect(() => {
+    if (!connection) return;
+
+    connection.off("ReceiveMessage"); // ✅ Prevent duplicate listeners BEFORE starting connection
+
+    connection
+      .start()
+      .then(() => {
+        console.log("Connected to SignalR!");
+
+        connection.on("ReceiveMessage", (newMessage) => {
+          setMessages((prevMessages) => {
+            // Check if the temp message exists
+            const tempIndex = prevMessages.findIndex(
+              (msg) => msg.id === newMessage.id || msg.isTemporary
+            );
+
+            if (tempIndex !== -1) {
+              // ✅ Replace temp message with actual message
+              return prevMessages.map((msg, index) =>
+                index === tempIndex
+                  ? { ...newMessage, isTemporary: false }
+                  : msg
+              );
+            }
+
+            // ✅ Add only if it doesn't exist
+            return [...prevMessages, newMessage];
+          });
+        });
+      })
+      .catch((error) => console.error("Connection Error:", error));
+
+    return () => {
+      connection.off("ReceiveMessage"); // Cleanup
+    };
+  }, [connection]);
+
+  const getFileIcon = (type) => {
+    if (type.includes("pdf"))
+      return <FaFilePdf className="text-red-500 w-8 h-8" />;
+    if (type.includes("doc") || type.includes("docx"))
+      return <FaFileWord className="text-blue-500 w-8 h-8" />;
+    if (type.includes("xls") || type.includes("xlsx"))
+      return <FaFileExcel className="text-green-500 w-8 h-8" />;
+    return <FaFileAlt className="text-gray-500 w-8 h-8" />;
+  };
+  const extractFileName = (filePath) => {
+    if (!filePath) return "Unknown File";
+    return filePath.split(/[/\\]/).pop();
+  };
+  async function getChatsWithMessages() {
     axios
       .get(`http://localhost:5017/api/Chat/GetAllChatsWithMessages`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
         setToken(token);
-        console.log("====================================");
-        console.log(res.data);
-        console.log("====================================");
+
         setObj(res.data);
       })
       .catch((err) => {
@@ -44,8 +170,6 @@ export default function Conversations() {
         setObj(res.data);
       })
       .catch((err) => {
-        getProjects();
-
         console.error("Error ", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
@@ -58,45 +182,227 @@ export default function Conversations() {
     setSearchTerm(value);
     if (value !== "") {
       searchConversations(value);
+    } else {
+      getChatsWithMessages();
     }
-    if (value == "") getChatsWithMessages();
   }
   async function getMembers(chatId) {
     axios
-      .get(
-        `http://localhost:5017/api/Chat/GetMembers?ChatId=${chatId}`,
+      .get(`http://localhost:5017/api/Chat/GetMembers?ChatId=${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setOpenModal(true);
+        setToken(token);
+        setMembers(res.data);
+      })
+      .catch((err) => {
+        console.error("Error ", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+        alert(err.response?.data || err);
+      });
+  }
+
+  function renameChat(newName) {
+    console.log(newName);
+
+    axios
+      .post(
+        "http://localhost:5017/api/Chat/RenameChat",
+        {
+          chatId: chatId,
+          newName: newName,
+        },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       )
       .then((res) => {
-        setFlag(true);
-        setStr1("You joined successfully");
-        setOpenModal2(false);
-        setToken(token);
-        getProjects();
-        alert("✅ You joined the project successfully!");
+        setOpenModal1(false);
+        getChatsWithMessages();
       })
       .catch((err) => {
         console.error("Error updating project:", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
         }
+      });
+  }
+  //  function leaveChat(chatId) {
+  //    axios
+  //      .delete(
+  //        `http://localhost:5017/api/Chat/LeaveChat?ChatId=${chatId}`,
+  //        {
+  //          headers: { Authorization: `Bearer ${token}` },
+  //        }
+  //      )
+  //      .then(() => {
+  //       getChatsWithMessages();
+  //      })
+  //      .catch((err) => {
+  //        console.error("Error deleting project:", err.response?.data || err);
+  //      });
+  //      setChatId("")
+  //    }
+
+  async function getChat(chatId) {
+    console.log("====================================");
+    console.log("lolo");
+    console.log("====================================");
+    axios
+      .get(`http://localhost:5017/api/Message/GetChat?ChatId=${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setChat(res.data);
+        console.log("======================cccccccc==============");
+        console.log(chat);
+        console.log("====================================");
+        setMessages(res.data.messages);
+        console.log("====================================");
+        console.log(messages);
+        console.log("====================================");
+      })
+      .catch((err) => {
+        console.error("Error ", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
         alert(err.response?.data || err);
       });
-    setOpenModal2(false);
-    if (obj.length > 0) {
-      localStorage.setItem(
-        "proj1",
-        obj[0]?.name || "Create your first project"
-      );
-      if (obj.length > 1)
-        localStorage.setItem(
-          "proj2",
-          obj[1].name || "Create Your second project"
-        );
-    }
   }
+  // ✅ Function to send messages
+  const handleSendMessage = async () => {
+    if (!inputMessage.trim() && !selectedFile) return;
+
+    const tempId = `temp-${Date.now()}`; // Use a string to differentiate
+    const previewUrl = selectedFile ? URL.createObjectURL(selectedFile) : null;
+
+    // ✅ Add a temporary message
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      {
+        id: tempId,
+        senderId: user.id,
+        senderName: user.name,
+        chatId: chatId,
+        content: inputMessage.trim() || "",
+        fileUrl: previewUrl,
+        fileName: selectedFile?.name || null,
+        type: selectedFile?.type || null,
+        sentAt: new Date().toISOString(),
+        isTemporary: true, // Mark as temporary
+      },
+    ]);
+
+    const formData = new FormData();
+    formData.append("chatId", chatId);
+    if (inputMessage.trim()) formData.append("content", inputMessage);
+    if (selectedFile) {
+      formData.append("file", selectedFile);
+      formData.append("fileName", selectedFile.name);
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5017/api/Message/SendMessage",
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.log("Message sent:", response.data);
+
+      setMessages((prevMessages) =>
+        prevMessages.map((msg) =>
+          msg.id === tempId
+            ? { ...response.data, isTemporary: false } // Replace temp message
+            : msg
+        )
+      );
+    } catch (error) {
+      console.error("Error sending message:", error.response?.data || error);
+      setMessages((prevMessages) =>
+        prevMessages.filter((msg) => msg.id !== tempId)
+      );
+    }
+
+    setInputMessage("");
+    setSelectedFile(null);
+    getChat(chatId);
+  };
+  const [selectedMsg, setSelectedMsg] = useState({
+    MessageId: "",
+    Content: "",
+    File: "",
+  });
+  console.log("====sssssssssss================================");
+  console.log(selectedMsg);
+  console.log("====================================");
+  const handleEditClick = (index) => {
+    console.log("Toggling index:", index); // Debugging index
+    setFlags((prevFlags) => {
+      const newFlags = [...prevFlags];
+      newFlags[index] = !newFlags[index];
+      return newFlags;
+    });
+
+    // console.log('====================================');
+    // console.log(index);
+    // console.log('====================================');
+    // setFlags((prevFlags) => {
+    //   const newFlags = [...prevFlags]; // ✅ Ensure React detects change
+    //   newFlags[index] = !newFlags[index]; // Toggle the flag at the provided index
+    //   return newFlags;
+    // });
+  };
+
+  // function handleEditClick(msg) {
+  //   selectedMsg.MessageId = msg ? msg.id : null;
+  //   selectedMsg.Content = msg ? msg.content : null;
+  //   selectedMsg.MessageId = msg ? msg.fileUrl : null;
+  //   setFlag(true);
+  // }
+  function editMessage(updatedData, index) {
+    // console.log("========================updated============");
+    // console.log(updatedData);
+    // console.log("====================================");
+    // updatedData.id = selectedMsg.MessageId;
+    // updatedData.content = selectedMsg.Content;
+    // updatedData.fileUrl = selectedMsg.File;
+    const form = new FormData(); // Use FormData correctly
+    form.append("MessageId", selectedMsg.MessageId);
+    form.append("Content", selectedMsg.Content);
+    form.append("File", selectedMsg.File);
+    axios
+      .post("http://localhost:5017/api/Message/EditMessage", form, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setMessages((msg) =>
+          msg.map((p) => (p.id === updatedData.id ? res.data : p))
+        );
+        handleClick(index);
+
+        getChat();
+      })
+      .catch((err) => {
+        console.error("Error ", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+      });
+  }
+  useEffect(() => {
+    console.log("Updated Flags:", flags);
+  }, [flags]);
+
   useEffect(() => {
     getChatsWithMessages();
   }, []);
@@ -114,24 +420,31 @@ export default function Conversations() {
             value={searchTerm}
             onChange={handleSearchChange}
           />
-          <div className="p-3 cursor-pointer">
+          <div className="p-3  ">
             {obj.length > 0 ? (
               obj.map((ob, index) => (
-                <div className="grid grid-cols-5 border-b-2 border-gray-300">
-                  <div className="col-span-1 place-content-center place-items-center">
+                <div
+                  className="grid grid-cols-5 border-b-2 border-gray-300 cursor-pointer "
+                  onClick={() => {
+                    setChatId(ob.id);
+                    const newChatId = ob.id; // Get the new value
+                    getChat(newChatId); // Call getChat after setting chatId
+                    return newChatId; // Update stat
+                  }}
+                >
+                  <div className="col-span-1 place-content-center place-items-center ">
                     <img src={ob?.icon} alt="" className="w-14" />
                   </div>
-                  <div className="col-span-4 flex justify-between">
-                    <div className="flex flex-col justify-evenly">
+                  <div className="col-span-4 flex justify-between w-fit">
+                    <div className="flex flex-col items-start justify-start w-fit">
                       {" "}
                       <h3>{ob?.name}</h3>
-                      <p className="pl-4">
-                        <span className="text-gray-600">
+                      <p className="flex flex-col justify-start items-start">
+                        <span className="text-gray-600 ">
                           {" "}
-                          {ob?.lastMessage?.senderName}
+                          {ob?.lastMessage?.senderName}:
                         </span>
-                        :
-                        <span className="text-gray-500">
+                        <span className="text-gray-500 w-56 overflow-hidden text-start">
                           {" "}
                           {ob?.lastMessage?.content || ob?.lastMessage?.type}
                         </span>{" "}
@@ -150,23 +463,242 @@ export default function Conversations() {
             )}
           </div>
         </section>
-        <section className="col-span-5 rounded-md mr-2  border-[#93cee0] shadow-sm shadow-[#93cee0] my-2 h-[630px]">
-          <div className="border-b-2 border-gray-400 flex py-2 px-4 justify-end ">
-            <Dropdown
-              label=""
-              dismissOnClick={false}
-              renderTrigger={() => (
-                <i className="fa-solid fa-ellipsis self-end justify-self-end  cursor-pointer "></i>
-              )}
-            >
-              <Dropdown.Item>Members of chat</Dropdown.Item>
-              <Dropdown.Item>Rename chat</Dropdown.Item>
+        {chatId ? (
+          <section className="col-span-5 rounded-md mr-2  border-[#93cee0] shadow-sm shadow-[#93cee0] my-2 max-h-[630px] ">
+            {chat?.isGroup ? (
+              <div className="h-[630px] ">
+                {" "}
+                <div className="flex justify-between border-b-2 border-gray-400 py-2 px-4 ">
+                  {" "}
+                  <div className="flex items-center">
+                    <img src={chat.icon} />
+                    <span className="px-3">{chat.name}</span>
+                  </div>
+                  <Dropdown
+                    label=""
+                    dismissOnClick={false}
+                    renderTrigger={() => (
+                      <i className="fa-solid fa-ellipsis self-end justify-self-end  cursor-pointer "></i>
+                    )}
+                  >
+                    <Dropdown.Item
+                      onClick={() => {
+                        getMembers(chatId);
+                      }}
+                    >
+                      Members of chat
+                    </Dropdown.Item>
+                    <Dropdown.Item onClick={() => setOpenModal1(true)}>
+                      Rename chat
+                    </Dropdown.Item>
 
-              <Dropdown.Item>Leave chat</Dropdown.Item>
-            </Dropdown>
-          </div>
-        </section>
+                    {/* <Dropdown.Item onClick={() => leaveChat(chatId)}>
+                  Leave chat
+                </Dropdown.Item> */}
+                  </Dropdown>
+                </div>
+                <div
+                  ref={chatContainerRef}
+                  className="h-[523px] flex flex-col flex-grow  items-start py-2 px-4 overflow-y-auto w-full"
+                >
+                  {chat?.messages?.length > 0 ? (
+                    chat?.messages?.map((msg, index) => {
+                      console.log("Message index: ", index); // Debugging the index
+                      return msg?.senderName == name ? (
+                        <div
+                          className="w-full flex flex-col items-end "
+                          key={msg.id || `msg-${index}`}
+                        >
+                          {/* Ensure each element has a unique key */}
+                          {flags[index] ? (
+                            // console.log("Message index: ", index);
+
+                            <div className="cursor-pointer flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700">
+                              <div className="flex items-center">
+                                <input
+                                  name="name"
+                                  type="text"
+                                  value={msg.content || ""}
+                                  placeholder=""
+                                  className="rounded-full w-full border-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md focus:outline-none"
+                                  required
+                                  onChange={(e) =>
+                                    setSelectedMsg({
+                                      ...selectedMsg,
+                                      Content: e.target.value,
+                                    })
+                                  }
+                                />
+                                <Button
+                                  onClick={() => editMessage(msg)}
+                                  className={` rounded-full w-38 mx-2 mt-2 ${styles.profile_Button}`}
+                                >
+                                  Edit{index}
+                                </Button>
+                                <Button
+                                  onClick={() => {
+                                    handleEditClick(index); // Ensure this is the right index
+                                  }}
+                                  className={` rounded-full w-fit mx-2 mt-2 ${styles.profile_Button}`}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div
+                              onContextMenu={handleRightClick}
+                              className="cursor-pointer flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700"
+                            >
+                              <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
+                                {msg.content || msg.fileName}
+                                {index}
+                              </p>
+                              <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+                                {msg.sentAt}
+                              </span>
+                              {dropdown.visible && (
+                                <div
+                                  ref={dropdownRef}
+                                  className="absolute bg-gray-100 shadow-lg border rounded-lg py-2 w-40"
+                                  style={{ top: dropdown.y, left: dropdown.x }}
+                                >
+                                  <button
+                                    onClick={() => handleEditClick(index)} // Ensure correct index
+                                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                  >
+                                    ✏️ Edit
+                                  </button>
+                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
+                                    🗑️ Delete
+                                  </button>
+                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
+                                    👀 Seen By
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
+                          <div className="flex items-center space-x-2 rtl:space-x-reverse justify-between w-full text-gray-500">
+                            <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                              {msg.senderName}
+                            </span>
+                          </div>
+                          <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
+                            {msg.content || msg.fileName}
+                          </p>
+                          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+                            {msg.sentAt}
+                          </span>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="pt-56 h-[523px] w-full text-center">
+                      Send the first message
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center px-2 align-self-end">
+                  {" "}
+                  <input
+                    name="message"
+                    type="text"
+                    placeholder="Type a message"
+                    className="rounded-full w-full relative border-[#93cee0] mb-2 focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+                    required
+                    value={inputMessage}
+                    onChange={(e) => setInputMessage(e.target.value)}
+                    onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                  />
+                  <i
+                    onClick={() => {
+                      handleSendMessage();
+                    }}
+                    className="fa-solid cursor-pointer fa-arrow-up absolute right-7  text-[#8acde2] mt-2"
+                  ></i>
+                </div>
+              </div>
+            ) : (
+              <span></span>
+            )}
+          </section>
+        ) : (
+          <section className="col-span-5 rounded-md mr-2 flex flex-col  border-[#93cee0] shadow-sm shadow-[#93cee0] my-2 h-[630px]">
+            <div className="my-auto">
+              <i className="fa-regular fa-comment"></i>
+              <p className="w-full text-center">Start Messaging</p>
+            </div>
+          </section>
+        )}
       </div>
+      <Modal show={openModal} onClose={() => setOpenModal(false)}>
+        <Modal.Header />
+        <Modal.Body>
+          {Array.isArray(members) && members.length > 0 ? (
+            members?.map((member, index) => {
+              return (
+                <div
+                  key={`${member.id}-${index}`}
+                  className="flex items-center justify-between p-2 my-2 bg-gray-100 rounded-lg shadow-sm"
+                >
+                  <div className="flex items-center space-x-4">
+                    <img
+                      className="w-12 h-12 rounded-full border border-gray-300 cursor-pointer"
+                      src={member.image || profile}
+                      alt={member.fullName}
+                      onClick={() => navigate(`/profile/${member.id}`)}
+                    />
+                    <p className="text-lg font-medium text-gray-800">
+                      {member.fullName}
+                    </p>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center">There is no member</div>
+          )}
+        </Modal.Body>
+      </Modal>
+      <Modal show={openModal1} onClose={() => setOpenModal1(false)}>
+        <Modal.Header />
+        <Modal.Body>
+          <div className=" grid grid-cols-1 ">
+            <div className="mb-2  col-span-1 px-2">
+              <div>
+                <Label htmlFor="chat_name" value="Chat Name" />
+              </div>
+              <input
+                name="name"
+                type="text"
+                value={newName}
+                placeholder="Enter chat name"
+                className="rounded-full w-full border-[#93cee0]  focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+                required
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                }}
+              />
+            </div>
+          </div>
+
+          <div className=" place-self-end">
+            <Button
+              type="submit"
+              className={`place-self-center rounded-full w-38 mx-2 ${styles.profile_Button}`}
+              onClick={() => {
+                renameChat(newName);
+              }}
+            >
+              Edit Chat Name
+            </Button>
+          </div>
+        </Modal.Body>
+      </Modal>
     </>
   );
 }
