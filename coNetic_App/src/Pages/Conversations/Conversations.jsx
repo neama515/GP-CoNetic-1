@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import axios from "axios";
 import Navbar from "../../Components/NavbarHome/NavbarHome";
@@ -10,6 +10,8 @@ import styles from "../../CSS/Profile.module.scss";
 import * as signalR from "@microsoft/signalr";
 
 export default function Conversations() {
+  const navigate = useNavigate();
+
   const { projectId } = useParams();
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
@@ -20,9 +22,11 @@ export default function Conversations() {
   const [newName, setNewName] = useState("");
   const [chat, setChat] = useState("");
   const [members, setMembers] = useState([]);
+  const [people, setPeople] = useState([]);
   const [messages, setMessages] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
+  const [openModal2, setOpenModal2] = useState(false);
   const [flags, setFlags] = useState(
     new Array(chat?.messages?.length).fill(false)
   );
@@ -34,7 +38,6 @@ export default function Conversations() {
   const chatContainerRef = useRef(null);
   const [dropdown, setDropdown] = useState({ visible: false, x: 0, y: 0 });
   const dropdownRef = useRef(null);
-
   // useEffect(() => {
   //   if (chat?.messages) {
   //     setFlags(new Array(chat.messages.length).fill(false));
@@ -86,9 +89,6 @@ export default function Conversations() {
       .build();
     setConnection(connection);
   }, []);
-  console.log("====================================");
-  console.log(chat.messages);
-  console.log("====================================");
 
   useEffect(() => {
     if (!connection) return;
@@ -105,27 +105,41 @@ export default function Conversations() {
 
         // 🔹 New message received
         connection.on("ReceiveMessage", (newMessage) => {
-          console.log("📩 New Message:", newMessage);
+          getChat(newMessage.chatId);
 
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: [...prevChat.messages, newMessage], // Append new message
-          }));
           setObj((prevObj) =>
             prevObj.map((conversation) =>
-              conversation?.lastMessage?.id === newMessage?.lastMessage?.id
-                ? {
-                    ...conversation,
-                    lastMessage: {
-                      ...conversation.lastMessage,
-                      content: newMessage.lastMessage.content,
-                      sentAt: newMessage.lastMessage.sentAt, // Update the sent time
-                      senderName: newMessage.lastMessage.senderName,
-                    },
-                  }
+              conversation.id === chatId
+                ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
                 : conversation
             )
           );
+          console.log("📩 [Receiver] New Message:", newMessage);
+
+          setChat((prevChat) => ({
+            ...prevChat,
+            messages: [...(prevChat?.messages || []), newMessage], // ✅ Ensures messages is never undefined
+          }));
+
+          setObj((prevObj) => {
+            const updatedObj = prevObj.map((conversation) =>
+              conversation?.lastMessage?.id === newMessage?.lastMessage?.id
+                ? {
+                    ...conversation,
+                    lastMessage: { ...newMessage },
+                    unReadedCount: 0,
+                  }
+                : conversation
+            );
+            console.log("📌 Updated Conversations:", updatedObj);
+
+            return [...updatedObj];
+          });
+
+          getChat(newMessage.chatId);
+
+          // Call the function asynchronously
+          getChatsWithMessages();
         });
 
         // 🔹 Message edited
@@ -134,27 +148,25 @@ export default function Conversations() {
 
           setChat((prevChat) => ({
             ...prevChat,
-            messages: prevChat.messages.map((msg) =>
+            messages: prevChat?.messages?.map((msg) =>
               msg.id === updatedMessage.id
                 ? { ...msg, content: updatedMessage.content }
                 : msg
             ),
           }));
+
           setObj((prevObj) =>
             prevObj.map((conversation) =>
               conversation?.lastMessage?.id === updatedMessage?.lastMessage?.id
                 ? {
                     ...conversation,
-                    lastMessage: {
-                      ...conversation.lastMessage,
-                      content: updatedMessage.lastMessage.content,
-                      sentAt: updatedMessage.lastMessage.sentAt, // Update the sent time
-                      senderName: updatedMessage.lastMessage.senderName,
-                    },
+                    lastMessage: { ...updatedMessage?.lastMessage },
                   }
                 : conversation
             )
           );
+
+          getChatsWithMessages();
         });
 
         // 🔹 Message "deleted" (content removed but message stays)
@@ -163,30 +175,41 @@ export default function Conversations() {
 
           setChat((prevChat) => ({
             ...prevChat,
-            messages: prevChat.messages.map((msg) =>
+            messages: prevChat?.messages?.map((msg) =>
               msg.id === deletedMessage.id
-                ? { ...msg, content: deletedMessage.content } // 👈 Update instead of removing
+                ? { ...msg, content: deletedMessage.content }
                 : msg
             ),
           }));
+
           setObj((prevObj) =>
             prevObj.map((conversation) =>
               conversation?.lastMessage?.id === deletedMessage?.lastMessage?.id
                 ? {
                     ...conversation,
-                    lastMessage: {
-                      ...conversation.lastMessage,
-                      content: deletedMessage.lastMessage.content,
-                      sentAt: deletedMessage.lastMessage.sentAt, // Update the sent time
-                      senderName: deletedMessage.lastMessage.senderName,
-                    },
+                    lastMessage: { ...deletedMessage?.lastMessage },
                   }
                 : conversation
             )
           );
+
+          getChatsWithMessages();
         });
+
+        getChatsWithMessages(); // Initial sync
       })
       .catch((error) => console.error("❌ SignalR Error:", error));
+
+    // Handle disconnection and reconnection
+    connection.onclose(async () => {
+      console.log("🔴 SignalR Disconnected, Reconnecting...");
+      try {
+        await connection.start();
+        console.log("✅ Reconnected to SignalR");
+      } catch (err) {
+        console.error("❌ Reconnect Failed:", err);
+      }
+    });
 
     return () => {
       connection.off("ReceiveMessage");
@@ -195,15 +218,15 @@ export default function Conversations() {
     };
   }, [connection]);
 
-  const getFileIcon = (type) => {
-    if (type.includes("pdf"))
-      return <FaFilePdf className="text-red-500 w-8 h-8" />;
-    if (type.includes("doc") || type.includes("docx"))
-      return <FaFileWord className="text-blue-500 w-8 h-8" />;
-    if (type.includes("xls") || type.includes("xlsx"))
-      return <FaFileExcel className="text-green-500 w-8 h-8" />;
-    return <FaFileAlt className="text-gray-500 w-8 h-8" />;
-  };
+  // const getFileIcon = (type) => {
+  //   if (type.includes("pdf"))
+  //     return <FaFilePdf className="text-red-500 w-8 h-8" />;
+  //   if (type.includes("doc") || type.includes("docx"))
+  //     return <FaFileWord className="text-blue-500 w-8 h-8" />;
+  //   if (type.includes("xls") || type.includes("xlsx"))
+  //     return <FaFileExcel className="text-green-500 w-8 h-8" />;
+  //   return <FaFileAlt className="text-gray-500 w-8 h-8" />;
+  // };
   const extractFileName = (filePath) => {
     if (!filePath) return "Unknown File";
     return filePath.split(/[/\\]/).pop();
@@ -217,9 +240,6 @@ export default function Conversations() {
         setToken(token);
 
         setObj(res.data);
-        console.log("====================================");
-        console.log(res.data);
-        console.log("====================================");
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -318,6 +338,13 @@ export default function Conversations() {
   //    }
 
   async function getChat(chatId) {
+    setObj((prevObj) =>
+      prevObj.map((conversation) =>
+        conversation.id === chatId
+          ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
+          : conversation
+      )
+    );
     axios
       .get(`http://localhost:5017/api/Message/GetChat?ChatId=${chatId}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -330,19 +357,21 @@ export default function Conversations() {
         setMessages(res.data.messages);
         setObj((prevObj) =>
           prevObj.map((conversation) =>
-            conversation.lastMessage.id === res.data.lastMessage.id
+            conversation?.lastMessage?.id === res?.data?.lastMessage?.id
               ? {
                   ...conversation,
                   lastMessage: {
                     ...conversation.lastMessage,
-                    content: res.data.lastMessage.content,
-                    sentAt: res.data.lastMessage.sentAt, // Update the sent time
-                    senderName: res.data.lastMessage.senderName,
+                    content: res?.data?.lastMessage?.content,
+                    sentAt: res?.data?.lastMessage?.sentAt, // Update the sent time
+                    senderName: res?.data?.lastMessage?.senderName,
                   },
+                  unReadedCount: 0,
                 }
               : conversation
           )
         );
+        getChatsWithMessages();
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -395,9 +424,7 @@ export default function Conversations() {
           },
         }
       );
-      console.log("====================================");
-      console.log(response.data);
-      console.log("====================================");
+
       setMessages((prevMessages) =>
         prevMessages.map((msg) =>
           msg?.id === tempId
@@ -416,6 +443,7 @@ export default function Conversations() {
                   sentAt: response.data.lastMessage.sentAt, // Update the sent time
                   senderName: response.data.lastMessage.senderName,
                 },
+                unReadedCount: 0,
               }
             : conversation
         )
@@ -426,7 +454,7 @@ export default function Conversations() {
         prevMessages.filter((msg) => msg.id !== tempId)
       );
     }
-
+    getChatsWithMessages();
     setInputMessage("");
     setSelectedFile(null);
     getChat(chatId);
@@ -436,9 +464,7 @@ export default function Conversations() {
     Content: "",
     File: "",
   });
-  // console.log("====sssssssssss================================");
-  // console.log(selectedMsg);
-  // console.log("====================================");
+
   const handleEditClick = (indexx, msg) => {
     setFlags((prevFlags) => {
       const newFlags = [...prevFlags];
@@ -487,7 +513,7 @@ export default function Conversations() {
 
         setObj((prevObj) =>
           prevObj.map((conversation) =>
-            conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+            conversation?.lastMessage?.id === res?.data?.lastMessage?.id
               ? {
                   ...conversation,
                   lastMessage: {
@@ -501,6 +527,7 @@ export default function Conversations() {
           )
         );
         getChat(chatId);
+        getChatsWithMessages();
       })
       .catch((err) => {
         console.error("Error ", err.response?.data || err);
@@ -511,18 +538,16 @@ export default function Conversations() {
   }
   function deleteMsg(indexx) {
     const msgId = chat.messages[indexx].id;
-    console.log("====================================");
-    console.log(msgId);
-    console.log("====================================");
+
     axios
       .delete(`http://localhost:5017/api/Message/DeleteMessage?Id=${msgId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      .then(() => {
+      .then((res) => {
         setDropdown({ visible: false, x: 0, y: 0 });
         setObj((prevObj) =>
           prevObj.map((conversation) =>
-            conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+            conversation?.lastMessage?.id === res?.data?.lastMessage?.id
               ? {
                   ...conversation,
                   lastMessage: {
@@ -536,9 +561,32 @@ export default function Conversations() {
           )
         );
         getChat(chatId);
+        getChatsWithMessages();
       })
       .catch((err) => {
         console.error("Error deleting project:", err.response?.data || err);
+      });
+  }
+  async function seenBy(msgId) {
+    axios
+      .get(
+        `http://localhost:5017/api/Message/MessageReadBy?MessageId=${msgId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        setOpenModal2(true);
+        console.log(res.data);
+
+        setPeople(res.data);
+      })
+      .catch((err) => {
+        console.error("Error ", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+        alert(err.response?.data || err);
       });
   }
   useEffect(() => {
@@ -567,6 +615,13 @@ export default function Conversations() {
                     setChatId(ob.id);
                     const newChatId = ob.id; // Get the new value
                     getChat(newChatId); // Call getChat after setting chatId
+                    setObj((prevObj) =>
+                      prevObj.map((conversation) =>
+                        conversation.id === newChatId
+                          ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
+                          : conversation
+                      )
+                    );
                     return newChatId; // Update stat
                   }}
                 >
@@ -574,22 +629,35 @@ export default function Conversations() {
                     <img src={ob?.icon} alt="" className="w-14" />
                   </div>
                   <div className="col-span-4 flex justify-between w-fit">
-                    <div className="flex flex-col items-start justify-start w-fit">
-                      {" "}
+                    <div className="flex flex-col items-start justify-start w-fit mt-2">
                       <h3>{ob?.name}</h3>
                       <p className="flex flex-col justify-start items-start">
                         <span className="text-gray-600 ">
-                          {" "}
-                          {ob?.lastMessage?.senderName}:
+                          {ob?.lastMessage?.senderName == name
+                            ? "You"
+                            : ob?.lastMessage?.senderName}
+                          :
                         </span>
                         <span className="text-gray-500 w-56 overflow-hidden text-start">
-                          {" "}
-                          {ob?.lastMessage?.content || ob?.lastMessage?.type}
+                          {ob?.lastMessage?.senderName == name
+                            ? ob?.lastMessage?.content == ""
+                              ? "You deleted this message"
+                              : ob?.lastMessage?.content
+                            : ob?.lastMessage?.content == ""
+                            ? "This message is deleted"
+                            : ob?.lastMessage?.content}
                         </span>{" "}
                       </p>
                     </div>
-                    <div className="text-gray-500">
+                    <div className="text-gray-500 w-28 pr-2 text-center">
                       {ob?.lastMessage?.sentAt}
+                      {ob.id == chatId || ob.unReadedCount == 0 ? (
+                        <span></span>
+                      ) : (
+                        <div className="bg-red-600 rounded-full mx-auto text-white my-1 w-10 flex justify-center items-center h-10 ">
+                          {ob?.unReadedCount}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -609,7 +677,7 @@ export default function Conversations() {
                 <div className="flex justify-between border-b-2 border-gray-400 py-2 px-4 ">
                   {" "}
                   <div className="flex items-center">
-                    <img src={chat.icon} />
+                    <img src={chat.icon} className="w-8" />
                     <span className="px-3">{chat.name}</span>
                   </div>
                   <Dropdown
@@ -714,7 +782,7 @@ export default function Conversations() {
                               {dropdown.visible && (
                                 <div
                                   ref={dropdownRef}
-                                  className="absolute bg-gray-100 shadow-lg border rounded-lg py-2 w-40"
+                                  className="absolute bg-gray-100  border rounded-lg py-2 w-40"
                                   style={{
                                     top: dropdown.y,
                                     left: dropdown.x,
@@ -737,7 +805,12 @@ export default function Conversations() {
                                   >
                                     🗑️ Delete
                                   </button>
-                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      seenBy(msg.id);
+                                    }}
+                                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                  >
                                     👀 Seen By
                                   </button>
                                 </div>
@@ -864,6 +937,47 @@ export default function Conversations() {
               Edit Chat Name
             </Button>
           </div>
+        </Modal.Body>
+      </Modal>
+      <Modal show={openModal2} onClose={() => setOpenModal2(false)}>
+        <Modal.Header />
+        <Modal.Body>
+          {Array.isArray(people) && people.length > 0 ? (
+            people?.map((member) => {
+              if (people.length == 1 && people.name === name) {
+                return (
+                  <div className="text-center" key={member.id}>
+                    There is no members
+                  </div>
+                );
+              }
+              if (member.name === name) {
+                return <div className="text-center" key={member.id}></div>;
+              }
+
+              return (
+                <div
+                  key={member.id}
+                  className="flex items-center justify-between p-2 my-2 bg-gray-100 rounded-lg shadow-sm"
+                >
+                  <div className="flex items-center space-x-4">
+                    <img
+                      className="w-12 h-12 rounded-full border border-gray-300 cursor-pointer"
+                      src={member.image || profile}
+                      alt={member.name}
+                      onClick={() => navigate(`/profile/${member.id}`)}
+                    />
+                    <p className="text-lg font-medium text-gray-800">
+                      {member.name}
+                    </p>
+                  </div>
+                  <div className="text-gray-600">Read at {member.readAt}</div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center">There is no members</div>
+          )}
         </Modal.Body>
       </Modal>
     </>
