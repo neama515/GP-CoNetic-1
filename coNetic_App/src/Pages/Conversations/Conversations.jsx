@@ -58,7 +58,9 @@ export default function Conversations() {
       y: event.clientY,
     });
   };
-
+  console.log("====================================");
+  console.log(people);
+  console.log("====================================");
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -89,7 +91,6 @@ export default function Conversations() {
       .build();
     setConnection(connection);
   }, []);
-
   useEffect(() => {
     if (!connection) return;
 
@@ -97,6 +98,7 @@ export default function Conversations() {
     connection.off("ReceiveMessage");
     connection.off("MessageEdited");
     connection.off("MessageDeleted");
+    connection.off("ChatCleared"); // Remove previous listener
 
     connection
       .start()
@@ -105,40 +107,31 @@ export default function Conversations() {
 
         // 🔹 New message received
         connection.on("ReceiveMessage", (newMessage) => {
-          getChat(newMessage.chatId);
-
           setObj((prevObj) =>
             prevObj.map((conversation) =>
               conversation.id === chatId
-                ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
+                ? { ...conversation, unReadedCount: 0 }
                 : conversation
             )
           );
+
           console.log("📩 [Receiver] New Message:", newMessage);
-
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: [...(prevChat?.messages || []), newMessage], // ✅ Ensures messages is never undefined
-          }));
-
-          setObj((prevObj) => {
-            const updatedObj = prevObj.map((conversation) =>
-              conversation?.lastMessage?.id === newMessage?.lastMessage?.id
-                ? {
-                    ...conversation,
-                    lastMessage: { ...newMessage },
-                    unReadedCount: 0,
-                  }
-                : conversation
-            );
-            console.log("📌 Updated Conversations:", updatedObj);
-
-            return [...updatedObj];
+          setChat((prevChat) => {
+            if (prevChat?.id !== chatId) return prevChat;
+            return {
+              ...prevChat,
+              messages: [...(prevChat?.messages || []), newMessage],
+            };
           });
 
-          getChat(newMessage.chatId);
+          setObj((prevObj) =>
+            prevObj.map((conversation) =>
+              conversation?.lastMessage?.id === newMessage?.lastMessage?.id
+                ? { ...conversation, lastMessage: { ...newMessage } }
+                : conversation
+            )
+          );
 
-          // Call the function asynchronously
           getChatsWithMessages();
         });
 
@@ -146,14 +139,17 @@ export default function Conversations() {
         connection.on("MessageEdited", (updatedMessage) => {
           console.log("✏️ Edited Message:", updatedMessage);
 
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: prevChat?.messages?.map((msg) =>
-              msg.id === updatedMessage.id
-                ? { ...msg, content: updatedMessage.content }
-                : msg
-            ),
-          }));
+          setChat((prevChat) => {
+            if (prevChat?.id !== chatId) return prevChat;
+            return {
+              ...prevChat,
+              messages: prevChat?.messages?.map((msg) =>
+                msg.id === updatedMessage.id
+                  ? { ...msg, content: updatedMessage.content }
+                  : msg
+              ),
+            };
+          });
 
           setObj((prevObj) =>
             prevObj.map((conversation) =>
@@ -169,18 +165,22 @@ export default function Conversations() {
           getChatsWithMessages();
         });
 
-        // 🔹 Message "deleted" (content removed but message stays)
+        // 🔹 Message deleted
         connection.on("MessageDeleted", (deletedMessage) => {
           console.log("🗑️ Deleted Message:", deletedMessage);
 
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: prevChat?.messages?.map((msg) =>
-              msg.id === deletedMessage.id
-                ? { ...msg, content: deletedMessage.content }
-                : msg
-            ),
-          }));
+          setChat((prevChat) =>
+            prevChat?.id === chatId
+              ? {
+                  ...prevChat,
+                  messages: prevChat?.messages?.map((msg) =>
+                    msg.id === deletedMessage.id
+                      ? { ...msg, content: deletedMessage.content }
+                      : msg
+                  ),
+                }
+              : prevChat
+          );
 
           setObj((prevObj) =>
             prevObj.map((conversation) =>
@@ -192,8 +192,16 @@ export default function Conversations() {
                 : conversation
             )
           );
-
           getChatsWithMessages();
+        });
+
+        // 🔹 Chat cleared
+        connection.on("ChatCleared", (chatId) => {
+          console.log(`🧹 Chat Cleared: ${chatId}`);
+
+          setChat((prevChat) =>
+            prevChat?.id === chatId ? { ...prevChat, messages: [] } : prevChat
+          );
         });
 
         getChatsWithMessages(); // Initial sync
@@ -215,8 +223,154 @@ export default function Conversations() {
       connection.off("ReceiveMessage");
       connection.off("MessageEdited");
       connection.off("MessageDeleted");
+      connection.off("ChatCleared");
     };
   }, [connection]);
+
+  // useEffect(() => {
+  //   if (!connection) return;
+
+  //   // Remove previous listeners to prevent duplicates
+  //   connection.off("ReceiveMessage");
+  //   connection.off("MessageEdited");
+  //   connection.off("MessageDeleted");
+
+  //   connection
+  //     .start()
+  //     .then(() => {
+  //       console.log("✅ SignalR Connected");
+
+  //       // 🔹 New message received
+  //       connection.on("ReceiveMessage", (newMessage) => {
+  //         // markRead(newMessage.id)
+  //         setObj((prevObj) =>
+  //           prevObj.map((conversation) =>
+  //             conversation.id === chatId
+  //               ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
+  //               : conversation
+  //           )
+  //         );
+  //         console.log("📩 [Receiver] New Message:", newMessage);
+  //         setChat((prevChat) => {
+  //           if (prevChat?.id !== chatId) {
+  //             return prevChat; // ✅ Do nothing if it's not the correct chat
+  //           }
+  //           return {
+  //             ...prevChat,
+  //             messages: [...(prevChat?.messages || []), newMessage],
+  //           };
+  //         });
+
+  //         setObj((prevObj) => {
+  //           const updatedObj = prevObj.map((conversation) =>
+  //             conversation?.lastMessage?.id === newMessage?.lastMessage?.id
+  //               ? {
+  //                   ...conversation,
+  //                   lastMessage: { ...newMessage },
+  //                 }
+  //               : conversation
+  //           );
+  //           console.log("📌 Updated Conversations:", updatedObj);
+
+  //           return [...updatedObj];
+  //         });
+
+  //         // Call the function asynchronously
+  //         getChatsWithMessages();
+  //       });
+
+  //       // 🔹 Message edited
+  //       connection.on("MessageEdited", (updatedMessage) => {
+  //         console.log("✏️ Edited Message:", updatedMessage);
+
+  //         setChat((prevChat) => {
+  //           if (prevChat?.id !== chatId) {
+  //             return prevChat; // ✅ Do nothing if it's not the correct chat
+  //           }
+  //           return {
+  //             ...prevChat,
+  //             messages: prevChat?.messages?.map((msg) =>
+  //               msg.id === updatedMessage.id
+  //                 ? { ...msg, content: updatedMessage.content }
+  //                 : msg
+  //             ),
+  //           };
+  //         });
+
+  //         setObj((prevObj) =>
+  //           prevObj.map((conversation) =>
+  //             conversation?.lastMessage?.id === updatedMessage?.lastMessage?.id
+  //               ? {
+  //                   ...conversation,
+  //                   lastMessage: { ...updatedMessage?.lastMessage },
+  //                 }
+  //               : conversation
+  //           )
+  //         );
+
+  //         getChatsWithMessages();
+  //       });
+
+  //       // 🔹 Message "deleted" (content removed but message stays)
+  //       connection.on("MessageDeleted", (deletedMessage) => {
+  //         console.log("🗑️ Deleted Message:", deletedMessage);
+
+  //         // setChat((prevChat) => ({
+  //         //   ...prevChat,
+  //         //   messages: prevChat?.messages?.map((msg) =>
+  //         //     msg.id === deletedMessage.id
+  //         //       ? { ...msg, content: deletedMessage.content }
+  //         //       : msg
+  //         //   ),
+  //         // }));
+  //         setChat((prevChat) =>
+  //           prevChat?.id === chatId
+  //             ? {
+  //                 ...prevChat,
+  //                 messages: prevChat?.messages?.map((msg) =>
+  //                   msg.id === deletedMessage.id
+  //                     ? { ...msg, content: deletedMessage.content }
+  //                     : msg
+  //                 ),
+  //               }
+  //             : prevChat
+  //         );
+
+  //         setObj((prevObj) =>
+  //           prevObj.map((conversation) =>
+  //             conversation?.lastMessage?.id === deletedMessage?.lastMessage?.id
+  //               ? {
+  //                   ...conversation,
+  //                   lastMessage: { ...deletedMessage?.lastMessage },
+  //                 }
+  //               : conversation
+  //           )
+  //         );
+
+  //         getChatsWithMessages();
+  //       });
+
+  //       getChatsWithMessages(); // Initial sync
+  //     })
+  //     .catch((error) => console.error("❌ SignalR Error:", error));
+
+  //   // Handle disconnection and reconnection
+  //   connection.onclose(async () => {
+  //     console.log("🔴 SignalR Disconnected, Reconnecting...");
+  //     try {
+  //       await connection.start();
+  //       console.log("✅ Reconnected to SignalR");
+  //     } catch (err) {
+  //       console.error("❌ Reconnect Failed:", err);
+  //     }
+  //   });
+
+  //   return () => {
+  //     connection.off("ReceiveMessage");
+  //     connection.off("MessageEdited");
+  //     connection.off("MessageDeleted");
+  //   };
+  // }, [connection]);
 
   // const getFileIcon = (type) => {
   //   if (type.includes("pdf"))
@@ -320,41 +474,43 @@ export default function Conversations() {
         }
       });
   }
-  //  function leaveChat(chatId) {
-  //    axios
-  //      .delete(
-  //        `http://localhost:5017/api/Chat/LeaveChat?ChatId=${chatId}`,
-  //        {
-  //          headers: { Authorization: `Bearer ${token}` },
-  //        }
-  //      )
-  //      .then(() => {
-  //       getChatsWithMessages();
-  //      })
-  //      .catch((err) => {
-  //        console.error("Error deleting project:", err.response?.data || err);
-  //      });
-  //      setChatId("")
-  //    }
+  function clearChat(chatId) {
+    axios
+      .delete(`http://localhost:5017/api/Message/ClearChat?ChatId=${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        console.log(res.data);
+
+        getChatsWithMessages();
+      })
+      .catch((err) => {
+        console.error("Error deleting project:", err.response?.data || err);
+      });
+    setChatId("");
+  }
 
   async function getChat(chatId) {
-    setObj((prevObj) =>
-      prevObj.map((conversation) =>
-        conversation.id === chatId
-          ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
-          : conversation
-      )
-    );
+    // setObj((prevObj) =>
+    //   prevObj.map((conversation) =>
+    //     conversation.id === chatId
+    //       ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
+    //       : conversation
+    //   )
+    // );
     axios
       .get(`http://localhost:5017/api/Message/GetChat?ChatId=${chatId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
         setChat(res.data);
-        // console.log("======================cccccccc==============");
-        // console.log(chat);
-        // console.log("====================================");
-        setMessages(res.data.messages);
+        console.log("======================cccccccc==============");
+        console.log(chat);
+        console.log("====================================");
+        console.log("======================cccccccc==============");
+        console.log(res.data);
+        console.log("====================================");
+        setMessages(res?.data?.messages);
         setObj((prevObj) =>
           prevObj.map((conversation) =>
             conversation?.lastMessage?.id === res?.data?.lastMessage?.id
@@ -366,7 +522,7 @@ export default function Conversations() {
                     sentAt: res?.data?.lastMessage?.sentAt, // Update the sent time
                     senderName: res?.data?.lastMessage?.senderName,
                   },
-                  unReadedCount: 0,
+                  // unReadedCount: 0,
                 }
               : conversation
           )
@@ -404,6 +560,7 @@ export default function Conversations() {
         isTemporary: true, // Mark as temporary
       },
     ]);
+    console.log(chat);
 
     const formData = new FormData();
     formData.append("chatId", chatId);
@@ -443,7 +600,7 @@ export default function Conversations() {
                   sentAt: response.data.lastMessage.sentAt, // Update the sent time
                   senderName: response.data.lastMessage.senderName,
                 },
-                unReadedCount: 0,
+                // unReadedCount: 0,
               }
             : conversation
         )
@@ -576,7 +733,6 @@ export default function Conversations() {
         }
       )
       .then((res) => {
-        setOpenModal2(true);
         console.log(res.data);
 
         setPeople(res.data);
@@ -587,6 +743,29 @@ export default function Conversations() {
           console.error("Validation Errors:", err.response.data.errors);
         }
         alert(err.response?.data || err);
+      });
+  }
+  function markRead(msgId) {
+    axios
+      .post(
+        `http://localhost:5017/api/Message/MarkRead`,
+        {
+          messageId: msgId,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        console.log("====ggggg================================");
+        console.log(res);
+        console.log("====================================");
+      })
+      .catch((err) => {
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
       });
   }
   useEffect(() => {
@@ -615,13 +794,13 @@ export default function Conversations() {
                     setChatId(ob.id);
                     const newChatId = ob.id; // Get the new value
                     getChat(newChatId); // Call getChat after setting chatId
-                    setObj((prevObj) =>
-                      prevObj.map((conversation) =>
-                        conversation.id === newChatId
-                          ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
-                          : conversation
-                      )
-                    );
+                    // setObj((prevObj) =>
+                    //   prevObj.map((conversation) =>
+                    //     conversation.id === newChatId
+                    //       ? { ...conversation, unReadedCount: 0 } // 👈 Immediately update UI
+                    //       : conversation
+                    //   )
+                    // );
                     return newChatId; // Update stat
                   }}
                 >
@@ -694,13 +873,19 @@ export default function Conversations() {
                     >
                       Members of chat
                     </Dropdown.Item>
-                    <Dropdown.Item onClick={() => setOpenModal1(true)}>
-                      Rename chat
-                    </Dropdown.Item>
+                    {chat?.mangerName == name ? (
+                      <div>
+                        <Dropdown.Item onClick={() => setOpenModal1(true)}>
+                          Rename chat
+                        </Dropdown.Item>
 
-                    {/* <Dropdown.Item onClick={() => leaveChat(chatId)}>
-                  Leave chat
-                </Dropdown.Item> */}
+                        <Dropdown.Item onClick={() => clearChat(chatId)}>
+                          Clear chat
+                        </Dropdown.Item>
+                      </div>
+                    ) : (
+                      ""
+                    )}
                   </Dropdown>
                 </div>
                 <div
@@ -782,7 +967,7 @@ export default function Conversations() {
                               {dropdown.visible && (
                                 <div
                                   ref={dropdownRef}
-                                  className="absolute bg-gray-100  border rounded-lg py-2 w-40"
+                                  className="absolute bg-gray-100  border rounded-lg py-2 w-40 z-[999]"
                                   style={{
                                     top: dropdown.y,
                                     left: dropdown.x,
