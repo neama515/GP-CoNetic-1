@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import person from '../../Images/image.png'
 
 export default function Notification() {
   const [isOpen, setIsOpen] = useState(false);
@@ -83,7 +84,7 @@ export default function Notification() {
                 notifications.map((notification) => (
                   <div key={notification.id} className="flex px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700">
                     <div className="shrink-0">
-                      <img className="rounded-full w-11 h-11" src={notification.senderImage || "/default-avatar.png"} alt="Sender" />
+                      <img className="rounded-full w-11 h-11" src={notification.senderImage || person} alt="Sender" />
                     </div>
                     <div className="w-full ps-3">
                       <div className="text-gray-500 text-sm mb-1.5 dark:text-gray-400">{notification.content}</div>
