@@ -122,7 +122,7 @@ export default function Calendar() {
   return (
     <>
     <BoardNav/>
-      {/* <Profile_nav /> */}
+ 
       <div className={styles.calendar}>
         {loading ? (
           <div class="text-center pt-4">

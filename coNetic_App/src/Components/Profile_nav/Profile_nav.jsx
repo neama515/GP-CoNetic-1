@@ -7,6 +7,7 @@ import {  Link, useNavigate } from "react-router-dom";
 import SideBar from "../SideBar/SideBar";
 import axios from "axios";
 import profile1 from "../../Images/download.jpg";
+import Notification from "../Notification/Notification";
 
 export default function Profile_nav() {
    const [obj, setObj] = useState(null);
@@ -14,7 +15,7 @@ export default function Profile_nav() {
    const[loading,setLoading]= useState(true);
   const { setToken, token } = useContext(usercontext);
   const { user, setUser } = useContext(usercontext);
-  const storedImage = localStorage.getItem("profileImage"); // Get cached image
+  const storedImage = localStorage.getItem("profileImage"); 
 let navigate=useNavigate()
   function logout() {
     localStorage.removeItem("token")
@@ -65,6 +66,7 @@ let navigate=useNavigate()
         className={`flex py-1 items-center justify-between ${styles.profile_nav} `}
       >
         <div className="flex justify-between items-center">
+          
           <SideBar proj={obj} />
           {location.pathname == "/projects" ? (
             <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white">
@@ -94,8 +96,11 @@ let navigate=useNavigate()
           ) : (
             <span className="flex self-center justify-self-end whitespace-nowrap text-2xl font-semibold dark:text-white"></span>
           )}
+          
         </div>
-        <div className=" md:order-2 flex justify-between px-2 drop">
+      
+        <div className=" md:order-2 flex justify-between px-2 drop ">
+        <Notification />
         <img
   src={obj?.image ? obj.image.replace(/\\/g, "/") : storedImage || profile1}
   alt="Profile Pic"
