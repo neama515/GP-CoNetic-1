@@ -199,7 +199,9 @@ export default function BoardNav() {
         </ul>
         <ul className="flex items-center gap-6 text-xl">
           <li className="cursor-pointer">
+          <Link to={`/meeting/${projectId}`}>
             <FaVideo />
+            </Link>
           </li>
           <li className="cursor-pointer">
             <Link to={`/calendar/${projectId}`}>
