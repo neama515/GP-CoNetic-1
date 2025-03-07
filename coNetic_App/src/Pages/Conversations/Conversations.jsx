@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { usercontext } from "../../Components/UserContext/UserContext";
 import axios from "axios";
 import Navbar from "../../Components/NavbarHome/NavbarHome";
@@ -8,8 +8,11 @@ import { Button, Dropdown, DropdownItem, Label, Modal } from "flowbite-react";
 import profile from "../../Images/download.jpg";
 import styles from "../../CSS/Profile.module.scss";
 import * as signalR from "@microsoft/signalr";
+import { saveAs } from "file-saver";
 
 export default function Conversations() {
+  const navigate = useNavigate();
+
   const { projectId } = useParams();
   let { setToken } = useContext(usercontext);
   let token = localStorage.getItem("token");
@@ -20,9 +23,11 @@ export default function Conversations() {
   const [newName, setNewName] = useState("");
   const [chat, setChat] = useState("");
   const [members, setMembers] = useState([]);
+  const [people, setPeople] = useState([]);
   const [messages, setMessages] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
+  const [openModal2, setOpenModal2] = useState(false);
   const [flags, setFlags] = useState(
     new Array(chat?.messages?.length).fill(false)
   );
@@ -34,12 +39,69 @@ export default function Conversations() {
   const chatContainerRef = useRef(null);
   const [dropdown, setDropdown] = useState({ visible: false, x: 0, y: 0 });
   const dropdownRef = useRef(null);
+  const [filePreview, setFilePreview] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalImage, setModalImage] = useState("");
+  const [msgContent, setMsgContent] = useState("");
+  const [voiceMessage, setVoiceMessage] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef(null);
+  const [loading, setLoading] = useState(false);
+  const [loading1, setLoading1] = useState(false);
+  const [loading2, setLoading2] = useState(false);
 
-  // useEffect(() => {
-  //   if (chat?.messages) {
-  //     setFlags(new Array(chat.messages.length).fill(false));
-  //   }
-  // }, [chat?.messages]);
+  console.log(selectedFiles);
+
+  const handleDownload = (fileUrl, fileName) => {
+    fetch(fileUrl)
+      .then((response) => response.blob())
+      .then((blob) => {
+        saveAs(blob, fileName); // Use the file-saver library to trigger the download
+      })
+      .catch((error) => {
+        console.error("Download failed:", error);
+      });
+  };
+  const handleImageClick = (imageUrl) => {
+    setModalImage(imageUrl);
+    setIsModalOpen(true);
+  };
+  // Start recording audio
+  const startRecording = () => {
+    setIsRecording(true);
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        mediaRecorderRef.current = new MediaRecorder(stream);
+        mediaRecorderRef.current.ondataavailable = (e) => {
+          setVoiceMessage(e.data); // Set the recorded voice message as a blob
+        };
+        mediaRecorderRef.current.start();
+      })
+      .catch((err) => console.error("Error accessing microphone:", err));
+  };
+
+  // Stop recording audio
+  const stopRecording = () => {
+    setIsRecording(false);
+    mediaRecorderRef.current.stop();
+  };
+
+  // Handle file selection
+  const handleFileChange = (e) => {
+    setSelectedFiles(Array.from(e.target.files));
+  };
+
+  // Handle sending the message (when the button is clicked)
+  const handleSubmit = () => {
+    handleSendMessage(inputMessage, selectedFiles, voiceMessage);
+  };
+
+  const removeFile = (index) => {
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
   useEffect(() => {
     if (chat?.messages?.length !== flags.length) {
       setFlags(new Array(chat?.messages?.length).fill(false));
@@ -86,10 +148,6 @@ export default function Conversations() {
       .build();
     setConnection(connection);
   }, []);
-  console.log("====================================");
-  console.log(chat.messages);
-  console.log("====================================");
-
   useEffect(() => {
     if (!connection) return;
 
@@ -97,131 +155,170 @@ export default function Conversations() {
     connection.off("ReceiveMessage");
     connection.off("MessageEdited");
     connection.off("MessageDeleted");
+    connection.off("ChatCleared"); // Remove previous listener
 
     connection
       .start()
       .then(() => {
         console.log("✅ SignalR Connected");
+        const chatId2 = localStorage.getItem("chatId");
 
         // 🔹 New message received
         connection.on("ReceiveMessage", (newMessage) => {
-          console.log("📩 New Message:", newMessage);
+          const chatId2 = localStorage.getItem("chatId");
 
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: [...prevChat.messages, newMessage], // Append new message
-          }));
+          console.log("==============22222222222======================");
+          console.log(chatId2);
+          console.log("====================================");
+          if (newMessage.chatId == chatId2) {
+            markRead(newMessage.id);
+          }
+          console.log(
+            "chatId:",
+            chatId2,
+            "newMessage.chatId:",
+            newMessage.chatId
+          );
+          console.log("===========foo2=========================");
+          console.log(chatId2);
+          console.log("====================================");
+          console.log("===========foo2=========================");
+          console.log(newMessage.chatId);
+          console.log("====================================");
+
+          console.log("📩 [Receiver] New Message:", newMessage);
+
+          if (newMessage.chatId == chatId2) {
+            setChat((prevChat) => ({
+              ...prevChat,
+              messages: [...(prevChat?.messages || []), newMessage],
+            }));
+          }
+
           setObj((prevObj) =>
             prevObj.map((conversation) =>
               conversation?.lastMessage?.id === newMessage?.lastMessage?.id
-                ? {
-                    ...conversation,
-                    lastMessage: {
-                      ...conversation.lastMessage,
-                      content: newMessage.lastMessage.content,
-                      sentAt: newMessage.lastMessage.sentAt, // Update the sent time
-                      senderName: newMessage.lastMessage.senderName,
-                    },
-                  }
+                ? { ...conversation, lastMessage: { ...newMessage } }
                 : conversation
             )
           );
+          getChatsWithMessages();
         });
 
         // 🔹 Message edited
         connection.on("MessageEdited", (updatedMessage) => {
+          const chatId2 = localStorage.getItem("chatId");
+
           console.log("✏️ Edited Message:", updatedMessage);
 
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: prevChat.messages.map((msg) =>
-              msg.id === updatedMessage.id
-                ? { ...msg, content: updatedMessage.content }
-                : msg
-            ),
-          }));
+          setChat((prevChat) => {
+            if (prevChat?.id !== chatId2) return prevChat;
+            return {
+              ...prevChat,
+              messages: prevChat?.messages?.map((msg) =>
+                msg.id === updatedMessage.id
+                  ? { ...msg, content: updatedMessage.content }
+                  : msg
+              ),
+            };
+          });
+
           setObj((prevObj) =>
             prevObj.map((conversation) =>
               conversation?.lastMessage?.id === updatedMessage?.lastMessage?.id
                 ? {
                     ...conversation,
-                    lastMessage: {
-                      ...conversation.lastMessage,
-                      content: updatedMessage.lastMessage.content,
-                      sentAt: updatedMessage.lastMessage.sentAt, // Update the sent time
-                      senderName: updatedMessage.lastMessage.senderName,
-                    },
+                    lastMessage: { ...updatedMessage?.lastMessage },
                   }
                 : conversation
             )
           );
+
+          getChatsWithMessages();
         });
 
-        // 🔹 Message "deleted" (content removed but message stays)
+        // 🔹 Message deleted
         connection.on("MessageDeleted", (deletedMessage) => {
+          const chatId2 = localStorage.getItem("chatId");
+
           console.log("🗑️ Deleted Message:", deletedMessage);
 
-          setChat((prevChat) => ({
-            ...prevChat,
-            messages: prevChat.messages.map((msg) =>
-              msg.id === deletedMessage.id
-                ? { ...msg, content: deletedMessage.content } // 👈 Update instead of removing
-                : msg
-            ),
-          }));
+          setChat((prevChat) =>
+            prevChat?.id === chatId2
+              ? {
+                  ...prevChat,
+                  messages: prevChat?.messages?.map((msg) =>
+                    msg.id === deletedMessage.id
+                      ? { ...msg, content: deletedMessage.content }
+                      : msg
+                  ),
+                }
+              : prevChat
+          );
+
           setObj((prevObj) =>
             prevObj.map((conversation) =>
               conversation?.lastMessage?.id === deletedMessage?.lastMessage?.id
                 ? {
                     ...conversation,
-                    lastMessage: {
-                      ...conversation.lastMessage,
-                      content: deletedMessage.lastMessage.content,
-                      sentAt: deletedMessage.lastMessage.sentAt, // Update the sent time
-                      senderName: deletedMessage.lastMessage.senderName,
-                    },
+                    lastMessage: { ...deletedMessage?.lastMessage },
                   }
                 : conversation
             )
           );
+          getChatsWithMessages();
         });
+
+        // 🔹 Chat cleared
+        connection.on("ChatCleared", (chatId) => {
+          const chatId2 = localStorage.getItem("chatId");
+
+          console.log(`🧹 Chat Cleared: ${chatId}`);
+
+          setChat((prevChat) =>
+            prevChat?.id === chatId2 ? { ...prevChat, messages: [] } : prevChat
+          );
+        });
+
+        getChatsWithMessages(); // Initial sync
       })
       .catch((error) => console.error("❌ SignalR Error:", error));
+
+    // Handle disconnection and reconnection
+    connection.onclose(async () => {
+      console.log("🔴 SignalR Disconnected, Reconnecting...");
+      try {
+        await connection.start();
+        console.log("✅ Reconnected to SignalR");
+      } catch (err) {
+        console.error("❌ Reconnect Failed:", err);
+      }
+    });
 
     return () => {
       connection.off("ReceiveMessage");
       connection.off("MessageEdited");
       connection.off("MessageDeleted");
+      connection.off("ChatCleared");
     };
   }, [connection]);
 
-  const getFileIcon = (type) => {
-    if (type.includes("pdf"))
-      return <FaFilePdf className="text-red-500 w-8 h-8" />;
-    if (type.includes("doc") || type.includes("docx"))
-      return <FaFileWord className="text-blue-500 w-8 h-8" />;
-    if (type.includes("xls") || type.includes("xlsx"))
-      return <FaFileExcel className="text-green-500 w-8 h-8" />;
-    return <FaFileAlt className="text-gray-500 w-8 h-8" />;
-  };
-  const extractFileName = (filePath) => {
-    if (!filePath) return "Unknown File";
-    return filePath.split(/[/\\]/).pop();
-  };
   async function getChatsWithMessages() {
+    //setLoading1(true);
     axios
       .get(`http://localhost:5017/api/Chat/GetAllChatsWithMessages`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
+        setLoading1(false);
+
         setToken(token);
 
         setObj(res.data);
-        console.log("====================================");
-        console.log(res.data);
-        console.log("====================================");
       })
       .catch((err) => {
+        setLoading1(false);
+
         console.error("Error ", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
@@ -229,6 +326,8 @@ export default function Conversations() {
       });
   }
   function searchConversations(searchTerm) {
+    setLoading(true);
+
     const encodedSearchTerm = encodeURIComponent(searchTerm);
 
     axios
@@ -239,6 +338,8 @@ export default function Conversations() {
         }
       )
       .then((res) => {
+        setLoading(false);
+
         setObj(res.data);
       })
       .catch((err) => {
@@ -259,11 +360,15 @@ export default function Conversations() {
     }
   }
   async function getMembers(chatId) {
+    setLoading(true);
+
     axios
       .get(`http://localhost:5017/api/Chat/GetMembers?ChatId=${chatId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
+        setLoading(false);
+
         setOpenModal(true);
         setToken(token);
         setMembers(res.data);
@@ -278,6 +383,8 @@ export default function Conversations() {
   }
 
   function renameChat(newName) {
+    setLoading(true);
+
     axios
       .post(
         "http://localhost:5017/api/Chat/RenameChat",
@@ -290,61 +397,81 @@ export default function Conversations() {
         }
       )
       .then((res) => {
+        setLoading(false);
+
         setOpenModal1(false);
         getChatsWithMessages();
       })
       .catch((err) => {
+        setLoading(true);
+
         console.error("Error updating project:", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
         }
       });
   }
-  //  function leaveChat(chatId) {
-  //    axios
-  //      .delete(
-  //        `http://localhost:5017/api/Chat/LeaveChat?ChatId=${chatId}`,
-  //        {
-  //          headers: { Authorization: `Bearer ${token}` },
-  //        }
-  //      )
-  //      .then(() => {
-  //       getChatsWithMessages();
-  //      })
-  //      .catch((err) => {
-  //        console.error("Error deleting project:", err.response?.data || err);
-  //      });
-  //      setChatId("")
-  //    }
+  function clearChat(chatId) {
+    setLoading(true);
+
+    axios
+      .delete(`http://localhost:5017/api/Message/ClearChat?ChatId=${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setLoading(false);
+
+        console.log(res.data);
+
+        getChatsWithMessages();
+      })
+      .catch((err) => {
+        console.error("Error deleting project:", err.response?.data || err);
+      });
+    setChatId("");
+  }
 
   async function getChat(chatId) {
+    setLoading2(true); // Hide loading screen when data is returned
+
     axios
       .get(`http://localhost:5017/api/Message/GetChat?ChatId=${chatId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
+        setLoading2(false); // Hide loading screen when data is returned
+
         setChat(res.data);
-        // console.log("======================cccccccc==============");
-        // console.log(chat);
-        // console.log("====================================");
-        setMessages(res.data.messages);
+        console.log("======================cccccccc==============");
+        console.log(chat);
+        console.log("====================================");
+        console.log("======================cccccccc==============");
+        console.log(res.data);
+        console.log("====================================");
+        setMessages(res?.data?.messages);
         setObj((prevObj) =>
           prevObj.map((conversation) =>
-            conversation.lastMessage.id === res.data.lastMessage.id
+            conversation?.lastMessage?.id === res?.data?.lastMessage?.id
               ? {
                   ...conversation,
                   lastMessage: {
                     ...conversation.lastMessage,
-                    content: res.data.lastMessage.content,
-                    sentAt: res.data.lastMessage.sentAt, // Update the sent time
-                    senderName: res.data.lastMessage.senderName,
+                    content:
+                      res?.data?.lastMessage?.content ||
+                      res?.data?.lastMessage?.fileName,
+                    sentAt: res?.data?.lastMessage?.sentAt, // Update the sent time
+                    senderName: res?.data?.lastMessage?.senderName,
                   },
+                  // unReadedCount: 0,
                 }
               : conversation
           )
         );
+        getChatsWithMessages();
       })
       .catch((err) => {
+        setLoading2(false); // Hide loading screen on error
+
         console.error("Error ", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
@@ -353,13 +480,27 @@ export default function Conversations() {
       });
   }
   // ✅ Function to send messages
-  const handleSendMessage = async () => {
-    if (!inputMessage.trim() && !selectedFile) return;
+  const handleSendMessage = async (
+    inputMessage,
+    selectedFiles,
+    voiceMessage
+  ) => {
+    console.log(
+      "===========Sending message with files and voice ========================="
+    );
+    console.log(selectedFiles);
+    console.log("====================================");
 
-    const tempId = `temp-${Date.now()}`; // Use a string to differentiate
-    const previewUrl = selectedFile ? URL.createObjectURL(selectedFile) : null;
+    if (!inputMessage.trim() && selectedFiles.length === 0 && !voiceMessage)
+      return; // Prevent empty messages
 
-    // ✅ Add a temporary message
+    const tempId = `temp-${Date.now()}`; // Unique temp ID
+    const previewUrls = [
+      ...selectedFiles.map((file) => URL.createObjectURL(file)),
+      ...(voiceMessage ? [URL.createObjectURL(voiceMessage)] : []),
+    ];
+
+    // Add temporary messages with file or voice previews
     setMessages((prevMessages) => [
       ...prevMessages,
       {
@@ -368,20 +509,36 @@ export default function Conversations() {
         senderName: user.name,
         chatId: chatId,
         content: inputMessage.trim() || "",
-        fileUrl: previewUrl,
-        fileName: selectedFile?.name || null,
-        type: selectedFile?.type || null,
+        files: [
+          ...selectedFiles.map((file, index) => ({
+            fileUrl: previewUrls[index],
+            fileName: file.name,
+            type: file.type,
+          })),
+          ...(voiceMessage
+            ? [
+                {
+                  fileUrl: previewUrls[selectedFiles.length], // Voice file URL
+                  fileName: "Voice Message", // Name for the voice file
+                  type: "audio/wav", // You can set the type based on the file type
+                },
+              ]
+            : []),
+        ],
         sentAt: new Date().toISOString(),
-        isTemporary: true, // Mark as temporary
+        isTemporary: true,
       },
     ]);
 
+    // Prepare form data (adding voice message if available)
     const formData = new FormData();
     formData.append("chatId", chatId);
-    if (inputMessage.trim()) formData.append("content", inputMessage);
-    if (selectedFile) {
-      formData.append("file", selectedFile);
-      formData.append("fileName", selectedFile.name);
+    if (inputMessage.trim()) formData.append("Content", inputMessage);
+    selectedFiles.forEach((file) => {
+      formData.append("File", file); // Send multiple files
+    });
+    if (voiceMessage) {
+      formData.append("File", voiceMessage, "voice-message.wav"); // Append voice file
     }
 
     try {
@@ -395,16 +552,16 @@ export default function Conversations() {
           },
         }
       );
-      console.log("====================================");
-      console.log(response.data);
-      console.log("====================================");
+      setLoading(false);
+
+      // Replace temporary message with real data from response
       setMessages((prevMessages) =>
         prevMessages.map((msg) =>
-          msg?.id === tempId
-            ? { ...response.data, isTemporary: false } // Replace temp message
-            : msg
+          msg.id === tempId ? { ...response.data, isTemporary: false } : msg
         )
       );
+
+      // Update chat object to reflect new message
       setObj((prevObj) =>
         prevObj.map((conversation) =>
           conversation?.lastMessage?.id === response?.data?.lastMessage?.id
@@ -412,33 +569,43 @@ export default function Conversations() {
                 ...conversation,
                 lastMessage: {
                   ...conversation.lastMessage,
-                  content: response.data.lastMessage.content,
-                  sentAt: response.data.lastMessage.sentAt, // Update the sent time
+                  content:
+                    response.data.lastMessage.content ||
+                    response?.data?.lastMessage?.fileName,
+                  sentAt: response.data.lastMessage.sentAt,
                   senderName: response.data.lastMessage.senderName,
+                  files: response.data.lastMessage.files || [], // Ensure files are updated
                 },
               }
             : conversation
         )
       );
     } catch (error) {
+      setLoading(false);
+
       console.error("Error sending message:", error.response?.data || error);
+
+      // Remove temporary message if the request fails
       setMessages((prevMessages) =>
         prevMessages.filter((msg) => msg.id !== tempId)
       );
     }
 
+    // Refresh chat data after sending
+    getChatsWithMessages();
+
+    // Reset input & file state
     setInputMessage("");
-    setSelectedFile(null);
-    getChat(chatId);
+    setSelectedFiles([]);
+    setVoiceMessage(null); // Reset voice message
   };
+
   const [selectedMsg, setSelectedMsg] = useState({
     MessageId: "",
     Content: "",
     File: "",
   });
-  // console.log("====sssssssssss================================");
-  // console.log(selectedMsg);
-  // console.log("====================================");
+
   const handleEditClick = (indexx, msg) => {
     setFlags((prevFlags) => {
       const newFlags = [...prevFlags];
@@ -451,15 +618,6 @@ export default function Conversations() {
 
       return newFlags;
     });
-
-    // console.log('====================================');
-    // console.log(index);
-    // console.log('====================================');
-    // setFlags((prevFlags) => {
-    //   const newFlags = [...prevFlags]; // ✅ Ensure React detects change
-    //   newFlags[index] = !newFlags[index]; // Toggle the flag at the provided index
-    //   return newFlags;
-    // });
   };
 
   function editMessage(index) {
@@ -472,6 +630,8 @@ export default function Conversations() {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
+        setLoading(false);
+
         setChat((prevChat) => ({
           ...prevChat,
           messages: prevChat.messages.map((msg) =>
@@ -487,12 +647,14 @@ export default function Conversations() {
 
         setObj((prevObj) =>
           prevObj.map((conversation) =>
-            conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+            conversation?.lastMessage?.id === res?.data?.lastMessage?.id
               ? {
                   ...conversation,
                   lastMessage: {
                     ...conversation.lastMessage,
-                    content: response.data.lastMessage.content,
+                    content:
+                      response.data.lastMessage.content ||
+                      res?.data?.lastMessage?.fileName,
                     sentAt: response.data.lastMessage.sentAt, // Update the sent time
                     senderName: response.data.lastMessage.senderName,
                   },
@@ -501,8 +663,11 @@ export default function Conversations() {
           )
         );
         getChat(chatId);
+        getChatsWithMessages();
       })
       .catch((err) => {
+        setLoading(false);
+
         console.error("Error ", err.response?.data || err);
         if (err.response?.data?.errors) {
           console.error("Validation Errors:", err.response.data.errors);
@@ -511,23 +676,25 @@ export default function Conversations() {
   }
   function deleteMsg(indexx) {
     const msgId = chat.messages[indexx].id;
-    console.log("====================================");
-    console.log(msgId);
-    console.log("====================================");
+
     axios
       .delete(`http://localhost:5017/api/Message/DeleteMessage?Id=${msgId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      .then(() => {
+      .then((res) => {
+        setLoading(false);
+
         setDropdown({ visible: false, x: 0, y: 0 });
         setObj((prevObj) =>
           prevObj.map((conversation) =>
-            conversation?.lastMessage?.id === response?.data?.lastMessage?.id
+            conversation?.lastMessage?.id === res?.data?.lastMessage?.id
               ? {
                   ...conversation,
                   lastMessage: {
                     ...conversation.lastMessage,
-                    content: response.data.lastMessage.content,
+                    content:
+                      response.data.lastMessage.content ||
+                      res?.data?.lastMessage?.fileName,
                     sentAt: response.data.lastMessage.sentAt, // Update the sent time
                     senderName: response.data.lastMessage.senderName,
                   },
@@ -536,19 +703,84 @@ export default function Conversations() {
           )
         );
         getChat(chatId);
+        getChatsWithMessages();
       })
       .catch((err) => {
+        setLoading(false);
+
         console.error("Error deleting project:", err.response?.data || err);
       });
   }
+  async function seenBy(msgId) {
+    setLoading(true);
+
+    axios
+      .get(
+        `http://localhost:5017/api/Message/MessageReadBy?MessageId=${msgId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        setLoading(false);
+
+        console.log(res.data);
+
+        setPeople(res.data);
+      })
+      .catch((err) => {
+        setLoading(false);
+
+        console.error("Error ", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+        alert(err.response?.data || err);
+      });
+  }
+  function markRead(msgId) {
+    axios
+      .post(
+        `http://localhost:5017/api/Message/MarkRead`,
+        {
+          messageId: msgId,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        console.log("====ggggg================================");
+        console.log(res);
+        console.log("====================================");
+      })
+      .catch((err) => {
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+      });
+  }
   useEffect(() => {
+    if (chatId) {
+      console.log("✅ chatId updated in state:", chatId);
+      localStorage.setItem("chatId", chatId);
+    }
+  }, [chatId]); // Logs when chatId updates
+  useEffect(() => {
+    setLoading1(true);
     getChatsWithMessages();
   }, []);
   return (
     <>
+      {loading && (
+        <div className="fixed inset-0 z-50 bg-gray-700 bg-opacity-50 flex justify-center items-center">
+          <div className="spinner border-4 border-t-4 border-gray-200 border-t-[#93cee0] rounded-full w-16 h-16 animate-spin"></div>
+        </div>
+      )}
       <Profile_nav />
       <div className="grid grid-cols-7 gap-2 text-center">
-        <section className="col-span-2 pl-3">
+        <section className="col-span-2 pl-3 relative">
           <input
             className="w-full rounded-full border-[#93cee0] shadow-sm shadow-[#93cee0] focus:ring-0 my-2 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
             placeholder="Search Conversations"
@@ -558,83 +790,127 @@ export default function Conversations() {
             value={searchTerm}
             onChange={handleSearchChange}
           />
-          <div className="p-3  ">
-            {obj.length > 0 ? (
-              obj.map((ob, index) => (
-                <div
-                  className="grid grid-cols-5 border-b-2 border-gray-300 cursor-pointer "
-                  onClick={() => {
-                    setChatId(ob.id);
-                    const newChatId = ob.id; // Get the new value
-                    getChat(newChatId); // Call getChat after setting chatId
-                    return newChatId; // Update stat
-                  }}
-                >
-                  <div className="col-span-1 place-content-center place-items-center ">
-                    <img src={ob?.icon} alt="" className="w-14" />
-                  </div>
-                  <div className="col-span-4 flex justify-between w-fit">
-                    <div className="flex flex-col items-start justify-start w-fit">
-                      {" "}
-                      <h3>{ob?.name}</h3>
-                      <p className="flex flex-col justify-start items-start">
-                        <span className="text-gray-600 ">
-                          {" "}
-                          {ob?.lastMessage?.senderName}:
-                        </span>
-                        <span className="text-gray-500 w-56 overflow-hidden text-start">
-                          {" "}
-                          {ob?.lastMessage?.content || ob?.lastMessage?.type}
-                        </span>{" "}
-                      </p>
+          {loading1 ? (
+            <div className=" inset-0 absolute z-50  bg-opacity-50 flex flex-col justify-center items-center rounded-md">
+              <div className="spinner border-4 border-t-4 border-gray-200 border-t-[#93cee0] rounded-full w-16 h-16 animate-spin"></div>
+              loading conversations...
+            </div>
+          ) : (
+            <div className="p-3  ">
+              {obj.length > 0 ? (
+                obj.map((ob, index) => (
+                  <div
+                    className="grid grid-cols-5 border-b-2 border-gray-300 cursor-pointer "
+                    onClick={() => {
+                      const newChatId = ob.id;
+                      console.log("🔥 Setting chatId to:", newChatId);
+                      setChatId(newChatId); // Update state
+
+                      // Immediately use the new chatId
+                      getChat(newChatId);
+                    }}
+                  >
+                    <div className="col-span-1 place-content-center place-items-center ">
+                      <img src={ob?.icon} alt="" className="w-14" />
                     </div>
-                    <div className="text-gray-500">
-                      {ob?.lastMessage?.sentAt}
+                    <div className="col-span-4 flex flex-col justify-between w-fit lg:flex-row">
+                      <div className="flex flex-col items-start justify-start w-fit mt-2">
+                        <h3>{ob?.name}</h3>
+                        <p className="flex flex-col justify-start items-start">
+                          <span className="text-gray-600 text-sm lg:text-lg">
+                            {ob?.lastMessage?.senderName == name
+                              ? "You"
+                              : ob?.lastMessage?.senderName}
+                            :
+                          </span>
+                          <span className="text-gray-500 w-28 lg:w-56 overflow-hidden text-start">
+                            {ob?.lastMessage?.fileName
+                              ? ob?.lastMessage?.fileName
+                              : ob?.lastMessage?.senderName == name
+                              ? ob?.lastMessage?.content == ""
+                                ? "You deleted this message"
+                                : ob?.lastMessage?.content
+                              : ob?.lastMessage?.content == ""
+                              ? "This message is deleted"
+                              : ob?.lastMessage?.content}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="text-gray-500 w-28 pr-4 lg:pr-2 text-center">
+                        {ob?.lastMessage?.sentAt}
+                        {ob.id == chatId || ob.unReadedCount == 0 ? (
+                          <span></span>
+                        ) : (
+                          <div className="bg-red-600 rounded-full mx-auto text-white my-1 w-10 flex justify-center items-center h-10 ">
+                            {ob?.unReadedCount}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
+                ))
+              ) : (
+                <div className="text-center w-full font-semibold ">
+                  There is no conversations
                 </div>
-              ))
-            ) : (
-              <div className="text-center w-full font-semibold ">
-                There is no conversations
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </section>
         {chatId ? (
-          <section className="col-span-5 rounded-md mr-2  border-[#93cee0] shadow-sm shadow-[#93cee0] my-2 max-h-[630px] ">
-            {chat?.isGroup ? (
+          <section className="col-span-5 relative rounded-md mr-2  border-[#93cee0] shadow-sm shadow-[#93cee0] my-2 h-[630px]  ">
+            {loading2 ? (
+              <div className=" inset-0 absolute z-50  bg-opacity-50 flex flex-col justify-center items-center rounded-md">
+                <div className="spinner border-4 border-t-4 border-gray-200 border-t-[#93cee0] rounded-full w-16 h-16 animate-spin"></div>
+                loading chat...
+              </div>
+            ) : (
               <div className="h-[630px] ">
-                {" "}
-                <div className="flex justify-between border-b-2 border-gray-400 py-2 px-4 ">
-                  {" "}
-                  <div className="flex items-center">
-                    <img src={chat.icon} />
-                    <span className="px-3">{chat.name}</span>
-                  </div>
-                  <Dropdown
-                    label=""
-                    dismissOnClick={false}
-                    renderTrigger={() => (
-                      <i className="fa-solid fa-ellipsis self-end justify-self-end  cursor-pointer "></i>
-                    )}
-                  >
-                    <Dropdown.Item
-                      onClick={() => {
-                        getMembers(chatId);
-                      }}
+                {chat?.isGroup ? (
+                  <div className="flex justify-between border-b-2 border-gray-400 py-2 px-4 ">
+                    {" "}
+                    <div className="flex items-center">
+                      <img src={chat.icon} className="w-8 rounded-full" />
+                      <span className="px-3">{chat.name}</span>
+                    </div>
+                    <Dropdown
+                      label=""
+                      dismissOnClick={false}
+                      renderTrigger={() => (
+                        <i className="fa-solid fa-ellipsis self-end justify-self-end  cursor-pointer "></i>
+                      )}
                     >
-                      Members of chat
-                    </Dropdown.Item>
-                    <Dropdown.Item onClick={() => setOpenModal1(true)}>
-                      Rename chat
-                    </Dropdown.Item>
+                      <Dropdown.Item
+                        onClick={() => {
+                          getMembers(chatId);
+                        }}
+                      >
+                        Members of chat
+                      </Dropdown.Item>
+                      {chat?.mangerName == name ? (
+                        <div>
+                          <Dropdown.Item onClick={() => setOpenModal1(true)}>
+                            Rename chat
+                          </Dropdown.Item>
 
-                    {/* <Dropdown.Item onClick={() => leaveChat(chatId)}>
-                  Leave chat
-                </Dropdown.Item> */}
-                  </Dropdown>
-                </div>
+                          <Dropdown.Item onClick={() => clearChat(chatId)}>
+                            Clear chat
+                          </Dropdown.Item>
+                        </div>
+                      ) : (
+                        ""
+                      )}
+                    </Dropdown>
+                  </div>
+                ) : (
+                  <div className="flex justify-between border-b-2 border-gray-400 py-2 px-4 ">
+                    {" "}
+                    <div className="flex items-center">
+                      <img src={chat.icon} className="w-8 rounded-full" />
+                      <span className="px-3">{chat.name}</span>
+                    </div>
+                  </div>
+                )}
                 <div
                   ref={chatContainerRef}
                   className="h-[523px] flex flex-col flex-grow  items-start py-2 px-4 overflow-y-auto w-full"
@@ -664,20 +940,6 @@ export default function Conversations() {
                                     }))
                                   }
                                 />
-                                {/* <input
-                                  value={selectedProject?.description || ""}
-                                  name="description"
-                                  placeholder="Enter Information about project"
-                                  type="text"
-                                  required
-                                  className="rounded-full w-full  border-[#93cee0]  focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
-                                  onChange={(e) =>
-                                    setSelectedProject({
-                                      ...selectedProject,
-                                      description: e.target.value,
-                                    })
-                                  }
-                                /> */}
                                 <Button
                                   onClick={() => {
                                     editMessage(selectedMsg);
@@ -699,98 +961,503 @@ export default function Conversations() {
                           ) : (
                             <div
                               onContextMenu={(event) => {
-                                handleRightClick(event), setIndexx(index);
+                                handleRightClick(event),
+                                  setIndexx(index),
+                                  setMsgContent(msg.content);
                               }}
-                              className="cursor-pointer flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700"
+                              className="cursor-pointer text-center  flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 break-words border-gray-200 bg-gray-100 rounded-b-xl rounded-s-xl dark:bg-gray-700"
                             >
-                              <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
-                                {msg.content == ""
-                                  ? "You deleted this message"
-                                  : msg.content}
-                              </p>
-                              <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+                              {msg.fileName ? (
+                                <div
+                                  key={index}
+                                  className="flex items-center space-x-4 p-2 border-b last:border-0 w-full h-full"
+                                >
+                                  {[
+                                    ".png",
+                                    ".jpg",
+                                    ".jpeg",
+                                    ".gif",
+                                    ".webp",
+                                  ].some((ext) => msg.type.endsWith(ext)) ? (
+                                    // ✅ Show image preview with download button
+                                    <div className="relative">
+                                      <img
+                                        src={msg.fileUrl}
+                                        alt={msg.fileName}
+                                        className="w-full h-full object-cover rounded cursor-pointer"
+                                        onClick={() =>
+                                          handleImageClick(msg.fileUrl)
+                                        }
+                                      />
+                                      {/* Download Icon for Images */}
+                                      <Link
+                                        onClick={() =>
+                                          handleDownload(
+                                            msg.fileUrl,
+                                            msg.fileName
+                                          )
+                                        }
+                                        download={msg.fileUrl}
+                                        className="absolute top-2 right-2 bg-black/50 p-2 rounded-full"
+                                        title="Download Image"
+                                      >
+                                        <i className="fa-solid fa-download text-white text-lg"></i>
+                                      </Link>
+                                    </div>
+                                  ) : msg.type.endsWith(".mp3") ||
+                                    msg.type.endsWith(".wav") ? (
+                                    // ✅ Show voice message UI with download button
+                                    <div className="bg-gray-200 shadow-md shadow-gray-500 rounded-full">
+                                      <audio controls>
+                                        <source
+                                          src={msg.fileUrl}
+                                          type="audio/wav"
+                                        />
+                                      </audio>
+                                    </div>
+                                  ) : /\.(mp4|avi|mkv|mov|webm|flv|wmv)$/i.test(
+                                      msg.type
+                                    ) ? (
+                                    // ✅ Show video player for any video file types
+                                    <div className="relative">
+                                      <video
+                                        controls
+                                        className="w-full h-auto rounded"
+                                      >
+                                        <source
+                                          src={msg.fileUrl}
+                                          type={`video/${msg.type
+                                            .split(".")
+                                            .pop()}`}
+                                        />
+                                      </video>
+                                      {/* Download Icon for Videos */}
+                                      <Link
+                                        onClick={() =>
+                                          handleDownload(
+                                            msg.fileUrl,
+                                            msg.fileName
+                                          )
+                                        }
+                                        download={msg.fileName}
+                                        className="absolute top-2 right-2 bg-black/50 p-2 rounded-full"
+                                        title="Download Video"
+                                      >
+                                        <i className="fa-solid fa-download text-white text-lg"></i>
+                                      </Link>
+                                    </div>
+                                  ) : (
+                                    // ✅ Show file icon + clickable name + download button for other files
+                                    <div className="flex items-center rounded-md bg-gray-200 shadow-md shadow-gray-500 w-[100%] py-4 px-4">
+                                      {/* File icon */}
+                                      <i className="fa-solid fa-file text-gray-500 text-3xl pr-2"></i>
+                                      {/* File name opens in new tab */}
+                                      <Link
+                                        to={msg.fileUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-sm px-3 w-fit flex items-center"
+                                      >
+                                        {msg.fileName}
+                                      </Link>
+                                      {/* Download Icon for Files */}
+                                      <Link
+                                        onClick={() =>
+                                          handleDownload(
+                                            msg.fileUrl,
+                                            msg.fileName
+                                          )
+                                        }
+                                        download={msg.fileName}
+                                        className="ml-auto text-gray-600 hover:text-black"
+                                        title="Download File"
+                                      >
+                                        <i className="fa-solid fa-download text-2xl"></i>
+                                      </Link>
+                                    </div>
+                                  )}
+                                </div>
+                              ) : msg.content === "" ? (
+                                <p className="text-sm font-normal text-gray-500 italic text-start">
+                                  You deleted this message
+                                </p>
+                              ) : (
+                                <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white whitespace-pre-wrap break-words w-full text-start">
+                                  {msg.content &&
+                                  /^(http|https):\/\//.test(msg.content) ? (
+                                    // If the message content is a link, make it clickable
+                                    <Link
+                                      to={msg.content}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-blue-500 underline"
+                                    >
+                                      {msg.content}
+                                    </Link>
+                                  ) : (
+                                    // Otherwise, just display the message content
+                                    msg.content
+                                  )}
+                                </p>
+                              )}
+
+                              <span className="text-sm font-normal text-gray-500 dark:text-gray-400 text-end w-full">
                                 {msg.sentAt}
                               </span>
-                              {dropdown.visible && (
-                                <div
-                                  ref={dropdownRef}
-                                  className="absolute bg-gray-100 shadow-lg border rounded-lg py-2 w-40"
-                                  style={{
-                                    top: dropdown.y,
-                                    left: dropdown.x,
-                                  }}
-                                >
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation(), // Prevent event bubbling issues
-                                        handleEditClick(indexx, msg);
-                                    }} // Ensure correct index
-                                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
-                                  >
-                                    ✏️ Edit
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      deleteMsg(indexx);
+                              {dropdown.visible &&
+                                (msgContent == "" ? (
+                                  <div
+                                    ref={dropdownRef}
+                                    className="absolute bg-gray-100  border rounded-lg py-2 w-40 z-[999]"
+                                    style={{
+                                      top: dropdown.y,
+                                      left: dropdown.x,
                                     }}
-                                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
                                   >
-                                    🗑️ Delete
-                                  </button>
-                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-100">
-                                    👀 Seen By
-                                  </button>
-                                </div>
-                              )}
+                                    <button
+                                      onClick={() => {
+                                        deleteMsg(indexx);
+                                      }}
+                                      className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                    >
+                                      🗑️ Delete
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        seenBy(msg.id);
+                                      }}
+                                      className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                    >
+                                      👀 Seen By
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div
+                                    ref={dropdownRef}
+                                    className="absolute bg-gray-100  border rounded-lg py-2 w-40 z-[999]"
+                                    style={{
+                                      top: dropdown.y,
+                                      left: dropdown.x,
+                                    }}
+                                  >
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation(), // Prevent event bubbling issues
+                                          handleEditClick(indexx, msg);
+                                      }} // Ensure correct index
+                                      className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                    >
+                                      ✏️ Edit
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        deleteMsg(indexx);
+                                      }}
+                                      className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                    >
+                                      🗑️ Delete
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        seenBy(msg.id);
+                                      }}
+                                      className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                                    >
+                                      👀 Seen By
+                                    </button>
+                                  </div>
+                                ))}
                             </div>
                           )}
                         </div>
                       ) : (
-                        <div className="flex flex-col w-full max-w-[350px] my-2 items-start leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
+                        <div className=" w-full max-w-[350px] my-2  leading-1.5 p-4 border-gray-200 bg-gray-100 rounded-e-xl rounded-es-xl dark:bg-gray-700">
                           <div className="flex items-center space-x-2 rtl:space-x-reverse justify-between w-full text-gray-500">
                             <span className="text-sm font-semibold text-gray-900 dark:text-white">
                               {msg.senderName}
                             </span>
                           </div>
-                          <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white">
-                            {msg.content == ""
-                              ? "This message is deleted"
-                              : msg.content}
-                          </p>
-                          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+
+                          {msg.fileName ? (
+                            <div
+                              key={index}
+                              className="flex items-center space-x-4 p-2 border-b last:border-0 w-full h-full"
+                            >
+                              {[".png", ".jpg", ".jpeg", ".gif", ".webp"].some(
+                                (ext) => msg.type.endsWith(ext)
+                              ) ? (
+                                // ✅ Show image preview with download button
+                                <div className="relative">
+                                  <img
+                                    src={msg.fileUrl}
+                                    alt={msg.fileName}
+                                    className="w-full h-full object-cover rounded cursor-pointer"
+                                    onClick={() =>
+                                      handleImageClick(msg.fileUrl)
+                                    }
+                                  />
+                                  {/* Download Icon for Images */}
+                                  <Link
+                                    onClick={() =>
+                                      handleDownload(msg.fileUrl, msg.fileName)
+                                    }
+                                    download={msg.fileUrl}
+                                    className="absolute top-2 right-2 bg-black/50 p-2 rounded-full"
+                                    title="Download Image"
+                                  >
+                                    <i className="fa-solid fa-download text-white text-lg"></i>
+                                  </Link>
+                                </div>
+                              ) : msg.type.endsWith(".mp3") ||
+                                msg.type.endsWith(".wav") ? (
+                                <div className="bg-gray-200 shadow-md shadow-gray-500 rounded-full">
+                                  <audio controls>
+                                    <source
+                                      src={msg.fileUrl}
+                                      type="audio/wav"
+                                    />
+                                  </audio>
+                                </div>
+                              ) : /\.(mp4|avi|mkv|mov|webm|flv|wmv)$/i.test(
+                                  msg.type
+                                ) ? (
+                                <div className="relative">
+                                  <video
+                                    controls
+                                    className="w-full h-auto rounded"
+                                  >
+                                    <source
+                                      src={msg.fileUrl}
+                                      type={`video/${msg.type
+                                        .split(".")
+                                        .pop()}`}
+                                    />
+                                  </video>
+                                  {/* Download Icon for Videos */}
+                                  <Link
+                                    onClick={() =>
+                                      handleDownload(msg.fileUrl, msg.fileName)
+                                    }
+                                    download={msg.fileName}
+                                    className="absolute top-2 right-2 bg-black/50 p-2 rounded-full"
+                                    title="Download Video"
+                                  >
+                                    <i className="fa-solid fa-download text-white text-lg"></i>
+                                  </Link>
+                                </div>
+                              ) : (
+                                <div className="flex items-center rounded-md bg-gray-200 shadow-md shadow-gray-500 w-[100%] py-4 px-4">
+                                  {/* File icon */}
+                                  <i className="fa-solid fa-file text-gray-500 text-3xl pr-2"></i>
+                                  {/* File name opens in new tab */}
+                                  <Link
+                                    to={msg.fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-sm px-3 w-fit flex items-center"
+                                  >
+                                    {msg.fileName}
+                                  </Link>
+                                  {/* Download Icon for Files */}
+                                  <Link
+                                    onClick={() =>
+                                      handleDownload(msg.fileUrl, msg.fileName)
+                                    }
+                                    download={msg.fileName}
+                                    className="ml-auto text-gray-600 hover:text-black"
+                                    title="Download File"
+                                  >
+                                    <i className="fa-solid fa-download text-2xl"></i>
+                                  </Link>
+                                </div>
+                              )}
+                            </div>
+                          ) : msg.content == "" ? (
+                            <p className="text-sm font-normal text-gray-500 italic text-start">
+                              This message is deleted{" "}
+                            </p>
+                          ) : (
+                            <p className="text-sm font-normal py-2.5 text-gray-900 dark:text-white whitespace-pre-wrap break-words w-full text-start">
+                              {msg.content &&
+                              /^(http|https):\/\//.test(msg.content) ? (
+                                <Link
+                                  to={msg.content}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-500 underline"
+                                >
+                                  {msg.content}
+                                </Link>
+                              ) : (
+                                msg.content
+                              )}
+                            </p>
+                          )}
+
+                          <div className="text-sm font-normal text-gray-500 dark:text-gray-400 text-end w-full">
                             {msg.sentAt}
-                          </span>
+                          </div>
                         </div>
                       );
                     })
                   ) : (
-                    <p className="pt-56 h-[523px] w-full text-center">
+                    <p className="pt-56 pb-64 h-[523px] w-full text-center">
                       Send the first message
                     </p>
                   )}
                 </div>
-                <div className="flex items-center px-2 align-self-end">
-                  {" "}
+                <div className="flex items-center px-2 align-self-end relative">
+                  <button
+                    onClick={isRecording ? stopRecording : startRecording}
+                    className="cursor-pointer text-xl mr-2 mt-1 bg-[#8acde2] rounded-full w-9 h-9"
+                  >
+                    <i
+                      className={`fa-solid ${
+                        isRecording ? "fa-stop-circle" : "fa-microphone"
+                      } text-white`}
+                    ></i>
+                  </button>
+
+                  <input
+                    id="message-upload"
+                    type="file"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+
                   <input
                     name="message"
                     type="text"
-                    placeholder="Type a message"
-                    className="rounded-full w-full relative border-[#93cee0] mb-2 focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+                    placeholder="Type a message or attach a file"
+                    className="rounded-full w-full border-[#93cee0] mb-2 focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md focus:outline-none px-4 pr-20"
                     required
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                    onKeyPress={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (
+                          inputMessage.trim() ||
+                          selectedFiles.length > 0 ||
+                          voiceMessage
+                        ) {
+                          handleSendMessage(
+                            inputMessage,
+                            selectedFiles,
+                            voiceMessage
+                          );
+                          setInputMessage("");
+                          setSelectedFiles([]);
+                          setVoiceMessage(null);
+                        }
+                      }
+                    }}
                   />
+
+                  {/* Attach File Icon */}
+                  <label
+                    htmlFor="message-upload"
+                    className="absolute right-12 cursor-pointer"
+                  >
+                    <i className="fa-solid fa-paperclip text-[#8acde2] text-xl mt-2"></i>
+                  </label>
+
                   <i
                     onClick={() => {
-                      handleSendMessage();
+                      if (
+                        inputMessage.trim() ||
+                        selectedFiles.length > 0 ||
+                        voiceMessage
+                      ) {
+                        handleSendMessage(
+                          inputMessage,
+                          selectedFiles,
+                          voiceMessage
+                        );
+                        setInputMessage("");
+                        setSelectedFiles([]);
+                        setVoiceMessage(null);
+                      }
                     }}
-                    className="fa-solid cursor-pointer fa-arrow-up absolute right-7  text-[#8acde2] mt-2"
+                    className="fa-solid cursor-pointer fa-arrow-up absolute right-6 text-[#8acde2] mt-1"
                   ></i>
+
+                  {voiceMessage && (
+                    <div className="absolute bottom-12 bg-white shadow-md p-2 rounded-lg flex flex-col max-w-fit">
+                      <div className="flex items-center space-x-2 p-1 border-b last:border-0 w-[450px]">
+                        <audio className="w-[300px]" controls>
+                          <source
+                            src={URL.createObjectURL(voiceMessage)}
+                            type="audio/wav"
+                          />
+                        </audio>
+                        <div className="text-sm text-gray-700 truncate w-[100px]">
+                          Voice Message
+                        </div>
+                        <button
+                          onClick={() => setVoiceMessage(null)}
+                          className="text-red-500 text-sm font-bold"
+                        >
+                          ✖
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedFiles.length > 0 && (
+                    <div className="absolute bottom-12 bg-white shadow-md p-2 rounded-lg flex flex-col w-fit max-w-xs">
+                      {selectedFiles.map((file, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center space-x-2 p-1 border-b last:border-0"
+                        >
+                          {file.type.startsWith("image") ? (
+                            <img
+                              src={URL.createObjectURL(file)}
+                              alt="preview"
+                              className="w-16 h-16 object-cover rounded"
+                            />
+                          ) : file.type.startsWith("video") ? (
+                            <video
+                              className="w-fit h-fit object-cover rounded"
+                              controls
+                            >
+                              <source src={URL.createObjectURL(file)} />
+                            </video>
+                          ) : (
+                            <i className="fa-solid fa-file text-gray-500 text-2xl"></i>
+                          )}
+                          <div className="text-sm text-gray-700 truncate w-96">
+                            {file.name}
+                          </div>
+                          <button
+                            onClick={() => setSelectedFiles([])}
+                            className="text-red-500 text-sm font-bold"
+                          >
+                            ✖
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {inputMessage &&
+                    !selectedFiles.length &&
+                    !voiceMessage &&
+                    /^(http|https):\/\//.test(inputMessage) && (
+                      <div className="absolute bottom-12 bg-white shadow-md p-2 rounded-lg max-w-fit">
+                        <Link
+                          to={inputMessage}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-500 underline"
+                        >
+                          {inputMessage}
+                        </Link>
+                      </div>
+                    )}
                 </div>
               </div>
-            ) : (
-              <span></span>
             )}
           </section>
         ) : (
@@ -865,6 +1532,62 @@ export default function Conversations() {
             </Button>
           </div>
         </Modal.Body>
+      </Modal>
+      <Modal show={openModal2} onClose={() => setOpenModal2(false)}>
+        <Modal.Header />
+        <Modal.Body>
+          {Array.isArray(people) && people.length > 0 ? (
+            people?.map((member) => {
+              if (people.length == 1 && people.name === name) {
+                return (
+                  <div className="text-center" key={member.id}>
+                    There is no members
+                  </div>
+                );
+              }
+              if (member.name === name) {
+                return <div className="text-center" key={member.id}></div>;
+              }
+
+              return (
+                <div
+                  key={member.id}
+                  className="flex items-center justify-between p-2 my-2 bg-gray-100 rounded-lg shadow-sm"
+                >
+                  <div className="flex items-center space-x-4">
+                    <img
+                      className="w-12 h-12 rounded-full border border-gray-300 cursor-pointer"
+                      src={member.image || profile}
+                      alt={member.name}
+                      onClick={() => navigate(`/profile/${member.id}`)}
+                    />
+                    <p className="text-lg font-medium text-gray-800">
+                      {member.name}
+                    </p>
+                  </div>
+                  <div className="text-gray-600">Read at {member.readAt}</div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center">There is no members</div>
+          )}
+        </Modal.Body>
+      </Modal>
+      <Modal
+        show={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        className="flex items-center justify-center p-0"
+      >
+        <div className="max-w-6xl w-full bg-white rounded-lg shadow-lg p-4">
+          <Modal.Header />
+          <Modal.Body className="flex justify-center">
+            <img
+              src={modalImage}
+              className="max-w-full max-h-[90vh] object-contain"
+            />
+          </Modal.Body>
+        </div>
       </Modal>
     </>
   );
