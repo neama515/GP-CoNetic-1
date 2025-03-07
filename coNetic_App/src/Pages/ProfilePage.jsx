@@ -18,25 +18,34 @@ import SideBar from "../Components/SideBar/SideBar";
 import { useLocation } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { FaStar, FaRegStar } from "react-icons/fa";
 
 
 export default function ProfilePage() {
   const navigate = useNavigate();
   let { setToken } = useContext(usercontext);
-  const { id } = useParams(); 
+   const { id } = useParams(); 
   const { user } = useContext(usercontext) || {};
   const location = useLocation();
-const name = localStorage.getItem("name");
+  const name = localStorage.getItem("name");
   const [obj, setObj] = useState("");
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
   const token = localStorage.getItem("token");
-
   const [Pdf, setPdf] = useState(null);
   const [Pdf1, setPdf1] = useState(null);
   const [openModal, setOpenModal] = useState(false);
   const [openModal1, setOpenModal1] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [openReviewsModal, setOpenReviewsModal] = useState(false);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [error, setError] = useState(null);
+  const [openFeedbackModal, setOpenFeedbackModal] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [profileId, setprofileId] = useState(null)
+
+
 
   useEffect(() => {
     async function fetchProfile() {
@@ -55,8 +64,9 @@ const name = localStorage.getItem("name");
           headers: { Authorization: `Bearer ${token}` },
         });
   
-        // console.log("API Response:", response.data);
+        console.log("API Response:", response.data.id);
         setProfileData(response.data);
+        setprofileId(response.data.id)
   
         if (response.data.state === "connected") {
           setIsConnected(true);
@@ -183,7 +193,82 @@ const name = localStorage.getItem("name");
       toast.error("Failed to undo request.");
     }
   };
+  
+  //to get all reviews
+  const fetchReviews = async () => {
+    setLoadingReviews(true);
+    setError(null);
+    try {
+      const commentsResponse = await axios.get(
+        `http://localhost:5017/api/Profile/GetComments?id=${profileId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+  
+      console.log("Comments Response:", commentsResponse.data);
+  
+      const reviewsWithRatings = commentsResponse.data.map((comment) => {
+        if (!comment.senderId) {
+          console.warn("Sender ID is missing:", comment);
+          return { ...comment, rating: 0 }; 
+        }
+        return { ...comment, rating: comment.rating || 0 }; 
+      });
+  
+      console.log("Reviews with Ratings:", reviewsWithRatings);
+  
+      setProfileData((prevData) => ({
+        ...prevData,
+        reviews: reviewsWithRatings,
+      }));
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      setError("Failed to fetch reviews. Please try again later.");
+    } finally {
+      setLoadingReviews(false);
+    }
+  };
 
+  useEffect(() => {
+    if (openReviewsModal && profileId) {
+      fetchReviews();
+    }
+  }, [openReviewsModal, token, profileId]);
+
+// to write feedback
+const handleSubmitFeedback = async () => {
+  console.log(profileId);
+  
+  try {
+    if (!profileId) {
+      console.error("Profile ID is missing.");
+      toast.error("Failed to submit feedback. Profile ID is missing.");
+      return;
+    }
+
+    if (rating === 0) {
+      console.error("Rating is missing.");
+      toast.error("Please provide a rating.");
+      return;
+    }
+
+    const response = await axios.post(
+      "http://localhost:5017/api/Profile/AddComment",
+      { 
+        content: comment, 
+        rating: rating, 
+        receiverId: profileId 
+      }, 
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    toast.success("Feedback submitted successfully!");
+    setOpenFeedbackModal(false);
+    fetchReviews(); 
+  } catch (error) {
+    console.error("Error submitting feedback:", error);
+    toast.error("Failed to submit feedback. Please try again.");
+  }
+};
 
   return (
     <>
@@ -212,7 +297,17 @@ const name = localStorage.getItem("name");
             />
           )}
           <div className="flex flex-col items-center ">
-            <p> {profileData?.firstName + " " + profileData?.lastName}</p>
+           <div className="flex gap-2">
+           <p> {profileData?.firstName + " " + profileData?.lastName}</p>
+            <div className="flex justify-center">
+              {profileData?.averageRating && (
+              <div className="flex items-center gap-1">
+              <span className=""><FaStar className="text-yellow-400 text-sm"/></span> 
+             <span className="text-gray-600 text-sm">{profileData.averageRating.toFixed(1)}</span> 
+            </div>
+  )}
+</div>
+           </div>
             {profileData?.jobRole ? (
               <span>{profileData.jobRole}</span>
             ) : (
@@ -223,24 +318,41 @@ const name = localStorage.getItem("name");
             )}
           </div>
 
-          {user?.id && profileData?.id && user.id.toString() === profileData.id.toString() && (
+         
+
+<div className="flex gap-2 justify-center items-center">
+<Link onClick={() => setOpenReviewsModal(true)} className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all">View Reviews</Link>
+
+<Link onClick={() => setOpenFeedbackModal(true)} className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all">
+  Give Feedback
+</Link>
+</div>
+
+
+<div className="flex gap-2 justify-center">
+{user?.id && profileData?.id && user.id.toString() === profileData.id.toString() && (
   <p
-    className={`place-self-center ${styles.connections}`}
+    className={`place-self-center text-sm ${styles.connections}`}
     onClick={() => navigate("/connections")}
   >
     {profileData?.connections
       ? `${profileData.connections} Connections`
       : "No Connections"}
   </p>
+  
 )}
   { user?.id && profileData?.id ? (
   user.id.toString() === profileData.id.toString() ? (
+    
     <Button pill className={`place-self-center ${styles.profile_Button}`}>
       <Link to="/ProfileEdit">Edit Profile</Link>
     </Button>
+    
+    
   ) : (
    
     <div className="flex justify-center">
+      
       {profileData?.state === "Connections" ? (
         <Button pill className={`place-self-center mx-2 px-3 ${styles.profile_Button}`}>
           <Link to={`/conversation/${profileData.id}`}>Message</Link>
@@ -265,6 +377,7 @@ const name = localStorage.getItem("name");
     </div>
   )
 ) : null}
+</div>
 
    <Card className=" mt-2 h-60  grid grid-cols-1  content-start ">
             <div className=" flex  justify-between ">
@@ -603,9 +716,100 @@ const name = localStorage.getItem("name");
             </ul>
           </Card>
         </div>
+        <div>
+
+             {/* Feedback Modal */}
+             <Modal show={openFeedbackModal} onClose={() => setOpenFeedbackModal(false)}>
+  <Modal.Header>Give Feedback</Modal.Header>
+  <Modal.Body>
+    <div className="flex flex-col items-center">
+      <p>How is your experience with the service?</p>
+      <div className="flex mt-4">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <span
+            key={star}
+            onClick={() => setRating(star)}
+            className={`cursor-pointer text-2xl ${
+              star <= rating ? "text-yellow-400" : "text-gray-300"
+            }`}
+          >
+            {star <= rating ? <FaStar /> : <FaRegStar />}
+          </span>
+        ))}
+      </div>
+      <textarea
+        placeholder="What are the main reasons for your rating? (Optional)"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        className={`${styles.inputField_pass}`}
+      />
+      <Button onClick={handleSubmitFeedback} className={`${styles.profile_Button} mt-4`}>
+        Submit
+      </Button>
+    </div>
+  </Modal.Body>
+             </Modal>
+
+          {/* reviews modal */}
+          <Modal show={openReviewsModal} onClose={() => setOpenReviewsModal(false)} className="rounded-lg shadow-lg">
+  <Modal.Header className="text-xl font-semibold text-gray-800 border-b pb-2">
+    All Reviews
+  </Modal.Header>
+  
+  <Modal.Body className="p-4 space-y-4">
+    {loadingReviews ? (
+      <div className="flex justify-center items-center h-20">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+      </div>
+    ) : error ? (
+      <p className="text-red-500 text-center">{error}</p>
+    ) : profileData?.reviews?.length > 0 ? (
+      profileData.reviews.map((review, index) => (
+        <div 
+          key={index} 
+          className="bg-gray-50 p-4 rounded-lg shadow-sm transition-transform hover:scale-[1.02]"
+        >
+          <div className="flex items-center">
+            <img
+              src={review.senderImage || profile}
+              alt={review.senderName}
+              className="w-12 h-12 rounded-full border border-gray-300"
+            />
+            <div className="ml-3">
+              <p className="font-semibold text-gray-800">{review.senderName}</p>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span
+                    key={star}
+                    className={`text-xl ${
+                      star <= review.rating ? "text-yellow-400" : "text-gray-300"
+                    }`}
+                  >
+                    {star <= review.rating ? <FaStar /> : <FaRegStar />}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="mt-2 text-gray-700">{review.content}</p>
+        </div>
+      ))
+    ) : (
+      <p className="text-center text-gray-500">No reviews available.</p>
+    )}
+  </Modal.Body>
+          </Modal>
+
+
+          
+        </div>
       </section>
       </>
     )}
     </>
   );
 }
+
+
+
+
