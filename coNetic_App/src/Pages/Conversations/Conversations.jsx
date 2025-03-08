@@ -106,7 +106,7 @@ export default function Conversations() {
     if (chat?.messages?.length !== flags.length) {
       setFlags(new Array(chat?.messages?.length).fill(false));
     }
-  }, [chat?.messages, flags.length]);
+  }, [chat?.messages, flags?.length]);
 
   // Handle right-click
   const handleRightClick = (event) => {
@@ -148,47 +148,163 @@ export default function Conversations() {
       .build();
     setConnection(connection);
   }, []);
+  // useEffect(() => {
+  //   if (!connection) return;
+
+  //   const chatId2 = localStorage.getItem("chatId");
+
+  //   // Remove previous listeners to prevent duplicates
+  //   connection.off("ReceiveMessage");
+  //   connection.off("MessageEdited");
+  //   connection.off("MessageDeleted");
+  //   connection.off("ChatCleared");
+
+  //   connection
+  //     .start()
+  //     .then(() => {
+  //       console.log("✅ SignalR Connected");
+
+  //       // 🔹 New message received
+  //       connection.on("ReceiveMessage", (newMessage) => {
+  //         if (newMessage?.chatId == chatId2) {
+  //           markRead(newMessage.id);
+  //           setChat((prevChat) => ({
+  //             ...prevChat,
+  //             messages: [...(prevChat?.messages || []), newMessage],
+  //           }));
+  //         }
+
+  //         setObj((prevObj) =>
+  //           prevObj.map((conversation) =>
+  //             conversation?.lastMessage?.id === newMessage?.lastMessage?.id
+  //               ? { ...conversation, lastMessage: { ...newMessage } }
+  //               : conversation
+  //           )
+  //         );
+  //         getChatsWithMessages();
+  //       });
+
+  //       // 🔹 Message edited
+  //       connection.on("MessageEdited", (updatedMessage) => {
+  //         console.log("✏️ Edited Message:", updatedMessage);
+
+  //         setChat((prevChat) => {
+  //           if (prevChat?.id !== chatId2) return prevChat;
+  //           return {
+  //             ...prevChat,
+  //             messages: prevChat?.messages?.map((msg) =>
+  //               msg.id === updatedMessage.id
+  //                 ? { ...msg, content: updatedMessage.content }
+  //                 : msg
+  //             ),
+  //           };
+  //         });
+
+  //         setObj((prevObj) =>
+  //           prevObj.map((conversation) =>
+  //             conversation?.lastMessage?.id === updatedMessage?.lastMessage?.id
+  //               ? {
+  //                   ...conversation,
+  //                   lastMessage: { ...updatedMessage?.lastMessage },
+  //                 }
+  //               : conversation
+  //           )
+  //         );
+
+  //         getChatsWithMessages();
+  //       });
+
+  //       // 🔹 Message deleted
+  //       connection.on("MessageDeleted", (deletedMessage) => {
+  //         console.log("🗑️ Deleted Message:", deletedMessage);
+
+  //         setChat((prevChat) =>
+  //           prevChat?.id === chatId2
+  //             ? {
+  //                 ...prevChat,
+  //                 messages: prevChat?.messages?.map((msg) =>
+  //                   msg.id === deletedMessage.id
+  //                     ? { ...msg, content: deletedMessage.content }
+  //                     : msg
+  //                 ),
+  //               }
+  //             : prevChat
+  //         );
+
+  //         setObj((prevObj) =>
+  //           prevObj.map((conversation) =>
+  //             conversation?.lastMessage?.id === deletedMessage?.lastMessage?.id
+  //               ? {
+  //                   ...conversation,
+  //                   lastMessage: { ...deletedMessage?.lastMessage },
+  //                 }
+  //               : conversation
+  //           )
+  //         );
+  //         getChatsWithMessages();
+  //       });
+
+  //       // 🔹 Chat cleared
+  //       connection.on("ChatCleared", () => {
+  //         console.log(`🧹 Chat Cleared: ${chatId2}`);
+  //         setChat((prevChat) =>
+  //           prevChat?.id === chatId2 ? { ...prevChat, messages: [] } : prevChat
+  //         );
+  //       });
+
+  //       getChatsWithMessages(); // Initial sync
+  //     })
+  //     .catch((error) => console.error("❌ SignalR Error:", error));
+
+  //   // Handle disconnection and reconnection
+  //  connection.onclose(async () => {
+  //    console.log("🔴 SignalR Disconnected, Reconnecting...");
+  //    let attempts = 0;
+  //    while (attempts < 5) {
+  //      // Limit the number of retries
+  //      try {
+  //        await connection.start();
+  //        console.log("✅ Reconnected to SignalR");
+  //        break;
+  //      } catch (err) {
+  //        console.error("❌ Reconnect Failed:", err);
+  //        attempts += 1;
+  //        await new Promise((res) =>
+  //          setTimeout(res, Math.pow(2, attempts) * 1000)
+  //        ); // Exponential backoff
+  //      }
+  //    }
+  //  });
+
+  //   return () => {
+  //     // Cleanup listeners on component unmount
+  //     connection.off("ReceiveMessage");
+  //     connection.off("MessageEdited");
+  //     connection.off("MessageDeleted");
+  //     connection.off("ChatCleared");
+  //   };
+  // }, [connection]);
   useEffect(() => {
     if (!connection) return;
+
+    const chatId2 = localStorage.getItem("chatId");
 
     // Remove previous listeners to prevent duplicates
     connection.off("ReceiveMessage");
     connection.off("MessageEdited");
     connection.off("MessageDeleted");
-    connection.off("ChatCleared"); // Remove previous listener
+    connection.off("ChatCleared");
+    connection.off("ChatRenamed");
 
     connection
       .start()
       .then(() => {
         console.log("✅ SignalR Connected");
-        const chatId2 = localStorage.getItem("chatId");
 
         // 🔹 New message received
         connection.on("ReceiveMessage", (newMessage) => {
-          const chatId2 = localStorage.getItem("chatId");
-
-          console.log("==============22222222222======================");
-          console.log(chatId2);
-          console.log("====================================");
-          if (newMessage.chatId == chatId2) {
+          if (newMessage?.chatId == chatId2) {
             markRead(newMessage.id);
-          }
-          console.log(
-            "chatId:",
-            chatId2,
-            "newMessage.chatId:",
-            newMessage.chatId
-          );
-          console.log("===========foo2=========================");
-          console.log(chatId2);
-          console.log("====================================");
-          console.log("===========foo2=========================");
-          console.log(newMessage.chatId);
-          console.log("====================================");
-
-          console.log("📩 [Receiver] New Message:", newMessage);
-
-          if (newMessage.chatId == chatId2) {
             setChat((prevChat) => ({
               ...prevChat,
               messages: [...(prevChat?.messages || []), newMessage],
@@ -207,8 +323,6 @@ export default function Conversations() {
 
         // 🔹 Message edited
         connection.on("MessageEdited", (updatedMessage) => {
-          const chatId2 = localStorage.getItem("chatId");
-
           console.log("✏️ Edited Message:", updatedMessage);
 
           setChat((prevChat) => {
@@ -239,8 +353,6 @@ export default function Conversations() {
 
         // 🔹 Message deleted
         connection.on("MessageDeleted", (deletedMessage) => {
-          const chatId2 = localStorage.getItem("chatId");
-
           console.log("🗑️ Deleted Message:", deletedMessage);
 
           setChat((prevChat) =>
@@ -270,38 +382,72 @@ export default function Conversations() {
         });
 
         // 🔹 Chat cleared
-        connection.on("ChatCleared", (chatId) => {
-          const chatId2 = localStorage.getItem("chatId");
-
-          console.log(`🧹 Chat Cleared: ${chatId}`);
-
+        connection.on("ChatCleared", () => {
+          console.log(`🧹 Chat Cleared: ${chatId2}`);
           setChat((prevChat) =>
             prevChat?.id === chatId2 ? { ...prevChat, messages: [] } : prevChat
           );
         });
+        connection.on("ChatRenamed", (model) => {
+          console.log("Chat renamed: ", model);
 
+          setChat((prevChat) =>
+            prevChat?.id === model.chatId
+              ? {
+                  ...prevChat,
+                  name: model.newName,
+                }
+              : prevChat
+          );
+          setObj((prevObj) =>
+            prevObj.map((conversation) =>
+              conversation?.id === model.chatId
+                ? {
+                    ...conversation,
+                    name: model.newName,
+                  }
+                : conversation
+            )
+          );
+        });
         getChatsWithMessages(); // Initial sync
       })
-      .catch((error) => console.error("❌ SignalR Error:", error));
+      .catch((error) => {
+        console.error("❌ SignalR Error during start:", error);
+      });
 
     // Handle disconnection and reconnection
-    connection.onclose(async () => {
+    connection.onclose(async (error) => {
       console.log("🔴 SignalR Disconnected, Reconnecting...");
-      try {
-        await connection.start();
-        console.log("✅ Reconnected to SignalR");
-      } catch (err) {
-        console.error("❌ Reconnect Failed:", err);
+      console.error("Disconnect error:", error); // Log the error when disconnected
+
+      let attempts = 0;
+      while (attempts < 5) {
+        // Limit the number of retries
+        try {
+          await connection.start();
+          console.log("✅ Reconnected to SignalR");
+          break;
+        } catch (err) {
+          console.error("❌ Reconnect Failed:", err);
+          attempts += 1;
+          await new Promise((res) =>
+            setTimeout(res, Math.pow(2, attempts) * 1000)
+          ); // Exponential backoff
+        }
       }
     });
 
+    // Cleanup listeners on component unmount
     return () => {
       connection.off("ReceiveMessage");
       connection.off("MessageEdited");
       connection.off("MessageDeleted");
       connection.off("ChatCleared");
+      connection.off("ChatRenamed");
     };
   }, [connection]);
+  console.log(obj);
 
   async function getChatsWithMessages() {
     //setLoading1(true);
