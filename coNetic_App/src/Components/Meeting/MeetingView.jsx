@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMeeting } from "@videosdk.live/react-sdk";
 import ParticipantView from "./ParticipantView";
 import axios from "axios";
+import Whiteboard from '../Whiteboard/Whiteboard'; // ✅ Import Whiteboard Component
 function MeetingView(props) {
   const [joined, setJoined] = useState(null);
   //Get the method which will be used to join the meeting.
@@ -27,12 +28,17 @@ function MeetingView(props) {
     );
   };
 
+//   const meeting = useMeeting();
+// console.log("Available methods in meeting:", meeting);
+
+
   return (
     <div className="container">
       <h3>Meeting Id: {props.meetingId}</h3>
       {joined && joined == "JOINED" ? (
         <div>
           <Controls />
+          <Whiteboard /> {/* ✅ Add Whiteboard Component Here */}
           
           {[...participants.keys()].map((participantId) => (
             <ParticipantView
@@ -48,20 +54,24 @@ function MeetingView(props) {
         <button onClick={joinMeeting}>Join</button>
       )}
        <button className="outline_btn" onClick={() => {
+        // console.log("🔍 Auth Token:", props.meetingId);
+
     axios.post(
       `http://localhost:5017/api/Meeting/endMeeting?MeetingId=${props.meetingId}`
 , 
       {},
       {
         headers: {
-          Authorization:`Bearer ${props.authToken}`,
+          Authorization: `Bearer ${props.authToken}`,
+          Accept: "application/json",
           "Content-Type": "application/json",
-        },
+        }
+        
       }
     
           ).then(() => {
             leave();
-            props.refetchMeeting()
+            // props.refetchMeeting()
           })
           .catch((error) => {
             console.error("❌ Error Ending Meeting:", error.response?.data || error.message);
@@ -100,6 +110,7 @@ function Controls() {
       <button onClick={() => toggleWebcam()}>toggleWebcam</button>
       <button onClick={() => enableScreenShare()}>enableScreenShare</button>
       <button onClick={() => disableScreenShare()}>disableScreenShare</button>
+      
     </div>
   );
 }

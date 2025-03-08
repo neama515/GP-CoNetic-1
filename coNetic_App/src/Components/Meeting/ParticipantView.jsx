@@ -92,8 +92,7 @@ const ParticipantView = (props) => {
             playing={true}
             //
             url={videoStream}
-                        // set the height and the width for the rendered stream
-
+          // set the height and the width for the rendered stream
             height={"300px"}
             width={"300px"}
             onError={(err) => {
@@ -127,7 +126,6 @@ const ParticipantView = (props) => {
           />
         </>
       )}
-      
       {
         // host controllers appeared only for the meeting host
       }
