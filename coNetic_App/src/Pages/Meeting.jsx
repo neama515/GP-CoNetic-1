@@ -2,6 +2,12 @@ import React, { useState, useEffect } from "react";
 import { MeetingProvider } from "@videosdk.live/react-sdk";
 import MeetingView from "../Components/Meeting/MeetingView";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import meeting2 from "../Images/meeting2.jpg";
+
+
+
+import { FaPlus } from 'react-icons/fa';
+import style from "../CSS/Meeting/Meeting.module.scss";
 
 // Function to fetch authentication token
 export const getAuthToken = async () => {
@@ -60,7 +66,7 @@ export const createMeeting = async () => {
   return data.meetingId;
 };
 
-// 🛠 Main MeetingApp (Includes JoinScreen Logic)
+// Main MeetingApp (Includes JoinScreen Logic)
 function MeetingApp() {
   const [meetingId, setMeetingId] = useState(null);
   const [authToken, setAuthToken] = useState(null);
@@ -96,7 +102,7 @@ function MeetingApp() {
     setMeetingId(createdMeetingId);
     setAuthToken(token);
     
-    // 🔥 Redirect to the meeting URL
+    // Redirect to the meeting URL
     navigate(`/meeting?meetingId=${createdMeetingId}`);
   };
 
@@ -118,11 +124,15 @@ function MeetingApp() {
   const onMeetingLeave = () => {
     setMeetingId(null);
     setAuthToken(null);
-    // navigate(`/`);
   };
 
   if (loading) {
-    return <h3>🔄 Loading...</h3>;
+    return (
+      <div className={style.loadingContainer}>
+        <div className={style.spinner}></div>
+        <h3 className={style.loadingText}>Loading...</h3>
+      </div>
+    );
   }
 
   return meetingId && authToken ? (
@@ -136,40 +146,17 @@ function MeetingApp() {
       token={authToken}
     >
       <MeetingView meetingId={meetingId} authToken={authToken} onMeetingLeave={onMeetingLeave} />
-      {/* Copy Meeting Link Button */}
-      <button onClick={onCopyMeetingLink} style={styles.button}>
-        📋 Copy Meeting Link
-      </button>
     </MeetingProvider>
   ) : (
-    <div style={styles.container}>
-      <button onClick={handleCreateMeeting} style={styles.button}>
-        ➕ Create New Meeting
+    <div className="flex justify-center items-center gap-56">
+        <img src={meeting2} alt="meeting room" className="w-[50%] my-16 rounded-xl" />
+        <button onClick={handleCreateMeeting} className={`${style.create_btn}`}>
+          <div className="flex justify-center items-center gap-2">
+            <FaPlus /> <span>Create New Meeting</span>
+          </div>
       </button>
     </div>
   );
 }
-
-// 🎨 Styles
-const styles = {
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    height: "100vh",
-  },
-  button: {
-    backgroundColor: "#7E22CE",
-    color: "white",
-    borderRadius: "8px",
-    padding: "10px 20px",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "16px",
-    fontWeight: "bold",
-    marginTop: "10px",
-  },
-};
 
 export default MeetingApp;

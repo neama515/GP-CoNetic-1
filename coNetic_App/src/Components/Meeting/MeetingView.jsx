@@ -2,7 +2,11 @@ import React, { useState } from "react";
 import { useMeeting } from "@videosdk.live/react-sdk";
 import ParticipantView from "./ParticipantView";
 import axios from "axios";
+import style from "../../CSS/Meeting/Meeting.module.scss";
 import Whiteboard from '../Whiteboard/Whiteboard'; // ✅ Import Whiteboard Component
+import { FaMicrophone, FaVideo, FaDesktop, FaPhoneAlt, FaMicrophoneSlash, FaVideoSlash } from 'react-icons/fa'; // Import Icons
+import { Tooltip } from 'react-tooltip'; // Import Tooltip
+
 function MeetingView(props) {
   const [joined, setJoined] = useState(null);
   //Get the method which will be used to join the meeting.
@@ -24,20 +28,48 @@ function MeetingView(props) {
 
   const onCopyMeetingLink = () => {
     navigator.clipboard.writeText(
-      "http://localhost:5173/meeting?meetingId=" + meetingId
-    );
+      "http://localhost:5173/meeting?meetingId=" + props.meetingId
+    ).then(() => {
+      alert("Meeting link copied to clipboard!");
+    }).catch((err) => {
+      console.error("Failed to copy meeting link: ", err);
+    });
   };
 
-//   const meeting = useMeeting();
-// console.log("Available methods in meeting:", meeting);
-
-
   return (
-    <div className="container">
-      <h3>Meeting Id: {props.meetingId}</h3>
+    <div className={style.container}>
+      <div className={style.topButtonContainer}>
+        {!joined && (
+          <button className={style.joinButton} onClick={joinMeeting}>Join</button>
+        )}
+        <button className={style.copyButton} onClick={onCopyMeetingLink}>
+          Copy Meeting Link
+        </button>
+        <button className={style.endButton} onClick={() => {
+          axios.post(
+            `http://localhost:5017/api/Meeting/endMeeting?MeetingId=${props.meetingId}`,
+            {},
+            {
+              headers: {
+                Authorization: `Bearer ${props.authToken}`,
+                Accept: "application/json",
+                "Content-Type": "application/json",
+              }
+            }
+          ).then(() => {
+            leave();
+          })
+          .catch((error) => {
+            console.error("❌ Error Ending Meeting:", error.response?.data || error.message);
+          });
+        }}>
+          End meeting
+        </button>
+      </div>
+
+      <h3 className="text-sm font-semibold mb-5">Meeting Id: {props.meetingId}</h3>
       {joined && joined == "JOINED" ? (
-        <div>
-          <Controls />
+        <div className={style.meetingContainer}>
           <Whiteboard /> {/* ✅ Add Whiteboard Component Here */}
           
           {[...participants.keys()].map((participantId) => (
@@ -47,51 +79,22 @@ function MeetingView(props) {
             />
           ))}
         </div>
-
       ) : joined && joined == "JOINING" ? (
-        <p>Joining the meeting...</p>
-      ) : (
-        <button onClick={joinMeeting}>Join</button>
-      )}
-       <button className="outline_btn" onClick={() => {
-        // console.log("🔍 Auth Token:", props.meetingId);
+        <div className={`${style.loading_Container}`}>
+          <div className={style.spinner2}></div>
+          <h3 className={style.loadingText}>Joining the meeting...</h3>
+        </div>
+      ) : null}
 
-    axios.post(
-      `http://localhost:5017/api/Meeting/endMeeting?MeetingId=${props.meetingId}`
-, 
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${props.authToken}`,
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        }
-        
-      }
-    
-          ).then(() => {
-            leave();
-            // props.refetchMeeting()
-          })
-          .catch((error) => {
-            console.error("❌ Error Ending Meeting:", error.response?.data || error.message);
-          });
-        }}>
-       <div
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            End meeting
-          </div>
-        </button>
+      {/* Move Controls to the bottom */}
+      {joined && joined == "JOINED" && (
+        <div className={style.bottomControls}>
+          <Controls />
+        </div>
+      )}
     </div>
   );
 }
-
 
 // shared meeting controllers 
 function Controls() {
@@ -103,15 +106,66 @@ function Controls() {
     disableScreenShare,
   } = useMeeting();
 
+  const [isMicOn, setIsMicOn] = useState(true);
+  const [isWebcamOn, setIsWebcamOn] = useState(true);
+
+  const handleToggleMic = () => {
+    toggleMic();
+    setIsMicOn(!isMicOn);
+  };
+
+  const handleToggleWebcam = () => {
+    toggleWebcam();
+    setIsWebcamOn(!isWebcamOn);
+  };
+
   return (
-    <div>
-      <button onClick={() => leave()}>Leave</button>
-      <button onClick={() => toggleMic()}>toggleMic</button>
-      <button onClick={() => toggleWebcam()}>toggleWebcam</button>
-      <button onClick={() => enableScreenShare()}>enableScreenShare</button>
-      <button onClick={() => disableScreenShare()}>disableScreenShare</button>
-      
+    <div className={style.controls}>
+      {/* Leave Button */}
+      <button 
+        onClick={() => leave()} 
+        className={style.controlButton}
+        data-tooltip-id="leave-tooltip"
+        data-tooltip-content="Leave Meeting"
+      >
+        <FaPhoneAlt className={style.icon} />
+      </button>
+      <Tooltip id="leave-tooltip" />
+
+      {/* Mic Button */}
+      <button 
+        onClick={handleToggleMic} 
+        className={style.controlButton}
+        data-tooltip-id="mic-tooltip"
+        data-tooltip-content={isMicOn ? "Turn off Mic" : "Turn on Mic"}
+      >
+        {isMicOn ? <FaMicrophone className={style.icon} /> : <FaMicrophoneSlash className={style.icon} />}
+      </button>
+      <Tooltip id="mic-tooltip" />
+
+      {/* Webcam Button */}
+      <button 
+        onClick={handleToggleWebcam} 
+        className={style.controlButton}
+        data-tooltip-id="webcam-tooltip"
+        data-tooltip-content={isWebcamOn ? "Turn off Camera" : "Turn on Camera"}
+      >
+        {isWebcamOn ? <FaVideo className={style.icon} /> : <FaVideoSlash className={style.icon} />}
+      </button>
+      <Tooltip id="webcam-tooltip" />
+
+      {/* Screen Share Button */}
+      <button 
+        onClick={() => enableScreenShare()} 
+        className={style.controlButton}
+        data-tooltip-id="screen-share-tooltip"
+        data-tooltip-content="Share Screen"
+      >
+        <FaDesktop className={style.icon} />
+      </button>
+      <Tooltip id="screen-share-tooltip" />
     </div>
   );
 }
+
 export default MeetingView;

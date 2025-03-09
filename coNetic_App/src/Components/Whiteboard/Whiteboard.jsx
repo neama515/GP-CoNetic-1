@@ -7,12 +7,12 @@ function WhiteboardComponent() {
   return (
     <div>
       {!whiteboardUrl ? (
-        <button onClick={() => startWhiteboard && startWhiteboard()}>
+        <button className="mx-auto text-sm font-semibold" onClick={() => startWhiteboard && startWhiteboard()}>
           Start Whiteboard
         </button>
       ) : (
         <>
-          <button onClick={() => stopWhiteboard && stopWhiteboard()}>
+          <button className="ms-[50%] -translate-x-[50%] text-sm font-semibold" onClick={() => stopWhiteboard && stopWhiteboard()}>
             Stop Whiteboard
           </button>
           <iframe src={whiteboardUrl} width="800" height="600"></iframe>
