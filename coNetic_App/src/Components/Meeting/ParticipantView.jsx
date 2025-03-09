@@ -1,14 +1,14 @@
-import React, { useRef, useMemo, useEffect } from "react";
-import {
-  useMeeting,
-  useParticipant,
-} from "@videosdk.live/react-sdk";
+import React, { useRef, useMemo, useEffect, useContext } from "react";
+import { useMeeting, useParticipant } from "@videosdk.live/react-sdk";
+
 import ReactPlayer from "react-player";
 import { FaMicrophone, FaVideo, FaUserSlash, FaMicrophoneSlash, FaVideoSlash } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
 import style from "../../CSS/Meeting/Meeting.module.scss";
+import { usercontext } from "../UserContext/UserContext";
 
 const ParticipantView = (props) => {
+  const { user } = useContext(usercontext); // ✅ Get user data from context
   const micRef = useRef(null);
 
   const {
@@ -25,6 +25,25 @@ const ParticipantView = (props) => {
     disableMic,
     disableWebcam,
   } = useParticipant(props.participantId);
+
+
+const participantName = useMemo(() => {
+  //  If there is no `displayName` or it's "Guest", check if it's the local user
+  if (!displayName || displayName.toLowerCase() === "guest") {
+    return isLocal && user?.fullName ? user.fullName : "Guest";
+  }
+
+  //  If this is the local participant, use the logged-in user's name
+  if (isLocal && user?.fullName) {
+    return user.fullName;
+  }
+
+
+  return displayName;
+}, [displayName, user?.fullName, isLocal]);
+
+
+// console.log("Final Participant Name:", participantName, "| Display Name:", displayName, "| Logged-in User:", user?.fullName);
 
   const { meetingId, localParticipant } = useMeeting();
 
@@ -66,13 +85,16 @@ const ParticipantView = (props) => {
       }
     }
   }, [micStream, micOn]);
+  
 
   return (
     <div className={style.participantContainer}>
       <div className={style.participantHeader}>
-        <p className={style.participantName}>{displayName}</p>
+        {/* ✅ Use the actual user name */}
+        <p className={style.participantName}>{participantName}</p> 
+
         <div className={style.participantControls}>
-          {props.userId === props.hostId && props.hostEmail !== displayName && (
+          {props.userId === props.hostId && props.hostEmail !== participantName && (
             <>
               <button 
                 onClick={onKickUser} 

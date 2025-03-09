@@ -1,14 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { MeetingProvider } from "@videosdk.live/react-sdk";
 import MeetingView from "../Components/Meeting/MeetingView";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import meeting2 from "../Images/meeting2.jpg";
-
-
-
 import { FaPlus } from 'react-icons/fa';
 import style from "../CSS/Meeting/Meeting.module.scss";
-
+import { usercontext } from "../Components/UserContext/UserContext";
 // Function to fetch authentication token
 export const getAuthToken = async () => {
   try {
@@ -124,6 +121,7 @@ function MeetingApp() {
   const onMeetingLeave = () => {
     setMeetingId(null);
     setAuthToken(null);
+    navigate("/meeting");
   };
 
   if (loading) {
@@ -134,18 +132,18 @@ function MeetingApp() {
       </div>
     );
   }
-
+  const { user } = useContext(usercontext); // ✅ Get user data from context
   return meetingId && authToken ? (
     <MeetingProvider
       config={{
         meetingId,
         micEnabled: true,
         webcamEnabled: true,
-        name: "User",
+        name: user?.fullName|| "Guest" , 
       }}
       token={authToken}
     >
-      <MeetingView meetingId={meetingId} authToken={authToken} onMeetingLeave={onMeetingLeave} />
+      <MeetingView meetingId={meetingId}  onMeetingLeave={onMeetingLeave} />
     </MeetingProvider>
   ) : (
     <div className="flex justify-center items-center gap-56">

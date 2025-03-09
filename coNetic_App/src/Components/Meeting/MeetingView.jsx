@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { useMeeting } from "@videosdk.live/react-sdk";
 import ParticipantView from "./ParticipantView";
 import axios from "axios";
@@ -6,8 +6,10 @@ import style from "../../CSS/Meeting/Meeting.module.scss";
 import Whiteboard from '../Whiteboard/Whiteboard'; // ✅ Import Whiteboard Component
 import { FaMicrophone, FaVideo, FaDesktop, FaPhoneAlt, FaMicrophoneSlash, FaVideoSlash } from 'react-icons/fa'; // Import Icons
 import { Tooltip } from 'react-tooltip'; // Import Tooltip
+import { usercontext } from "../UserContext/UserContext";
 
 function MeetingView(props) {
+  const { user } = useContext(usercontext); // ✅ Get user data from context
   const [joined, setJoined] = useState(null);
   //Get the method which will be used to join the meeting.
   //We will also get the participants list to display all participants
@@ -46,18 +48,20 @@ function MeetingView(props) {
           Copy Meeting Link
         </button>
         <button className={style.endButton} onClick={() => {
-          axios.post(
-            `http://localhost:5017/api/Meeting/endMeeting?MeetingId=${props.meetingId}`,
-            {},
-            {
-              headers: {
-                Authorization: `Bearer ${props.authToken}`,
-                Accept: "application/json",
-                "Content-Type": "application/json",
-              }
-            }
-          ).then(() => {
-            leave();
+       const userToken = localStorage.getItem("token");
+
+  axios.post(
+    `http://localhost:5017/api/Meeting/endMeeting?MeetingId=${props.meetingId}`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${userToken}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+    }
+  ).then(() => {
+           props.onMeetingLeave();
           })
           .catch((error) => {
             console.error("❌ Error Ending Meeting:", error.response?.data || error.message);
