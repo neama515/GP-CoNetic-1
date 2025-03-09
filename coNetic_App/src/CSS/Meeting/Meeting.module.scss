@@ -108,13 +108,10 @@ $Lpink : #FEEFF2;
   .meetingContainer {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: start;
     width: 100%;
-    max-width: 800px;
-    background-color: #ffffff;
     padding: 20px;
     border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   }
 
   .loadingContainer {
@@ -159,8 +156,9 @@ $Lpink : #FEEFF2;
     background-color: #ffffff;
     border-radius: 10px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    padding: 16px;
-    margin: 10px;
+    padding-inline: 16px;
+    padding-block: 5px;
+    margin: 5px;
     width: 300px;
   }
   
@@ -169,7 +167,6 @@ $Lpink : #FEEFF2;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    margin-bottom: 10px;
   }
   
   .participantName {
@@ -180,7 +177,7 @@ $Lpink : #FEEFF2;
   
   .participantControls {
     display: flex;
-    gap: 8px;
+    gap: 6px;
   }
   
 
@@ -249,7 +246,6 @@ $Lpink : #FEEFF2;
     z-index: 1000; 
     margin-block: 10px;
   }
-  
   .controls {
     display: flex;
     gap: 20px;
@@ -268,11 +264,9 @@ $Lpink : #FEEFF2;
   }
   
   .icon {
-    color: white; 
+    color: white;
     font-size: 20px;
   }
-  
-
 
   .controlButtonTransparent {
     background-color: transparent;

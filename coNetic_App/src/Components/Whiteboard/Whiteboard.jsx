@@ -5,11 +5,11 @@ function WhiteboardComponent() {
   const { startWhiteboard, stopWhiteboard, whiteboardUrl } = useWhiteboard();
 
   return (
-    <div>
+    <div className="flex justify-center items-center w-full">
       {!whiteboardUrl ? (
-        <button className="mx-auto text-sm font-semibold" onClick={() => startWhiteboard && startWhiteboard()}>
-          Start Whiteboard
-        </button>
+        <button className="text-sm font-semibold " onClick={() => startWhiteboard && startWhiteboard()}>
+        Start Whiteboard
+      </button>
       ) : (
         <>
           <button className="ms-[50%] -translate-x-[50%] text-sm font-semibold" onClick={() => stopWhiteboard && stopWhiteboard()}>
