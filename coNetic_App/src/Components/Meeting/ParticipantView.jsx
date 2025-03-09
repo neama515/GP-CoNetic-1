@@ -1,6 +1,5 @@
-import React, { useRef, useMemo, useEffect, useContext } from "react";
+import React, { useRef, useMemo, useEffect, useContext, useState } from "react";
 import { useMeeting, useParticipant } from "@videosdk.live/react-sdk";
-
 import ReactPlayer from "react-player";
 import { FaMicrophone, FaVideo, FaUserSlash, FaMicrophoneSlash, FaVideoSlash } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
@@ -10,6 +9,8 @@ import { usercontext } from "../UserContext/UserContext";
 const ParticipantView = (props) => {
   const { user } = useContext(usercontext); // ✅ Get user data from context
   const micRef = useRef(null);
+  const playerRef = useRef(null); // Ref for ReactPlayer
+  const [isFullscreen, setIsFullscreen] = useState(false); // State for fullscreen
 
   const {
     webcamStream,
@@ -26,30 +27,37 @@ const ParticipantView = (props) => {
     disableWebcam,
   } = useParticipant(props.participantId);
 
+  const participantName = useMemo(() => {
+    // If there is no `displayName` or it's "Guest", check if it's the local user
+    if (!displayName || displayName.toLowerCase() === "guest") {
+      return isLocal && user?.fullName ? user.fullName : "Guest";
+    }
 
-const participantName = useMemo(() => {
-  //  If there is no `displayName` or it's "Guest", check if it's the local user
-  if (!displayName || displayName.toLowerCase() === "guest") {
-    return isLocal && user?.fullName ? user.fullName : "Guest";
-  }
+    // If this is the local participant, use the logged-in user's name
+    if (isLocal && user?.fullName) {
+      return user.fullName;
+    }
 
-  //  If this is the local participant, use the logged-in user's name
-  if (isLocal && user?.fullName) {
-    return user.fullName;
-  }
-
-
-  return displayName;
-}, [displayName, user?.fullName, isLocal]);
-
-
-// console.log("Final Participant Name:", participantName, "| Display Name:", displayName, "| Logged-in User:", user?.fullName);
+    return displayName;
+  }, [displayName, user?.fullName, isLocal]);
 
   const { meetingId, localParticipant } = useMeeting();
 
+  // Function to handle kicking a user
   const onKickUser = async () => {
     alert(`${props.userId} has been kicked`);
     remove();
+  };
+
+  // Function to handle fullscreen
+  const handleFullscreen = () => {
+    if (playerRef.current) {
+      const player = playerRef.current.getInternalPlayer();
+      if (player && player.requestFullscreen) {
+        player.requestFullscreen();
+        setIsFullscreen(true);
+      }
+    }
   };
 
   const videoStream = useMemo(() => {
@@ -85,13 +93,12 @@ const participantName = useMemo(() => {
       }
     }
   }, [micStream, micOn]);
-  
 
   return (
-    <div className={style.participantContainer}>
+    <div className={`${style.participantContainer} fixed`}>
       <div className={style.participantHeader}>
         {/* ✅ Use the actual user name */}
-        <p className={style.participantName}>{participantName}</p> 
+        <p className={style.participantName}>{participantName}</p>
 
         <div className={style.participantControls}>
           {props.userId === props.hostId && props.hostEmail !== participantName && (
@@ -131,35 +138,21 @@ const participantName = useMemo(() => {
       </div>
 
       <div className={style.videoContainer}>
-        {webcamOn && (
-          <div className={style.videoWrapper}>
+        {(webcamOn || screenShareOn) && (
+          <div 
+            className={style.videoWrapper}
+            onClick={handleFullscreen}
+            style={{ cursor: 'pointer' }}
+          >
             <ReactPlayer
+              ref={playerRef}
               playsinline
               pip={false}
               light={false}
               controls={false}
               muted={micOn}
               playing={true}
-              url={videoStream}
-              height={"100%"}
-              width={"100%"}
-              onError={(err) => {
-                console.log(err, "participant video error");
-              }}
-            />
-          </div>
-        )}
-
-        {screenShareOn && (
-          <div className={style.videoWrapper}>
-            <ReactPlayer
-              playsinline
-              pip={false}
-              light={false}
-              controls={false}
-              muted={true}
-              playing={true}
-              url={shareStream}
+              url={webcamOn ? videoStream : shareStream}
               height={"100%"}
               width={"100%"}
               onError={(err) => {
@@ -174,3 +167,6 @@ const participantName = useMemo(() => {
 };
 
 export default ParticipantView;
+
+
+
