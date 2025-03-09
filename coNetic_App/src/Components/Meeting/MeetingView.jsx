@@ -112,6 +112,8 @@ function Controls() {
 
   const [isMicOn, setIsMicOn] = useState(true);
   const [isWebcamOn, setIsWebcamOn] = useState(true);
+  const [isScreenShared, setIsScreenShared] = useState(false);
+
 
   const handleToggleMic = () => {
     toggleMic();
@@ -121,6 +123,15 @@ function Controls() {
   const handleToggleWebcam = () => {
     toggleWebcam();
     setIsWebcamOn(!isWebcamOn);
+  };
+
+  const handleScreenShare = () => {
+    if (isScreenShared) {
+      disableScreenShare();
+    } else {
+      enableScreenShare();
+    }
+    setIsScreenShared(!isScreenShared);
   };
 
   return (
@@ -160,15 +171,17 @@ function Controls() {
 
       {/* Screen Share Button */}
       <button 
-        onClick={() => enableScreenShare()} 
+        onClick={handleScreenShare} 
         className={style.controlButton}
         data-tooltip-id="screen-share-tooltip"
-        data-tooltip-content="Share Screen"
+        data-tooltip-content={isScreenShared ? "Stop Screen Share" : "Start Screen Share"}
       >
         <FaDesktop className={style.icon} />
       </button>
       <Tooltip id="screen-share-tooltip" />
     </div>
+
+    
   );
 }
 
