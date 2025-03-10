@@ -4,18 +4,18 @@ import ParticipantView from "./ParticipantView";
 import axios from "axios";
 import style from "../../CSS/Meeting/Meeting.module.scss";
 import Whiteboard from '../Whiteboard/Whiteboard';
-import { FaMicrophone, FaVideo, FaDesktop, FaPhoneAlt, FaMicrophoneSlash, FaVideoSlash, FaChalkboard } from 'react-icons/fa'; // Added FaChalkboard
+import { FaMicrophone, FaVideo, FaDesktop, FaPhoneAlt, FaMicrophoneSlash, FaVideoSlash, FaChalkboard, FaUserTimes } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
 import { usercontext } from "../UserContext/UserContext";
-
-
-
 
 function MeetingView(props) {
   const { user } = useContext(usercontext);
   const [joined, setJoined] = useState(null);
-  const [isWhiteboardActive, setIsWhiteboardActive] = useState(false); // New state for whiteboard
-  const { join, participants } = useMeeting({
+  const [isWhiteboardActive, setIsWhiteboardActive] = useState(false);
+  const [isMicOn, setIsMicOn] = useState(true);
+  const [isWebcamOn, setIsWebcamOn] = useState(true);
+
+  const { join, participants, toggleMic, toggleWebcam } = useMeeting({
     onMeetingJoined: () => {
       setJoined("JOINED");
     },
@@ -23,7 +23,7 @@ function MeetingView(props) {
       props.onMeetingLeave();
     },
   });
-  const { startWhiteboard, stopWhiteboard, whiteboardUrl } = useWhiteboard(); // Whiteboard hook
+  const { startWhiteboard, stopWhiteboard, whiteboardUrl } = useWhiteboard();
 
   const joinMeeting = () => {
     setJoined("JOINING");
@@ -42,6 +42,7 @@ function MeetingView(props) {
 
   return (
     <div className={style.container}>
+      <h3 className={style.meetingId}>Meeting Id: {props.meetingId}</h3>
       <div className={style.topButtonContainer}>
         {!joined && (
           <button className={style.joinButton} onClick={joinMeeting}>Join</button>
@@ -71,16 +72,111 @@ function MeetingView(props) {
         </button>
       </div>
 
-      <h3 className="text-sm font-semibold mb-5">Meeting Id: {props.meetingId}</h3>
       {joined && joined === "JOINED" ? (
         <div className={style.meetingContainer}>
+          <div className={style.participantsList}>
+            {[...participants.keys()].map((participantId) => {
+              const participant = participants.get(participantId);
+              const displayName = participant?.displayName || "Guest";
+              const micOn = participant?.micOn || false;
+              const webcamOn = participant?.webcamOn || false;
+              return (
+                <div key={participantId} className={style.participantContainer}>
+                  <div className={style.participantHeader}>
+                    <p className={style.participantName}>{displayName}</p>
+                    <div className={style.participantControls}>
+                      {micOn ? (
+                        <button
+                          className={style.controlButtonTransparent}
+                          onClick={() => {
+                            toggleMic();
+                            setIsMicOn(!isMicOn);
+                          }}
+                          data-tooltip-id={`mic-tooltip-${participantId}`}
+                          data-tooltip-content={isMicOn ? "Turn off Mic" : "Turn on Mic"}
+                        >
+                          <FaMicrophone className={style.iconTransparent} />
+                        </button>
+                      ) : (
+                        <button
+                          className={style.controlButtonTransparent}
+                          onClick={() => {
+                            toggleMic();
+                            setIsMicOn(!isMicOn);
+                          }}
+                          data-tooltip-id={`mic-tooltip-${participantId}`}
+                          data-tooltip-content={isMicOn ? "Turn off Mic" : "Turn on Mic"}
+                        >
+                          <FaMicrophoneSlash className={style.iconTransparent} />
+                        </button>
+                      )}
+                      <Tooltip id={`mic-tooltip-${participantId}`} />
+
+                      {webcamOn ? (
+                        <button
+                          className={style.controlButtonTransparent}
+                          onClick={() => {
+                            toggleWebcam();
+                            setIsWebcamOn(!isWebcamOn);
+                          }}
+                          data-tooltip-id={`cam-tooltip-${participantId}`}
+                          data-tooltip-content={isWebcamOn ? "Turn off Camera" : "Turn on Camera"}
+                        >
+                          <FaVideo className={style.iconTransparent} />
+                        </button>
+                      ) : (
+                        <button
+                          className={style.controlButtonTransparent}
+                          onClick={() => {
+                            toggleWebcam();
+                            setIsWebcamOn(!isWebcamOn);
+                          }}
+                          data-tooltip-id={`cam-tooltip-${participantId}`}
+                          data-tooltip-content={isWebcamOn ? "Turn off Camera" : "Turn on Camera"}
+                        >
+                          <FaVideoSlash className={style.iconTransparent} />
+                        </button>
+                      )}
+                      <Tooltip id={`cam-tooltip-${participantId}`} />
+
+                      {props.userId === props.hostId && props.hostEmail !== displayName && (
+                        <FaUserTimes
+                          className={style.iconTransparent}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => participant.remove()}
+                          data-tooltip-id={`kick-tooltip-${participantId}`}
+                          data-tooltip-content="Kick User"
+                        />
+                      )}
+                      <Tooltip id={`kick-tooltip-${participantId}`} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
           <Whiteboard isWhiteboardActive={isWhiteboardActive} whiteboardUrl={whiteboardUrl} />
-          {[...participants.keys()].map((participantId) => (
-            <ParticipantView
-              participantId={participantId}
-              key={participantId}
-            />
-          ))}
+          <div className={style.participantsWrapper}>
+            {[...participants.keys()].map((participantId) => {
+              const participant = participants.get(participantId);
+              const webcamOn = participant?.webcamOn || false;
+              const screenShareOn = participant?.screenShareOn || false;
+
+              if (screenShareOn || webcamOn) {
+                return (
+                  <ParticipantView
+                    participantId={participantId}
+                    key={participantId}
+                    hostId={props.hostId}
+                    hostEmail={props.hostEmail}
+                    userId={props.userId}
+                  />
+                );
+              }
+              return null;
+            })}
+          </div>
         </div>
       ) : joined && joined === "JOINING" ? (
         <div className={`${style.loading_Container}`}>
@@ -96,6 +192,10 @@ function MeetingView(props) {
             setIsWhiteboardActive={setIsWhiteboardActive}
             startWhiteboard={startWhiteboard}
             stopWhiteboard={stopWhiteboard}
+            isMicOn={isMicOn}
+            setIsMicOn={setIsMicOn}
+            isWebcamOn={isWebcamOn}
+            setIsWebcamOn={setIsWebcamOn}
           />
         </div>
       )}
@@ -103,7 +203,16 @@ function MeetingView(props) {
   );
 }
 
-function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, stopWhiteboard }) {
+function Controls({ 
+  isWhiteboardActive, 
+  setIsWhiteboardActive, 
+  startWhiteboard, 
+  stopWhiteboard,
+  isMicOn,
+  setIsMicOn,
+  isWebcamOn,
+  setIsWebcamOn 
+}) {
   const {
     leave,
     toggleMic,
@@ -112,8 +221,6 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
     disableScreenShare,
   } = useMeeting();
 
-  const [isMicOn, setIsMicOn] = useState(true);
-  const [isWebcamOn, setIsWebcamOn] = useState(true);
   const [isScreenShared, setIsScreenShared] = useState(false);
 
   const handleToggleMic = () => {
@@ -126,13 +233,20 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
     setIsWebcamOn(!isWebcamOn);
   };
 
-  const handleScreenShare = () => {
-    if (isScreenShared) {
-      disableScreenShare();
-    } else {
-      enableScreenShare();
+  const handleScreenShare = async () => {
+    try {
+      if (isScreenShared) {
+        await disableScreenShare();
+        console.log("Screen share stopped.");
+      } else {
+        await enableScreenShare();
+        console.log("Screen share started.");
+      }
+      setIsScreenShared(!isScreenShared);
+      console.log("Screen share toggled successfully. Status:", !isScreenShared);
+    } catch (error) {
+      console.error("Error toggling screen share:", error);
     }
-    setIsScreenShared(!isScreenShared);
   };
 
   const handleToggleWhiteboard = () => {
@@ -146,7 +260,6 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
 
   return (
     <div className={style.controls}>
-      {/* Leave Button */}
       <button
         onClick={() => leave()}
         className={style.controlButton}
@@ -154,12 +267,9 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
         data-tooltip-content="Leave Meeting"
       >
         <FaPhoneAlt className={style.icon} />
-        {/* <FontAwesomeIcon icon="fa-solid fa-phone-hangup" className={style.icon} /> */}
-
       </button>
       <Tooltip id="leave-tooltip" />
 
-      {/* Mic Button */}
       <button
         onClick={handleToggleMic}
         className={style.controlButton}
@@ -170,7 +280,6 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
       </button>
       <Tooltip id="mic-tooltip" />
 
-      {/* Webcam Button */}
       <button
         onClick={handleToggleWebcam}
         className={style.controlButton}
@@ -181,7 +290,6 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
       </button>
       <Tooltip id="webcam-tooltip" />
 
-      {/* Screen Share Button */}
       <button
         onClick={handleScreenShare}
         className={style.controlButton}
@@ -192,7 +300,6 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
       </button>
       <Tooltip id="screen-share-tooltip" />
 
-      {/* Whiteboard Button */}
       <button
         onClick={handleToggleWhiteboard}
         className={style.controlButton}
@@ -205,7 +312,6 @@ function Controls({ isWhiteboardActive, setIsWhiteboardActive, startWhiteboard, 
     </div>
   );
 }
-
 
 export default MeetingView;
 

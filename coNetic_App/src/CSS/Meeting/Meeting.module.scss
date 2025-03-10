@@ -70,11 +70,11 @@ $Lpink : #FEEFF2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start; 
-    min-height: 100vh; 
+    justify-content: flex-start;
+    min-height: 100vh;
     background-color: #f0f2f5;
     padding: 20px;
-    overflow: auto; 
+    overflow: auto;
   }
   .joinButton,.copyButton,.endButton {
     background-color: #87C2D4;
@@ -94,24 +94,24 @@ $Lpink : #FEEFF2;
 
   .topButtonContainer {
     display: flex;
+    justify-content: center;
     gap: 10px;
     margin-bottom: 20px;
     width: 100%;
-    justify-content: center; 
-    position: sticky; 
+    position: sticky;
     top: 0;
-    background-color: #f0f2f5; 
-    padding: 10px 0;
+    background-color: #f0f2f5;
+    padding: 10px;
     z-index: 100;
   }
-  
   .meetingContainer {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: start;
     width: 100%;
     padding: 20px;
     border-radius: 10px;
+    position: relative;
   }
 
   .loadingContainer {
@@ -148,7 +148,13 @@ $Lpink : #FEEFF2;
     font-weight: 500;
   }
 
-
+  .participantsList {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 200px;
+    margin-right: 20px;
+  }
   .participantContainer {
     display: flex;
     flex-direction: column;
@@ -156,10 +162,9 @@ $Lpink : #FEEFF2;
     background-color: #ffffff;
     border-radius: 10px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    padding-inline: 16px;
-    padding-block: 5px;
+    padding: 10px;
     margin: 5px;
-    width: 170px;
+    width: 250px;
   }
   
   .participantHeader {
@@ -167,19 +172,32 @@ $Lpink : #FEEFF2;
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    padding: 5px 10px;
   }
   
   .participantName {
     font-size: 12px;
     font-weight: 500;
     color: #333;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 100px;
   }
   
   .participantControls {
     display: flex;
+    align-items: center; 
+    gap: 8px;
  }
   
-
+ .participantsWrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: flex-start;
+    margin-top: 20px;
+  }
   
   .videoContainer {
     width: 100%;
@@ -194,7 +212,7 @@ $Lpink : #FEEFF2;
   .videoWrapper {
     position: relative;
     width: 100%;
-    max-width: 800px; /* Adjust as needed */
+    max-width: 800px;
     height: auto;
     border-radius: 8px;
     cursor: pointer;
@@ -258,23 +276,6 @@ $Lpink : #FEEFF2;
     gap: 20px;
   }
   
-  .controlButton {
-    background-color: transparent;
-    cursor: pointer;
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    background-color: #87C2D4;
-    border-radius: 50%;
-  }
-  
-  .icon {
-    color: white;
-    font-size: 20px;
-  }
-
   .controlButtonTransparent {
     background-color: transparent;
     border: none;
@@ -285,6 +286,8 @@ $Lpink : #FEEFF2;
     justify-content: center;
     transition: all 0.3s ease;
     width: 19px;
+    width: 20px; 
+    height: 20px;
   
     &:hover {
       opacity: 0.8;
@@ -293,6 +296,61 @@ $Lpink : #FEEFF2;
   
   .iconTransparent {
     color: #87C2D4;
-    font-size: 12px;
+    font-size: 14px; 
+    display: flex;
+    align-items: center;
   }
+
+.yellowBox {
+  width: 300px;
+  height: 200px;
+  border-radius: 10px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.participantVideo {
+  width: 100%;
+  height: 85%;
+  border-radius: 5px;
+}
+
+.participantNameBelow {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #333;
+  margin-top: 5px;
+}
+
+.controls {
+  display: flex;
+  gap: 20px;
+}
+
+.controlButton {
+  background-color: transparent;
+  cursor: pointer;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  background-color: #87C2D4;
+  border-radius: 50%;
+}
+.controlButton:hover{
+    background-color: #639eb0;
+}
+
+.icon {
+  color: white;
+  font-size: 20px;
+}
+
+
 

@@ -1,16 +1,16 @@
 import React, { useRef, useMemo, useEffect, useContext, useState } from "react";
 import { useMeeting, useParticipant } from "@videosdk.live/react-sdk";
 import ReactPlayer from "react-player";
-import { FaMicrophone, FaVideo, FaUserSlash, FaMicrophoneSlash, FaVideoSlash } from 'react-icons/fa';
+import { FaMicrophone, FaVideo, FaUserTimes, FaMicrophoneSlash, FaVideoSlash } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
 import style from "../../CSS/Meeting/Meeting.module.scss";
 import { usercontext } from "../UserContext/UserContext";
 
 const ParticipantView = (props) => {
-  const { user } = useContext(usercontext); // ✅ Get user data from context
+  const { user } = useContext(usercontext);
   const micRef = useRef(null);
-  const playerRef = useRef(null); // Ref for ReactPlayer
-  const [isFullscreen, setIsFullscreen] = useState(false); // State for fullscreen
+  const playerRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const {
     webcamStream,
@@ -27,29 +27,27 @@ const ParticipantView = (props) => {
     disableWebcam,
   } = useParticipant(props.participantId);
 
+  useEffect(() => {
+    console.log(`Participant ${props.participantId}: webcamOn=${webcamOn}, screenShareOn=${screenShareOn}`);
+  }, [webcamOn, screenShareOn, props.participantId]);
+
   const participantName = useMemo(() => {
-    // If there is no `displayName` or it's "Guest", check if it's the local user
     if (!displayName || displayName.toLowerCase() === "guest") {
       return isLocal && user?.fullName ? user.fullName : "Guest";
     }
-
-    // If this is the local participant, use the logged-in user's name
     if (isLocal && user?.fullName) {
       return user.fullName;
     }
-
     return displayName;
   }, [displayName, user?.fullName, isLocal]);
 
   const { meetingId, localParticipant } = useMeeting();
 
-  // Function to handle kicking a user
   const onKickUser = async () => {
     alert(`${props.userId} has been kicked`);
     remove();
   };
 
-  // Function to handle fullscreen
   const handleFullscreen = () => {
     if (playerRef.current) {
       const player = playerRef.current.getInternalPlayer();
@@ -61,20 +59,17 @@ const ParticipantView = (props) => {
   };
 
   const videoStream = useMemo(() => {
-    if (webcamOn && webcamStream) {
-      const mediaStream = new MediaStream();
-      mediaStream.addTrack(webcamStream.track);
-      return mediaStream;
-    }
-  }, [webcamStream, webcamOn]);
-
-  const shareStream = useMemo(() => {
     if (screenShareOn && screenShareStream) {
       const mediaStream = new MediaStream();
       mediaStream.addTrack(screenShareStream.track);
       return mediaStream;
+    } else if (webcamOn && webcamStream) {
+      const mediaStream = new MediaStream();
+      mediaStream.addTrack(webcamStream.track);
+      return mediaStream;
     }
-  }, [screenShareStream, screenShareOn]);
+    return null;
+  }, [webcamStream, webcamOn, screenShareStream, screenShareOn]);
 
   useEffect(() => {
     if (micRef.current) {
@@ -95,70 +90,74 @@ const ParticipantView = (props) => {
   }, [micStream, micOn]);
 
   return (
-    <div className={`${style.participantContainer} fixed`}>
-      <div className={style.participantHeader}>
-        {/* ✅ Use the actual user name */}
-        <p className={style.participantName}>{participantName}</p>
+    <div className={`${style.yellowBox} shadow-md`}>
+      {(screenShareOn || webcamOn) && videoStream && (
+        <div
+          className={style.participantVideo}
+          onClick={handleFullscreen}
+          style={{ cursor: 'pointer' }}
+        >
+          <ReactPlayer
+            ref={playerRef}
+            playsinline
+            pip={false}
+            light={false}
+            controls={false}
+            muted={micOn}
+            playing={true}
+            url={videoStream}
+            height={"100%"}
+            width={"100%"}
+            onError={(err) => {
+              console.log(err, "participant video error");
+            }}
+          />
+        </div>
+      )}
+      <div className="flex gap-2 mb-2 items-center">
+        <p className={style.participantNameBelow}>
+          {participantName} {screenShareOn ? "(Screen Sharing)" : ""}
+        </p>
 
-        <div className={style.participantControls}>
-          {props.userId === props.hostId && props.hostEmail !== participantName && (
+        {props.userId === props.hostId && props.hostEmail !== participantName && (
+          <div className={style.participantControls}>
             <>
               <button 
                 onClick={onKickUser} 
                 className={style.controlButtonTransparent}
-                data-tooltip-id="kick-tooltip"
+                data-tooltip-id={`kick-tooltip-${props.participantId}`} 
                 data-tooltip-content="Kick User"
               >
-                <FaUserSlash className={style.iconTransparent} />
+                <FaUserTimes className={style.iconTransparent} />
               </button>
-              <Tooltip id="kick-tooltip" />
+              <Tooltip id={`kick-tooltip-${props.participantId}`} place="top" />
 
               <button 
-                onClick={disableMic} 
+                onClick={() => {
+                  disableMic();
+                  console.log("Mic disabled, new state:", !micOn);
+                }} 
                 className={style.controlButtonTransparent}
-                data-tooltip-id="mute-tooltip"
+                data-tooltip-id={`mute-tooltip-${props.participantId}`}
                 data-tooltip-content={micOn ? "Mute User" : "Unmute User"}
               >
                 {micOn ? <FaMicrophone className={style.iconTransparent} /> : <FaMicrophoneSlash className={style.iconTransparent} />}
               </button>
-              <Tooltip id="mute-tooltip" />
+              <Tooltip id={`mute-tooltip-${props.participantId}`} place="top" key={`mute-tooltip-${props.participantId}-${micOn}`} />
 
               <button 
-                onClick={disableWebcam} 
+                onClick={() => {
+                  disableWebcam();
+                  console.log("Webcam disabled, new state:", !webcamOn);
+                }} 
                 className={style.controlButtonTransparent}
-                data-tooltip-id="webcam-tooltip"
+                data-tooltip-id={`webcam-tooltip-${props.participantId}`} 
                 data-tooltip-content={webcamOn ? "Disable Webcam" : "Enable Webcam"}
               >
                 {webcamOn ? <FaVideo className={style.iconTransparent} /> : <FaVideoSlash className={style.iconTransparent} />}
               </button>
-              <Tooltip id="webcam-tooltip" />
+              <Tooltip id={`webcam-tooltip-${props.participantId}`} place="top" key={`webcam-tooltip-${props.participantId}-${webcamOn}`} />
             </>
-          )}
-        </div>
-      </div>
-
-      <div className={style.videoContainer}>
-        {(webcamOn || screenShareOn) && (
-          <div 
-            className={style.videoWrapper}
-            onClick={handleFullscreen}
-            style={{ cursor: 'pointer' }}
-          >
-            <ReactPlayer
-              ref={playerRef}
-              playsinline
-              pip={false}
-              light={false}
-              controls={false}
-              muted={micOn}
-              playing={true}
-              url={webcamOn ? videoStream : shareStream}
-              height={"100%"}
-              width={"100%"}
-              onError={(err) => {
-                console.log(err, "participant video error");
-              }}
-            />
           </div>
         )}
       </div>
@@ -167,6 +166,3 @@ const ParticipantView = (props) => {
 };
 
 export default ParticipantView;
-
-
-
