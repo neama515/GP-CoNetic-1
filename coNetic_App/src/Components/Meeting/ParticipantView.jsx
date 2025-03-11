@@ -6,6 +6,7 @@ import { Tooltip } from 'react-tooltip';
 import style from "../../CSS/Meeting/Meeting.module.scss";
 import { usercontext } from "../UserContext/UserContext";
 
+
 const ParticipantView = (props) => {
   const { user } = useContext(usercontext);
   const micRef = useRef(null);
