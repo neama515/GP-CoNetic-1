@@ -1,5 +1,5 @@
 //fonts
-$primary_font :'raleway';
+$primary_font: 'raleway';
 $header1: 2.813rem;     //45px
 $header2: 2rem;         //32px
 $header3: 1.75rem;      //28px
@@ -13,293 +13,292 @@ $copyRightText: 0.6875rem;//11px
 //colors
 /*blue pallette*/
 $blue500: #639eb0; //darker
-$blue400:  #87C2D4;
-$blue300:#93cee0 ;
+$blue400: #87C2D4;
+$blue300: #93cee0;
 $blue200: #9fdaed;
 $blue100: #abe7f9; //lighter
 
-/*blue pallette*/
-/* 639eb0 6faabc 7bb6c8 87c2d4 93cee0 9fdaed abe7f9 */
-
-//black and white pallette
+/*black and white pallette*/
 $black: #000000;
 $grey500: #3F3F3F;
 $grey400: #848484;
 $grey300: #959595;
 $grey200: #b3b3b3;
 $grey100: #F8F8F8;
-$white:#FFFFFF;
+$white: #FFFFFF;
 
 //other colors
-$green : #2BB673;
-$blue : #5DCCDB;
-$yellow : #F2CF60;
-$pink : #F2607A;
+$green: #2BB673;
+$blue: #5DCCDB;
+$yellow: #F2CF60;
+$pink: #F2607A;
 
-$Lgreen : #EAF8F1;
-$Lblue : #EFFAFB;
-$Lyellow : #FEFAEF;
-$Lpink : #FEEFF2;
+$Lgreen: #EAF8F1;
+$Lblue: #EFFAFB;
+$Lyellow: #FEFAEF;
+$Lpink: #FEEFF2;
 
-  //Buttons
-  @mixin btn($width, $height, $color, $bg, $font, $border, $bgHover){
-    font-family: $primary_font;
-    border-radius: 10px;
-    width: $width;
-    height:$height;
-    color: $color;
-    background-color: $bg;
-    font-size: $font;
-    font-weight: 700;
-    border: 2px solid $border;
-    cursor: pointer;
-  
-    &:hover{
-      transition: 0.04s ease-out;
-      transition-delay: 0.04s;
-      background-color: $bgHover;
-      box-shadow: rgba(0, 0, 0, 0.22) 0px 2px 7px;
-    }
-  }
-  
-  .create_btn{
-    @include btn(200px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
-  }
+//Buttons
+@mixin btn($width, $height, $color, $bg, $font, $border, $bgHover) {
+  font-family: $primary_font;
+  border-radius: 10px;
+  width: $width;
+  height: $height;
+  color: $color;
+  background-color: $bg;
+  font-size: $font;
+  font-weight: 700;
+  border: 2px solid $border;
+  cursor: pointer;
 
-  .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 100vh;
-    background-color: #f0f2f5;
-    padding: 20px;
-    overflow: auto;
+  &:hover {
+    transition: 0.04s ease-out;
+    transition-delay: 0.04s;
+    background-color: $bgHover;
+    box-shadow: rgba(0, 0, 0, 0.22) 0px 2px 7px;
   }
-  .joinButton,.copyButton,.endButton {
-    background-color: #87C2D4;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
-    margin-top: 20px;
-  
-    &:hover {
-      background-color: #639eb0;
-    }
-  }
+}
 
-  .topButtonContainer {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 20px;
-    width: 100%;
-    position: sticky;
-    top: 0;
-    background-color: #f0f2f5;
-    padding: 10px;
-    z-index: 100;
-  }
-  .meetingContainer {
-    display: flex;
-    flex-direction: row;
-    align-items: start;
-    width: 100%;
-    padding: 20px;
-    border-radius: 10px;
-    position: relative;
-  }
+.create_btn {
+  @include btn(200px, 45px, $white, $blue400, $paragraph, transparent, $blue500)
+}
 
-  .loadingContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    background-color: #f0f2f5;
-  }
-  
-  .spinner {
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    border-top: 4px solid #87C2D4; 
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    animation: spin 1s linear infinite; 
-  }
-  
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-  
-  .loadingText {
-    margin-top: 16px;
-    font-size: 18px;
-    color: #87C2D4; 
-    font-weight: 500;
-  }
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  background-color: #f0f2f5;
+  padding: 20px;
+  overflow: auto;
+}
 
-  .participantsList {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 200px;
-    margin-right: 20px;
-  }
-  .participantContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background-color: #ffffff;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    padding: 10px;
-    margin: 5px;
-    width: 250px;
-  }
-  
-  .participantHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 5px 10px;
-  }
-  
-  .participantName {
-    font-size: 12px;
-    font-weight: 500;
-    color: #333;
-    white-space: nowrap; 
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-    max-width: 100px;
-  }
-  
-  .participantControls {
-    display: flex;
-    align-items: center; 
-    gap: 8px;
- }
-  
- .participantsWrapper {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    justify-content: flex-start;
-    margin-top: 20px;
-  }
-  
-  .videoContainer {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    gap: 10px;
-  }
-  
-  .videoWrapper {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    height: auto;
-    border-radius: 8px;
-    cursor: pointer;
-    padding-top: 56.25%; 
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  
-  .videoWrapper > div {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
+.joinButton,
+.copyButton,
+.endButton {
+  background-color: #87C2D4;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 20px;
 
+  &:hover {
+    background-color: #639eb0;
+  }
+}
 
-  .loading_Container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: start;
-    height: 100vh;
-    background-color: #f0f2f5;
-    margin-top: 70px;
-  }
-  
-  .spinner2 {
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    border-top: 4px solid #87C2D4; 
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    animation: spin 1s linear infinite; 
-  }
-  
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
+.topButtonContainer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  background-color: #f0f2f5;
+  padding: 10px;
+  z-index: 100;
+}
 
-  
-  .bottomControls {
-    position: fixed;
-    bottom: 20px;
-    left: 0;
-    right: 0;
-    padding: 10px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000; 
-    margin-block: 10px;
+.meetingContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  width: 100%;
+  padding: 20px;
+  border-radius: 10px;
+  position: relative;
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f0f2f5;
+}
+
+.spinner {
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #87C2D4;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
   }
-  .controls {
-    display: flex;
-    gap: 20px;
+  100% {
+    transform: rotate(360deg);
   }
-  
-  .controlButtonTransparent {
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    width: 19px;
-    width: 20px; 
-    height: 20px;
-  
-    &:hover {
-      opacity: 0.8;
-    }
+}
+
+.loadingText {
+  margin-top: 16px;
+  font-size: 18px;
+  color: #87C2D4;
+  font-weight: 500;
+}
+
+.participantsList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 200px;
+  margin-right: 20px;
+}
+
+.participantContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+  margin: 5px;
+  width: 250px;
+}
+
+.participantHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 5px 10px;
+}
+
+.participantName {
+  font-size: 12px;
+  font-weight: 500;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;
+}
+
+.participantControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.participantsWrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: flex-start;
+  margin-top: 20px;
+}
+
+.videoContainer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.videoWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  border-radius: 8px;
+  cursor: pointer;
+  padding-top: 56.25%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.videoWrapper > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.loading_Container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  height: 100vh;
+  background-color: #f0f2f5;
+  margin-top: 70px;
+}
+
+.spinner2 {
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #87C2D4;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
   }
-  
-  .iconTransparent {
-    color: #87C2D4;
-    font-size: 14px; 
-    display: flex;
-    align-items: center;
+  100% {
+    transform: rotate(360deg);
   }
+}
+
+.bottomControls {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  margin-block: 10px;
+}
+
+.controls {
+  display: flex;
+  gap: 20px;
+}
+
+.controlButtonTransparent {
+  background-color: transparent;
+  border: none;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.noInteraction {
+  pointer-events: none; // منع التفاعل (click و hover)
+  cursor: default;     // مؤشر عادي من غير pointer
+}
+
+.iconTransparent {
+  color: #87C2D4;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
 
 .yellowBox {
   width: 300px;
@@ -327,11 +326,6 @@ $Lpink : #FEEFF2;
   margin-top: 5px;
 }
 
-.controls {
-  display: flex;
-  gap: 20px;
-}
-
 .controlButton {
   background-color: transparent;
   cursor: pointer;
@@ -343,14 +337,12 @@ $Lpink : #FEEFF2;
   background-color: #87C2D4;
   border-radius: 50%;
 }
-.controlButton:hover{
-    background-color: #639eb0;
+
+.controlButton:hover {
+  background-color: #639eb0;
 }
 
 .icon {
   color: white;
   font-size: 20px;
 }
-
-
-

@@ -85,58 +85,22 @@ function MeetingView(props) {
                   <div className={style.participantHeader}>
                     <p className={style.participantName}>{displayName}</p>
                     <div className={style.participantControls}>
-                      {micOn ? (
-                        <button
-                          className={style.controlButtonTransparent}
-                          onClick={() => {
-                            toggleMic();
-                            setIsMicOn(!isMicOn);
-                          }}
-                          data-tooltip-id={`mic-tooltip-${participantId}`}
-                          data-tooltip-content={isMicOn ? "Turn off Mic" : "Turn on Mic"}
-                        >
-                          <FaMicrophone className={style.iconTransparent} />
-                        </button>
-                      ) : (
-                        <button
-                          className={style.controlButtonTransparent}
-                          onClick={() => {
-                            toggleMic();
-                            setIsMicOn(!isMicOn);
-                          }}
-                          data-tooltip-id={`mic-tooltip-${participantId}`}
-                          data-tooltip-content={isMicOn ? "Turn off Mic" : "Turn on Mic"}
-                        >
-                          <FaMicrophoneSlash className={style.iconTransparent} />
-                        </button>
-                      )}
+                      <span
+                        className={`${style.controlButtonTransparent} ${style.noInteraction}`}
+                        data-tooltip-id={`mic-tooltip-${participantId}`}
+                        data-tooltip-content={micOn ? "Mic On" : "Mic Off"}
+                      >
+                        {micOn ? <FaMicrophone className={style.iconTransparent} /> : <FaMicrophoneSlash className={style.iconTransparent} />}
+                      </span>
                       <Tooltip id={`mic-tooltip-${participantId}`} />
 
-                      {webcamOn ? (
-                        <button
-                          className={style.controlButtonTransparent}
-                          onClick={() => {
-                            toggleWebcam();
-                            setIsWebcamOn(!isWebcamOn);
-                          }}
-                          data-tooltip-id={`cam-tooltip-${participantId}`}
-                          data-tooltip-content={isWebcamOn ? "Turn off Camera" : "Turn on Camera"}
-                        >
-                          <FaVideo className={style.iconTransparent} />
-                        </button>
-                      ) : (
-                        <button
-                          className={style.controlButtonTransparent}
-                          onClick={() => {
-                            toggleWebcam();
-                            setIsWebcamOn(!isWebcamOn);
-                          }}
-                          data-tooltip-id={`cam-tooltip-${participantId}`}
-                          data-tooltip-content={isWebcamOn ? "Turn off Camera" : "Turn on Camera"}
-                        >
-                          <FaVideoSlash className={style.iconTransparent} />
-                        </button>
-                      )}
+                      <span
+                        className={`${style.controlButtonTransparent} ${style.noInteraction}`}
+                        data-tooltip-id={`cam-tooltip-${participantId}`}
+                        data-tooltip-content={webcamOn ? "Camera On" : "Camera Off"}
+                      >
+                        {webcamOn ? <FaVideo className={style.iconTransparent} /> : <FaVideoSlash className={style.iconTransparent} />}
+                      </span>
                       <Tooltip id={`cam-tooltip-${participantId}`} />
 
                       {props.userId === props.hostId && props.hostEmail !== displayName && (
@@ -314,5 +278,3 @@ function Controls({
 }
 
 export default MeetingView;
-
-
