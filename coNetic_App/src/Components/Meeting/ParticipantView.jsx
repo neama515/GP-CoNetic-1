@@ -60,13 +60,13 @@ const ParticipantView = (props) => {
     if (screenShareOn && screenShareStream) {
       const mediaStream = new MediaStream();
       mediaStream.addTrack(screenShareStream.track);
-      return mediaStream;
+      return mediaStream; 
     } else if (webcamOn && webcamStream) {
       const mediaStream = new MediaStream();
       mediaStream.addTrack(webcamStream.track);
-      return mediaStream;
+      return mediaStream; 
     }
-    return null;
+    return null; 
   }, [webcamStream, webcamOn, screenShareStream, screenShareOn]);
 
   useEffect(() => {
@@ -120,33 +120,41 @@ const ParticipantView = (props) => {
         {props.userId === props.hostId && props.hostEmail !== participantName && (
           <div className={style.participantControls}>
             <>
-              <button
-                onClick={onKickUser}
+              <button 
+                onClick={onKickUser} 
                 className={style.controlButtonTransparent}
-                data-tooltip-id={`kick-tooltip-${props.participantId}`}
+                data-tooltip-id={`kick-tooltip-${props.participantId}`} 
                 data-tooltip-content="Kick User"
               >
                 <FaUserTimes className={style.iconTransparent} />
               </button>
               <Tooltip id={`kick-tooltip-${props.participantId}`} place="top" />
 
-              <span
-                className={`${style.controlButtonTransparent} ${style.noInteraction}`}
+              <button 
+                onClick={() => {
+                  participant.disableMic();
+                  console.log("Mic disabled, new state:", !micOn);
+                }} 
+                className={style.controlButtonTransparent}
                 data-tooltip-id={`mute-tooltip-${props.participantId}`}
-                data-tooltip-content={micOn ? "Mic On" : "Mic Off"}
+                data-tooltip-content={micOn ? "Mute User" : "Unmute User"}
               >
                 {micOn ? <FaMicrophone className={style.iconTransparent} /> : <FaMicrophoneSlash className={style.iconTransparent} />}
-              </span>
-              <Tooltip id={`mute-tooltip-${props.participantId}`} place="top" />
+              </button>
+              <Tooltip id={`mute-tooltip-${props.participantId}`} place="top" key={`mute-tooltip-${props.participantId}-${micOn}`} />
 
-              <span
-                className={`${style.controlButtonTransparent} ${style.noInteraction}`}
-                data-tooltip-id={`webcam-tooltip-${props.participantId}`}
-                data-tooltip-content={webcamOn ? "Camera On" : "Camera Off"}
+              <button 
+                onClick={() => {
+                  participant.disableWebcam();
+                  console.log("Webcam disabled, new state:", !webcamOn);
+                }} 
+                className={style.controlButtonTransparent}
+                data-tooltip-id={`webcam-tooltip-${props.participantId}`} 
+                data-tooltip-content={webcamOn ? "Disable Webcam" : "Enable Webcam"}
               >
                 {webcamOn ? <FaVideo className={style.iconTransparent} /> : <FaVideoSlash className={style.iconTransparent} />}
-              </span>
-              <Tooltip id={`webcam-tooltip-${props.participantId}`} place="top" />
+              </button>
+              <Tooltip id={`webcam-tooltip-${props.participantId}`} place="top" key={`webcam-tooltip-${props.participantId}-${webcamOn}`} />
             </>
           </div>
         )}
@@ -156,3 +164,4 @@ const ParticipantView = (props) => {
 };
 
 export default ParticipantView;
+
