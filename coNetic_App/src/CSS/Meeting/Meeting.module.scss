@@ -289,8 +289,8 @@ $Lpink: #FEEFF2;
 }
 
 .noInteraction {
-  pointer-events: none; // منع التفاعل (click و hover)
-  cursor: default;     // مؤشر عادي من غير pointer
+  pointer-events: none; 
+  cursor: default;
 }
 
 .iconTransparent {

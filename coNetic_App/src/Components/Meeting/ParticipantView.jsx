@@ -56,18 +56,17 @@ const ParticipantView = (props) => {
     }
   };
 
-  // تعديل الـ videoStream عشان يدعم الـ Screen Share بشكل مستقل
   const videoStream = useMemo(() => {
     if (screenShareOn && screenShareStream) {
       const mediaStream = new MediaStream();
       mediaStream.addTrack(screenShareStream.track);
-      return mediaStream; // إذا الشاشة متشاركة، يظهر الـ Screen Share حتى لو الكاميرا مقفولة
+      return mediaStream; 
     } else if (webcamOn && webcamStream) {
       const mediaStream = new MediaStream();
       mediaStream.addTrack(webcamStream.track);
-      return mediaStream; // لو الشاشة مش متشاركة و الكاميرا مفتوحة، يظهر الكاميرا
+      return mediaStream; 
     }
-    return null; // لو كل حاجة مقفولة، مايظهرش حاجة
+    return null; 
   }, [webcamStream, webcamOn, screenShareStream, screenShareOn]);
 
   useEffect(() => {
