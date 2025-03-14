@@ -60,6 +60,10 @@ const ParticipantView = (props) => {
     }
   };
 
+  if (!webcamOn && !screenShareOn) {
+    return null;
+  }
+
   return (
     <div className={`${style.yellowBox} shadow-md`}>
       {videoStream ? (
@@ -78,7 +82,7 @@ const ParticipantView = (props) => {
           />
         </div>
       ) : (
-        <div className={`${style.participantVideo} flex justify-center items-center`}>
+        <div className={style.participantVideo}>
           <p className={style.participantName}>No Video</p>
         </div>
       )}
@@ -121,4 +125,3 @@ const ParticipantView = (props) => {
 };
 
 export default ParticipantView;
-

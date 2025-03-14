@@ -133,7 +133,6 @@ function MeetingView(props) {
                         {webcamOn ? <FaVideo className={style.iconTransparent} /> : <FaVideoSlash className={style.iconTransparent} />}
                       </span>
                       <Tooltip id={`cam-tooltip-${participantId}`} />
-                      {/* Add kick user icon next to name in participants list */}
                       {props.userId === props.hostId && props.hostEmail !== displayName && (
                         <FaUserTimes
                           className={style.iconTransparent}
