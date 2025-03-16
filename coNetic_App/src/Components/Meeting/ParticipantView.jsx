@@ -22,31 +22,35 @@ const ParticipantView = (props) => {
 
   const videoStream = useMemo(() => {
     if (screenShareOn && screenShareStream) {
+      console.log(`Participant ${displayName}: Screen share stream active`);
       const mediaStream = new MediaStream();
       mediaStream.addTrack(screenShareStream.track);
       return mediaStream;
     } else if (webcamOn && webcamStream) {
+      console.log(`Participant ${displayName}: Webcam stream active`);
       const mediaStream = new MediaStream();
       mediaStream.addTrack(webcamStream.track);
       return mediaStream;
     }
     return null;
-  }, [webcamStream, webcamOn, screenShareStream, screenShareOn]);
+  }, [webcamStream, webcamOn, screenShareStream, screenShareOn, displayName]);
 
   useEffect(() => {
+    console.log(`Participant ${displayName}: micOn = ${micOn}, micStream =`, micStream, `isLocal = ${isLocal}`);
     if (micRef.current) {
       if (micOn && micStream) {
-        const mediaStream = new MediaStream();
-        mediaStream.addTrack(micStream.track);
+        console.log(`Setting mic stream for ${displayName}`);
+        const mediaStream = new MediaStream([micStream.track]);
         micRef.current.srcObject = mediaStream;
         micRef.current
           .play()
-          .catch((error) => console.error("micRef.current.play() failed", error));
+          .catch((error) => console.error(`micRef.current.play() failed for ${displayName}:`, error));
       } else {
+        console.log(`Clearing mic stream for ${displayName} (micOn: ${micOn}, micStream: ${micStream})`);
         micRef.current.srcObject = null;
       }
     }
-  }, [micStream, micOn]);
+  }, [micStream, micOn, displayName, isLocal]);
 
   const participantName = displayName || "Guest";
 
@@ -66,6 +70,7 @@ const ParticipantView = (props) => {
   };
 
   if (!webcamOn && !screenShareOn) {
+    console.log(`Participant ${displayName}: No video or screen share active, hiding view`);
     return null;
   }
 
@@ -84,7 +89,7 @@ const ParticipantView = (props) => {
             height={isFullscreen ? '90vh' : '100%'}
             width={isFullscreen ? '90vw' : '100%'}
             style={{ borderRadius: isFullscreen ? '0' : '5px' }}
-            onError={(err) => console.log(err, "participant video error")}
+            onError={(err) => console.log(`Participant ${displayName}: Video error -`, err)}
           />
         </div>
       ) : (
@@ -136,9 +141,11 @@ const ParticipantView = (props) => {
           <Tooltip id={`fullscreen-tooltip-${props.participantId}`} />
         </div>
       </div>
-      <audio ref={micRef} autoPlay muted={isLocal} />
+      <audio ref={micRef} autoPlay playsInline muted={isLocal} />
     </div>
   );
 };
 
 export default ParticipantView;
+
+
