@@ -1,12 +1,13 @@
-import React, { useRef, useMemo, useEffect } from "react";
+import React, { useRef, useMemo, useEffect, useState } from "react";
 import { useParticipant } from "@videosdk.live/react-sdk";
 import ReactPlayer from "react-player";
 import style from "../../CSS/Meeting/Meeting.module.scss";
-import { FaMicrophone, FaMicrophoneSlash, FaVideo, FaVideoSlash, FaUserTimes } from 'react-icons/fa';
+import { FaMicrophone, FaMicrophoneSlash, FaVideo, FaVideoSlash, FaUserTimes, FaExpand, FaCompress } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
 
 const ParticipantView = (props) => {
   const micRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const {
     webcamStream,
@@ -53,11 +54,15 @@ const ParticipantView = (props) => {
     if (props.userId === props.hostId && props.hostEmail !== participantName) {
       const participant = { id: props.participantId, displayName: participantName, remove: () => console.log("Kick not implemented directly here") };
       participant.remove = () => {
-        window.location.reload(); 
+        window.location.reload();
         alert(`${participantName} has been kicked`);
       };
       participant.remove();
     }
+  };
+
+  const toggleFullscreen = () => {
+    setIsFullscreen((prev) => !prev);
   };
 
   if (!webcamOn && !screenShareOn) {
@@ -65,7 +70,7 @@ const ParticipantView = (props) => {
   }
 
   return (
-    <div className={`${style.yellowBox} shadow-md`}>
+    <div className={`${style.yellowBox} ${isFullscreen ? style.fullscreen : ''} shadow-md`}>
       {videoStream ? (
         <div className={style.participantVideo}>
           <ReactPlayer
@@ -76,13 +81,14 @@ const ParticipantView = (props) => {
             muted={true}
             playing={true}
             url={videoStream}
-            height={"100%"}
-            width={"100%"}
+            height={isFullscreen ? '90vh' : '100%'}
+            width={isFullscreen ? '90vw' : '100%'}
+            style={{ borderRadius: isFullscreen ? '0' : '5px' }}
             onError={(err) => console.log(err, "participant video error")}
           />
         </div>
       ) : (
-        <div className={style.participantVideo}>
+        <div className={`${style.participantVideo} flex justify-center items-center`}>
           <p className={style.participantName}>No Video</p>
         </div>
       )}
@@ -117,6 +123,17 @@ const ParticipantView = (props) => {
             />
           )}
           <Tooltip id={`kick-tooltip-${props.participantId}`} />
+          {(webcamOn || screenShareOn) && (
+            <button
+              className={`${style.controlButtonTransparent} ${style.fullscreenButton}`}
+              onClick={toggleFullscreen}
+              data-tooltip-id={`fullscreen-tooltip-${props.participantId}`}
+              data-tooltip-content={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            >
+              {isFullscreen ? <FaCompress className={style.iconTransparent} /> : <FaExpand className={style.iconTransparent} />}
+            </button>
+          )}
+          <Tooltip id={`fullscreen-tooltip-${props.participantId}`} />
         </div>
       </div>
       <audio ref={micRef} autoPlay muted={isLocal} />

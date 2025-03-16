@@ -311,12 +311,28 @@ $Lpink: #FEEFF2;
   align-items: center;
   overflow: hidden;
   position: relative;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+  &.fullscreen {
+    width: 90vw !important;
+    height: 90vh !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 2000 !important;
+    border-radius: 10px !important; 
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important; 
+  }
 }
 
 .participantVideo {
   width: 100%;
   height: 85%;
   border-radius: 5px;
+  overflow: hidden;
 }
 
 .participantNameBelow {
@@ -324,6 +340,7 @@ $Lpink: #FEEFF2;
   font-weight: 500;
   color: #333;
   margin-top: 5px;
+padding-left: 3px;
 }
 
 .controlButton {
@@ -345,4 +362,15 @@ $Lpink: #FEEFF2;
 .icon {
   color: white;
   font-size: 20px;
+}
+
+
+.fullscreenButton {
+  background-color: transparent;
+  border: none;
+  padding: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
