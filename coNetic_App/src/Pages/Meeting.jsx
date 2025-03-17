@@ -6,6 +6,8 @@ import meeting2 from "../Images/meeting2.jpg";
 import { FaPlus } from 'react-icons/fa';
 import style from "../CSS/Meeting/Meeting.module.scss";
 import { usercontext } from "../Components/UserContext/UserContext";
+import BoardNav from '../Components/BoardNav/BoardNav';
+
 // Function to fetch authentication token
 export const getAuthToken = async () => {
   try {
@@ -110,12 +112,16 @@ function MeetingApp() {
     }
 
     const meetingURL = `${window.location.origin}/meeting?meetingId=${meetingId}`;
+    console.log("Copying meeting URL:", meetingURL); 
 
     navigator.clipboard.writeText(meetingURL)
       .then(() => {
-        alert("✅ Meeting link copied to clipboard!");
+        alert("✅ Meeting link copied to clipboard: " ); 
       })
-      .catch((err) => console.error("❌ Error copying link:", err));
+      .catch((err) => {
+        console.error("❌ Error copying link:", err);
+        alert("❌ Failed to copy link. Check console for details.");
+      });
   };
 
   const onMeetingLeave = () => {
@@ -139,21 +145,24 @@ function MeetingApp() {
         meetingId,
         micEnabled: true,
         webcamEnabled: true,
-        name: user?.fullName|| "Guest" , 
+        name: user?.fullName || "Guest",
       }}
       token={authToken}
     >
-      <MeetingView meetingId={meetingId}  onMeetingLeave={onMeetingLeave} />
+      <MeetingView meetingId={meetingId} onMeetingLeave={onMeetingLeave} onCopyMeetingLink={onCopyMeetingLink} />
     </MeetingProvider>
   ) : (
-    <div className="flex justify-center items-center gap-56">
+    <>
+      <BoardNav />
+      <div className="flex justify-center items-center gap-56">
         <img src={meeting2} alt="meeting room" className="w-[50%] my-16 rounded-xl" />
         <button onClick={handleCreateMeeting} className={`${style.create_btn}`}>
           <div className="flex justify-center items-center gap-2">
             <FaPlus /> <span>Create New Meeting</span>
           </div>
-      </button>
-    </div>
+        </button>
+      </div>
+    </>
   );
 }
 
