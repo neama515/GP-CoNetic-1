@@ -159,8 +159,8 @@ function MeetingApp() {
     <MeetingProvider
       config={{
         meetingId,
-        micEnabled: true,
-        webcamEnabled: true,
+        micEnabled: false,
+        webcamEnabled: false,
         name: user?.fullName || "Guest",
       }}
       token={authToken}

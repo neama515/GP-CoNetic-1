@@ -18,8 +18,8 @@ import axios from "axios";
 
 function MeetingView(props) {
   const [joined, setJoined] = useState(null);
-  const [isMicOn, setIsMicOn] = useState(true);
-  const [isWebcamOn, setIsWebcamOn] = useState(true);
+  const [isMicOn, setIsMicOn] = useState(false);
+  const [isWebcamOn, setIsWebcamOn] = useState(false);
   const [isScreenShared, setIsScreenShared] = useState(false);
   const [isWhiteboardActive, setIsWhiteboardActive] = useState(false);
 
