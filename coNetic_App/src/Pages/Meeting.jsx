@@ -8,7 +8,10 @@ import style from "../CSS/Meeting/Meeting.module.scss";
 import { usercontext } from "../Components/UserContext/UserContext";
 import BoardNav from '../Components/BoardNav/BoardNav';
 
-// Function to fetch authentication token
+/**
+ * Fetches authentication token from backend
+ * @returns {Promise<string|null>} Auth token or null if failed
+ */
 export const getAuthToken = async () => {
   try {
     const userToken = localStorage.getItem("token");
@@ -36,7 +39,10 @@ export const getAuthToken = async () => {
   }
 };
 
-// Function to create a meeting
+/**
+ * Creates a new meeting
+ * @returns {Promise<string|null>} Meeting ID or null if failed
+ */
 export const createMeeting = async () => {
   const userAuthToken = localStorage.getItem("token");
   if (!userAuthToken) {
@@ -65,14 +71,19 @@ export const createMeeting = async () => {
   return data.meetingId;
 };
 
-// Main MeetingApp (Includes JoinScreen Logic)
+/**
+ * Main Meeting App Component
+ * Handles meeting creation/joining logic
+ */
 function MeetingApp() {
   const [meetingId, setMeetingId] = useState(null);
   const [authToken, setAuthToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { user } = useContext(usercontext);
 
+  // Check for meeting ID in URL params
   useEffect(() => {
     const urlMeetingId = searchParams.get("meetingId");
 
@@ -90,6 +101,9 @@ function MeetingApp() {
     setLoading(false);
   }, [searchParams]);
 
+  /**
+   * Handles meeting creation
+   */
   const handleCreateMeeting = async () => {
     setLoading(true);
     const token = await getAuthToken();
@@ -100,11 +114,12 @@ function MeetingApp() {
 
     setMeetingId(createdMeetingId);
     setAuthToken(token);
-    
-    // Redirect to the meeting URL
     navigate(`/meeting?meetingId=${createdMeetingId}`);
   };
 
+  /**
+   * Copies meeting link to clipboard
+   */
   const onCopyMeetingLink = () => {
     if (!meetingId) {
       alert("❌ No meeting ID available to copy.");
@@ -112,18 +127,19 @@ function MeetingApp() {
     }
 
     const meetingURL = `${window.location.origin}/meeting?meetingId=${meetingId}`;
-    console.log("Copying meeting URL:", meetingURL); 
-
     navigator.clipboard.writeText(meetingURL)
       .then(() => {
-        alert("✅ Meeting link copied to clipboard: " ); 
+        alert("✅ Meeting link copied to clipboard");
       })
       .catch((err) => {
         console.error("❌ Error copying link:", err);
-        alert("❌ Failed to copy link. Check console for details.");
+        alert("❌ Failed to copy link.");
       });
   };
 
+  /**
+   * Handles meeting leave
+   */
   const onMeetingLeave = () => {
     setMeetingId(null);
     setAuthToken(null);
@@ -138,7 +154,7 @@ function MeetingApp() {
       </div>
     );
   }
-  const { user } = useContext(usercontext); // ✅ Get user data from context
+
   return meetingId && authToken ? (
     <MeetingProvider
       config={{
@@ -149,7 +165,14 @@ function MeetingApp() {
       }}
       token={authToken}
     >
-      <MeetingView meetingId={meetingId} onMeetingLeave={onMeetingLeave} onCopyMeetingLink={onCopyMeetingLink} />
+      <MeetingView 
+        meetingId={meetingId} 
+        onMeetingLeave={onMeetingLeave} 
+        onCopyMeetingLink={onCopyMeetingLink}
+        userId={user?.id}
+        hostId={user?.id} // Passing hostId same as userId for the kick logic
+        hostEmail={user?.email}
+      />
     </MeetingProvider>
   ) : (
     <>
