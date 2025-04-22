@@ -35,7 +35,6 @@ export default function Board() {
   useEffect(() => {
     fetchSections();
     fetchMembers();
-    fetchAllTasks();
   }, [projectId]);
   
   // Fetch all sections
@@ -55,26 +54,6 @@ export default function Board() {
       console.error("Error fetching tasks:", err.response?.data || err.message);
     }
   }
-  // Fetch all tasks
-  const fetchAllTasks = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        `http://localhost:5007/api/Board/AllTasksOfProject?projectId=${projectId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-  
-      const tasks = response.data || [];
-      setSections((prevSections) => {
-        return prevSections.map((section) => ({
-          ...section,
-          tasks: tasks.filter((task) => task.sectionId === section.id),
-        }));
-      });
-    } catch (err) {
-      console.error("Error fetching tasks:", err.response?.data || err.message);
-    }
-  };
 
   // Drag and Drop Logic
   const onDragEnd = async (result) => {
