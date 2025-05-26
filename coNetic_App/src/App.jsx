@@ -37,6 +37,8 @@ import List from "./Pages/List/List";
 import Conversations from "./Pages/Conversations/Conversations";
 import Reports from "./Pages/Reports/Reports";
 import Meeting from "./Pages/Meeting";
+import { SiFreelancer } from "react-icons/si";
+import FindFreelancer from "./Pages/FindFreelancer/FindFreelancer";
 
 
 
@@ -167,6 +169,7 @@ function App() {
     { path: "/boardNav/:projectId", element: <BoardNav/> },
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/conversations", element: <ProtectedRoute><Conversations/></ProtectedRoute> },
+    { path: "/FindFreelancers", element: <ProtectedRoute><FindFreelancer/></ProtectedRoute> },
     { path: "/meeting/:meetingId?", element: <ProtectedRoute><Meeting/></ProtectedRoute> },
     { path: "*", element: <ProtectedRoute><NoFound /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
