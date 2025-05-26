@@ -37,7 +37,7 @@ import List from "./Pages/List/List";
 import Conversations from "./Pages/Conversations/Conversations";
 import Reports from "./Pages/Reports/Reports";
 import Meeting from "./Pages/Meeting";
-
+import Jobs from "./Pages/Jobs/Jobs";
 
 
 const GOOGLE_CLIENT_ID =
@@ -154,6 +154,14 @@ function App() {
       element: (
         <ProtectedRoute>
           <Dashboard />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/jobs",
+      element: (
+        <ProtectedRoute>
+          <Jobs/>
         </ProtectedRoute>
       ),
     },
