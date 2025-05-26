@@ -73,7 +73,7 @@ export default function ProfileEdit() {
         }
       }
     });
-
+ 
     if (formValues.Password) {
       formData.append("password", formValues.Password);
       formData.append("confirmPassword", formValues.ConfirmPassword);
@@ -146,15 +146,25 @@ export default function ProfileEdit() {
     ConfirmPassword: Yup.string()
       .nullable()
       .oneOf([Yup.ref("Password"), null], "Passwords do not match"),
+      
+      Image: Yup.mixed()
+  .nullable()
+  .test("fileType", "Only image files are allowed", (value) => {
+    // Allow empty, File (image), or URL string
+    if (!value) return true;
+    if (typeof value === "string") return true; // it's a URL (existing image)
+    return value && ["image/jpeg", "image/png"].includes(value.type);
+  }),
 
-    Image: Yup.mixed()
-      .nullable()
-      .test(
-        "fileType",
-        "Only image files are allowed",
-        (value) =>
-          !value || (value && ["image/jpeg", "image/png"].includes(value.type))
-      ),
+
+    // Image: Yup.mixed()
+    //   .nullable()
+    //   .test(
+    //     "fileType",
+    //     "Only image files are allowed",
+    //     (value) =>
+    //       !value || (value && ["image/jpeg", "image/png"].includes(value.type))
+    //   ),
 
     CVFile: Yup.mixed()
       .nullable()
@@ -216,6 +226,12 @@ export default function ProfileEdit() {
     validationSchema,
     onSubmit: saveChangesHandle,
   });
+  useEffect(() => {
+    console.log("Touched", formik.touched);
+    console.log("Errors", formik.errors);
+  }, [formik.errors]);
+  
+
 
   //handle experience array
   const addExperience = () => {
