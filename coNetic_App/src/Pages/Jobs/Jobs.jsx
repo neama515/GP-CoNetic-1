@@ -1,11 +1,425 @@
-import React from 'react'
+import React, { useContext, useEffect } from "react";
+import styles from "../../CSS/Connections/Connections.module.scss";
+import { useState } from "react";
+import Profile_nav from "../../Components/Profile_nav/Profile_nav";
+import { usercontext } from "../../Components/UserContext/UserContext";
+import axios from "axios";
+import { Button } from "flowbite-react";
+import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
 
 export default function Jobs() {
+  const [tap, setTap] = useState("Jobs");
+  const [searchTerm, setSearchTerm] = useState("");
+  let { setToken } = useContext(usercontext);
+  let token = localStorage.getItem("token");
+  const [recJobs, setRecJobs] = useState("");
+  const [jobs, setJobs] = useState("");
+  const [invjobs, setInvJobs] = useState("");
+  const [similarjobs, setSimilarJobs] = useState("");
+  const [openModal, setOpenModal] = useState(false);
+  const [selectedJob, setSelectedJob] = useState(null);
 
+  function handleSearchChange(event) {
+    const value = event.target.value;
+    setSearchTerm(value);
 
-    
-  return <>
-      
+    if (value.trim().length === 0) {
+      if (tap === "Jobs") {
+        getJobs();
+      } else if (tap === "Recommend") {
+        recJobs();
+      } else {
+        invitedJobs();
+      }
+    } else {
+      searchJobs(value);
+    }
+  }
+
+  function searchJobs(searchTerm) {
+    const encodedSearchTerm = encodeURIComponent(searchTerm);
+
+    axios
+      .get(
+        `http://localhost:5017/api/Job/SearchForJobs?name=${encodedSearchTerm}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        if (tap === "Jobs") {
+          setJobs(res.data);
+        } else if (tap === "Recommend") {
+          setRecJobs(res.data);
+        } else {
+          setInvJobs(res.data);
+        }
+      })
+      .catch((err) => {
+        getJobs();
+
+        console.error("Error updating project:", err.response?.data || err);
+        if (err.response?.data?.errors) {
+          console.error("Validation Errors:", err.response.data.errors);
+        }
+        alert(err.response?.data || err);
+      });
+  }
+  console.log("====================================");
+  console.log(tap);
+  console.log("====================================");
+  async function RecJobs() {
+    axios
+      .get(`http://localhost:5017/api/Recommender/jobs-for-user`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setToken(token);
+        const sortedProjects = res.data.sort((a, b) => a.id - b.id);
+        setRecJobs(sortedProjects);
+        console.log(res.data);
+      })
+      .catch((res) => {
+        console.log(res);
+      });
+  }
+  async function getJobs() {
+    axios
+      .get(`http://localhost:5017/api/Job/GetAllJobs`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setToken(token);
+        const sortedProjects = res.data.sort((a, b) => a.id - b.id);
+        setJobs(sortedProjects);
+        console.log(res.data);
+      })
+      .catch((res) => {
+        console.log(res);
+      });
+  }
+  async function invitedJobs() {
+    axios
+      .get(`http://localhost:5017/api/Job/GetInvitedJobs`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setToken(token);
+        const sortedProjects = res.data.sort((a, b) => a.id - b.id);
+        setInvJobs(sortedProjects);
+        console.log(res.data);
+      })
+      .catch((res) => {
+        console.log(res);
+      });
+  }
+
+  async function similarJobs(jobName) {
+    axios
+      .get(`http://localhost:5017/api/Recommender/similar-jobs/${jobName}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setToken(token);
+        const sortedProjects = res.data.sort((a, b) => a.id - b.id);
+        setSimilarJobs(sortedProjects);
+        console.log(res.data);
+      })
+      .catch((res) => {
+        console.log(res);
+      });
+  }
+  useEffect(() => {
+    getJobs();
+  }, []);
+  return (
+    <>
+      {" "}
+      <Profile_nav />
+      <div className="text-center">
+        {" "}
+        <input
+          className="w-4/5 rounded-full mb-4 border-[#93cee0] shadow-sm shadow-[#93cee0] focus:ring-0 focus:border-[#93cee0] focus:shadow-[#93cee0] focus:shadow-md  focus:outline-none"
+          placeholder="Search Jobs"
+          type="search"
+          name=""
+          id=""
+          value={searchTerm}
+          onChange={handleSearchChange}
+        />
+      </div>
+      <div className={styles.taps}>
+        <button
+          className={`${styles.tapSection} ${
+            tap === "Jobs" ? styles.Clicked : styles.notClicked
+          }`}
+          onClick={() => {
+            setTap("Jobs"), getJobs();
+          }}
+        >
+          JOBS
+        </button>
+        <button
+          className={`${styles.tapSection} ${
+            tap === "Recommend" ? styles.Clicked : styles.notClicked
+          }`}
+          onClick={() => {
+            setTap("Recommend"), RecJobs();
+          }}
+        >
+          RECOMMENDATION
+        </button>
+        <button
+          className={`${styles.tapSection} ${
+            tap === "Invite" ? styles.Clicked : styles.notClicked
+          }`}
+          onClick={() => {
+            setTap("Invite"), invitedJobs();
+          }}
+        >
+          INVITED JOBS
+        </button>
+      </div>
+      {tap === "Jobs" ? (
+        jobs.length > 0 ? (
+          [...Array(Math.ceil(jobs.length / 3))].map((_, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="grid grid-cols-3  px-5 py-5 my-4 place-content-center "
+            >
+              {jobs.slice(rowIndex * 3, rowIndex * 3 + 3).map((ob, index) => (
+                <div
+                  key={index}
+                  className="w-11/12 mx-auto  p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
+                >
+                  <h5 className="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                    {ob?.jobTitle}
+                  </h5>
+                  <h4 className="mb-2 text-2xl tracking-tight text-gray-900 dark:text-white">
+                    {/* <span className="font-semibold">Role:</span>{" "} */}
+                    <span className="font-medium">{ob?.role}</span>
+                  </h4>
+                  <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 break-words overflow-hidden">
+                    {ob?.jobDescription}
+                  </p>
+
+                  <Button
+                    onClick={() => {
+                      setOpenModal(true),
+                        setSelectedJob(ob),
+                        similarJobs(ob?.jobTitle);
+                    }}
+                    pill
+                    className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+                  >
+                    Read more
+                    <i className="fa-solid fa-arrow-right m-1"></i>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ))
+        ) : (
+          <p className="text-center  py-56">No jobs yet</p>
+        )
+      ) : (
+        <p className="text-center "></p>
+      )}
+      {tap === "Recommend" ? (
+        recJobs.length > 0 ? (
+          [...Array(Math.ceil(recJobs.length / 3))].map((_, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="grid grid-cols-3  px-5 py-5 my-4 place-content-center "
+            >
+              {recJobs
+                .slice(rowIndex * 3, rowIndex * 3 + 3)
+                .map((ob, index) => (
+                  <div
+                    key={index}
+                    className="w-11/12 mx-auto  p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
+                  >
+                    <h5 className="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                      {ob?.jobTitle}
+                    </h5>
+                    <h4 className="mb-2 text-2xl tracking-tight text-gray-900 dark:text-white">
+                      {/* <span className="font-semibold">Role:</span>{" "} */}
+                      <span className="font-medium">{ob?.role}</span>
+                    </h4>
+                    <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 break-words overflow-hidden">
+                      {ob?.jobDescription}
+                    </p>
+
+                    <Button
+                      onClick={() => {
+                        setOpenModal(true),
+                          setSelectedJob(ob),
+                          similarJobs(ob?.jobTitle);
+                      }}
+                      pill
+                      className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+                    >
+                      Read more
+                      <i className="fa-solid fa-arrow-right m-1"></i>
+                    </Button>
+                  </div>
+                ))}
+            </div>
+          ))
+        ) : (
+          <p className="text-center py-56">No jobs match your jobRole</p>
+        )
+      ) : (
+        <p className="text-center  "></p>
+      )}
+      {tap === "Invite" ? (
+        invjobs.length > 0 ? (
+          [...Array(Math.ceil(invjobs.length / 3))].map((_, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="grid grid-cols-3  px-5 py-5 my-4 place-content-center "
+            >
+              {invjobs
+                .slice(rowIndex * 3, rowIndex * 3 + 3)
+                .map((ob, index) => (
+                  <div
+                    key={index}
+                    className="w-11/12 mx-auto  p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
+                  >
+                    <h5 className="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                      {ob?.jobTitle}
+                    </h5>
+                    <h4 className="mb-2 text-2xl tracking-tight text-gray-900 dark:text-white">
+                      {/* <span className="font-semibold">Role:</span>{" "} */}
+                      <span className="font-medium">{ob?.role}</span>
+                    </h4>
+                    <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 break-words overflow-hidden">
+                      {ob?.jobDescription}
+                    </p>
+
+                    <Button
+                      onClick={() => {
+                        setOpenModal(true),
+                          setSelectedJob(ob),
+                          similarJobs(ob?.jobTitle);
+                      }}
+                      pill
+                      className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+                    >
+                      Read more
+                      <i className="fa-solid fa-arrow-right m-1"></i>
+                    </Button>
+                  </div>
+                ))}
+            </div>
+          ))
+        ) : (
+          <p className="text-center  py-56">No jobs Invitations</p>
+        )
+      ) : (
+        <p className="text-center  "></p>
+      )}
+      {openModal && selectedJob && (
+        <div className="fixed inset-0 w-full z-50 bg-black bg-opacity-50 flex justify-center items-center">
+          <div className="bg-white rounded-lg p-6 max-w-7xl max-h-screen w-full relative">
+            <button
+              onClick={() => setOpenModal(false)}
+              className="absolute  top-0 right-2 text-2xl text-gray-500 hover:text-gray-800"
+            >
+              x
+            </button>
+            <div className="flex justify-between">
+              {" "}
+              <h2 className="text-xl font-bold mb-2">{selectedJob.jobTitle}</h2>
+              <p>{selectedJob.startDate}</p>
+            </div>
+            <p className="mb-2">
+              <strong>Role:</strong> {selectedJob.role}
+            </p>
+            <span className="mb-4">
+              <strong>Publisher: </strong>
+            </span>
+
+            <span className="mb-4 text-gray-700">{selectedJob.userName}</span>
+            <p className="mb-4">
+              {" "}
+              <strong>Description: </strong>
+              {selectedJob.jobDescription}
+            </p>
+            <div>
+              <h3 className="font-semibold mb-1">Skills:</h3>
+              <ul className="flex flex-wrap gap-2">
+                {selectedJob.skills?.map((skill, i) => (
+                  <li
+                    key={i}
+                    className=" bg-[#93cee0] px-2 py-1 rounded-full text-sm"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Button
+              pill
+              className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+            >
+              Apply
+            </Button>
+            <div>
+              <p className="mb-2">
+                <strong>Similar Jobs</strong>
+              </p>
+
+              {similarjobs.length > 0 ? (
+                <div
+                  style={{ maxHeight: "600px", overflowY: "auto" }}
+                  className="px-5"
+                >
+                  {[...Array(Math.ceil(similarjobs.length / 3))].map(
+                    (_, rowIndex) => (
+                      <div
+                        key={rowIndex}
+                        className="grid grid-cols-3 place-content-center gap-4 mb-4"
+                      >
+                        {similarjobs
+                          .slice(rowIndex * 3, rowIndex * 3 + 3)
+                          .map((ob, index) => (
+                            <div
+                              key={index}
+                              className="w-11/12 mx-auto p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
+                            >
+                              <h5 className="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                                {ob?.jobTitle}
+                              </h5>
+                              <h4 className="mb-2 text-2xl tracking-tight text-gray-900 dark:text-white">
+                                <span className="font-medium">{ob?.role}</span>
+                              </h4>
+
+                              <Button
+                                onClick={() => {
+                                  setOpenModal(true);
+                                  setSelectedJob(ob);
+                                  similarJobs(ob?.jobTitle);
+                                }}
+                                pill
+                                className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+                              >
+                                Read more
+                                <i className="fa-solid fa-arrow-right m-1"></i>
+                              </Button>
+                            </div>
+                          ))}
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className="text-center py-56">No jobs yet</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
-
+  );
 }
