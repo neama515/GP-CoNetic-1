@@ -15,7 +15,7 @@ const [codeError, setCodeError] = useState('');
 const [sendingCode, setSendingCode] = useState(false);
 const [codeMessage, setCodeMessage] = useState('');
 
-
+const [createdJobId, setCreatedJobId] = useState(null); 
 
 
 
@@ -39,7 +39,7 @@ const handleFileChange = (event) => {
     }
   
     try {
-      // ✅ Step 1: Verify the code
+     
       const verifyRes = await fetch('http://localhost:5017/api/Job/VerifyCode', {
         method: 'POST',
         headers: {
@@ -51,7 +51,7 @@ const handleFileChange = (event) => {
   
       if (!verifyRes.ok) {
         const errText = await verifyRes.text();
-        setCodeError(`❌ Invalid verification code: ${errText}`);
+        setCodeError(`Invalid verification code: ${errText}`);
         return;
       }
   
@@ -73,15 +73,20 @@ const handleFileChange = (event) => {
       });
   
       if (response.ok) {
-        const result = await response.json();
-        console.log('✅ Job created:', result);
-        setStep('complete');
+  const result = await response.json();
+  console.log(' Job created:', result);
+
+  // ✅ Store jobId in localStorage
+  localStorage.setItem('createdJobId', result.id);
+
+  setStep('complete');
+
       } else {
         const errorText = await response.text();
-        alert(`❌ Job creation failed: ${errorText}`);
+        alert(` Job creation failed: ${errorText}`);
       }
     } catch (err) {
-      console.error("❌ Network error:", err);
+      console.error(" Network error:", err);
       alert('Something went wrong during verification or job creation.');
     }
   };
@@ -99,14 +104,14 @@ const handleFileChange = (event) => {
       });
   
       if (response.ok) {
-        setCodeMessage('✅ Verification code has been sent!');
+        setCodeMessage('Verification code has been sent!');
       } else {
         const text = await response.text();
-        setCodeMessage(`❌ Failed to send code: ${text}`);
+        setCodeMessage(` Failed to send code: ${text}`);
       }
     } catch (error) {
       console.error("Error sending code:", error);
-      setCodeMessage('❌ Network error while sending verification code.');
+      setCodeMessage(' Network error while sending verification code.');
     } finally {
       setSendingCode(false);
     }
@@ -130,10 +135,10 @@ const handleFileChange = (event) => {
   </p>
 
   <div className="text-left text-gray-700 w-full max-w-md space-y-2">
-    <p><span className="font-semibold">📌 Job Title:</span> {jobTitle}</p>
-    <p><span className="font-semibold">🧑‍💻 Role:</span> {jobRole}</p>
-    <p><span className="font-semibold">📝 Description:</span> {jobDescription}</p>
-    <p><span className="font-semibold">🛠️ Required Skills:</span> {skills.join(', ') || 'N/A'}</p>
+    <p><span className="font-semibold"> Job Title:</span> {jobTitle}</p>
+    <p><span className="font-semibold">Job Role:</span> {jobRole}</p>
+    <p><span className="font-semibold"> Description:</span> {jobDescription}</p>
+    <p><span className="font-semibold"> Required Skills:</span> {skills.join(', ') || 'N/A'}</p>
   </div>
                 <button
                   onClick={() => setStep(1)}

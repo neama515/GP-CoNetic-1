@@ -11,6 +11,7 @@ import { debounce } from 'lodash';
 import FriendsRequests from './FriendsRequests';
 import BlockedUsers from './BlockedUsers';
 import { Link, useNavigate } from 'react-router-dom';
+import person from '../../Images/image.png'
 
 
 export default function Connections() {
@@ -237,7 +238,7 @@ const fetchConnections = async () => {
                     <Link to={`/profile/${friend.id}`}>
                         <div className={styles.imginfo}>
                           <div className={styles.Sec1}>
-                            <img className={styles.img} src={friend.image} alt="Profile" />
+                            <img className={styles.img} src={friend.image || person} alt="Person" />
                           </div>
                           <div className={styles.Sec2}>
                             <div className={styles.namelastseen}>
