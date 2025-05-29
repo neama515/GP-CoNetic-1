@@ -124,7 +124,7 @@ export default function SideBar() {
               </h3>
               <ul className="text-black pl-4 py-1">
                 <li className="py-2">
-                  <Link to="">
+                  <Link to="/jobs">
                     <i className="fa-solid fa-address-card w-5 text-[#93cee0]"></i>
                     <span> Jobs you might like</span>
                   </Link>

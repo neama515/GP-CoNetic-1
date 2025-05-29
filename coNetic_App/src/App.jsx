@@ -41,6 +41,7 @@ import { SiFreelancer } from "react-icons/si";
 import FindFreelancer from "./Pages/FindFreelancer/FindFreelancer";
 import InviteFreelancer from "./Pages/InviteFreelancer/InviteFreelancer";
 
+import Jobs from "./Pages/Jobs/Jobs";
 
 
 const GOOGLE_CLIENT_ID =
@@ -157,6 +158,14 @@ function App() {
       element: (
         <ProtectedRoute>
           <Dashboard />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: "/jobs",
+      element: (
+        <ProtectedRoute>
+          <Jobs/>
         </ProtectedRoute>
       ),
     },
