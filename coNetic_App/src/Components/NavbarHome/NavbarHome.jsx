@@ -1,14 +1,10 @@
 "use client";
 import React, { useState } from "react";
 import { IoIosNotifications, IoMdArrowDropdown } from "react-icons/io";
-import { SiGoogletranslate  } from "react-icons/si";
 import  {FaGlobe} from "react-icons/fa";
-import { MdArrowDropDown } from "react-icons/md";
 import  "../../CSS/Navbar/NavbarHome.scss";
 import logoH from "../../Images/LogoHome.jpg";
-// import { useAuthContext } from "../../../Contexts/AuthContext";
-// import { useNavigate } from "react-router-dom";
-// import Cookies from "js-cookie";
+
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -16,14 +12,7 @@ export default function Navbar() {
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [clicked, setClicked] = useState(false)
-  // const navigate = useNavigate();
-  // const { user, setUser } = useAuthContext();
 
-  // const handleLogout = () => {
-  //   localStorage.removeItem("auth");
-  //   Cookies.remove("auth");
-  //   setUser(false);
-  // };
 
   return (
     <>

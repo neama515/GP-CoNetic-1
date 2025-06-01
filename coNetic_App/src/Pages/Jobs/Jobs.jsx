@@ -65,9 +65,7 @@ export default function Jobs() {
         alert(err.response?.data || err);
       });
   }
-  console.log("====================================");
-  console.log(tap);
-  console.log("====================================");
+
   async function RecJobs() {
     axios
       .get(`http://localhost:5017/api/Recommender/jobs-for-user`, {
@@ -77,7 +75,6 @@ export default function Jobs() {
         setToken(token);
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
         setRecJobs(sortedProjects);
-        console.log(res.data);
       })
       .catch((res) => {
         console.log(res);
@@ -92,7 +89,6 @@ export default function Jobs() {
         setToken(token);
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
         setJobs(sortedProjects);
-        console.log(res.data);
       })
       .catch((res) => {
         console.log(res);
@@ -114,19 +110,70 @@ export default function Jobs() {
       });
   }
 
-  async function similarJobs(jobName) {
+  async function similarJobs(jobId) {
+    console.log(jobId);
+
+
     axios
-      .get(`http://localhost:5017/api/Recommender/similar-jobs/${jobName}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      .post(
+        `http://localhost:5017/api/Recommender/similar-jobs`,
+        {
+          jobId: jobId,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      )
       .then((res) => {
         setToken(token);
-        const sortedProjects = res.data.sort((a, b) => a.id - b.id);
-        setSimilarJobs(sortedProjects);
+
+        setSimilarJobs(res.data);
         console.log(res.data);
       })
-      .catch((res) => {
-        console.log(res);
+      .catch((error) => {
+        if (error.response) {
+          // Server responded with a status other than 2xx
+          console.error("Error status:", error.response.status);
+          console.error("Error data:", error.response.data);
+        } else if (error.request) {
+          // Request was made but no response received
+          console.error("No response:", error.request);
+        } else {
+          // Something else happened setting up the request
+          console.error("Axios error:", error.message);
+        }
+      });
+    
+  }
+  async function apply(jobId) {
+    console.log(jobId);
+    
+    axios
+      .post(
+        `http://localhost:5017/api/Job/ApplyJob`,
+        {
+          jobId: jobId,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        setToken(token);
+        alert(res.data);
+      })
+      .catch((err) => {
+        if (err.response && err.response.status === 400) {
+          // Show the error message returned from backend
+          alert(`⚠️ ${err.response.data}`);
+        } else {
+          // Handle other unexpected errors
+          alert("❌ Something went wrong. Please try again later.");
+          console.error(err);
+        }
       });
   }
   useEffect(() => {
@@ -207,7 +254,7 @@ export default function Jobs() {
                     onClick={() => {
                       setOpenModal(true),
                         setSelectedJob(ob),
-                        similarJobs(ob?.jobTitle);
+                        similarJobs(ob?.id);
                     }}
                     pill
                     className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
@@ -254,7 +301,7 @@ export default function Jobs() {
                       onClick={() => {
                         setOpenModal(true),
                           setSelectedJob(ob),
-                          similarJobs(ob?.jobTitle);
+                          similarJobs(ob?.id);
                       }}
                       pill
                       className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
@@ -301,7 +348,7 @@ export default function Jobs() {
                       onClick={() => {
                         setOpenModal(true),
                           setSelectedJob(ob),
-                          similarJobs(ob?.jobTitle);
+                          similarJobs(ob?.id);
                       }}
                       pill
                       className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
@@ -360,6 +407,7 @@ export default function Jobs() {
               </ul>
             </div>
             <Button
+              onClick={() => apply(selectedJob.id)}
               pill
               className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
             >
@@ -371,10 +419,7 @@ export default function Jobs() {
               </p>
 
               {similarjobs.length > 0 ? (
-                <div
-                  style={{ maxHeight: "600px", overflowY: "auto" }}
-                  className="px-5"
-                >
+                <div className="px-5 max-h-[300px] overflow-y-auto">
                   {[...Array(Math.ceil(similarjobs.length / 3))].map(
                     (_, rowIndex) => (
                       <div
@@ -399,7 +444,7 @@ export default function Jobs() {
                                 onClick={() => {
                                   setOpenModal(true);
                                   setSelectedJob(ob);
-                                  similarJobs(ob?.jobTitle);
+                                  similarJobs(ob?.id);
                                 }}
                                 pill
                                 className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
