@@ -42,6 +42,12 @@ import FindFreelancer from "./Pages/FindFreelancer/FindFreelancer";
 import InviteFreelancer from "./Pages/InviteFreelancer/InviteFreelancer";
 
 import Jobs from "./Pages/Jobs/Jobs";
+import AppliedUsers from "./Components/Applied_Users/AppliedUsers";
+import MyJobs from "./Components/MyJobs/MyJobs";
+import ClientJobs from "./Pages/ClientJobs/ClientJobs";
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const queryClient = new QueryClient();
 
 
 const GOOGLE_CLIENT_ID =
@@ -180,6 +186,8 @@ function App() {
     { path: "/ProfileEdit", element: <ProtectedRoute><ProfileEdit /></ProtectedRoute> },
     { path: "/conversations", element: <ProtectedRoute><Conversations/></ProtectedRoute> },
     { path: "/FindFreelancers", element: <ProtectedRoute><FindFreelancer/></ProtectedRoute> },
+    { path: "/client-jobs", element: <ProtectedRoute><ClientJobs/></ProtectedRoute> },
+    { path: "/applied-users/:jobId", element: <ProtectedRoute><AppliedUsers/></ProtectedRoute> },
     { path: "/Recommend-users", element: <ProtectedRoute><InviteFreelancer/></ProtectedRoute> },
     { path: "/meeting/:meetingId?", element: <ProtectedRoute><Meeting/></ProtectedRoute> },
     { path: "*", element: <ProtectedRoute><NoFound /></ProtectedRoute> },
@@ -194,8 +202,10 @@ function App() {
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <Usercontext>
+         <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
         <ToastContainer />
+        </QueryClientProvider>
       </Usercontext>
     </GoogleOAuthProvider>
   );

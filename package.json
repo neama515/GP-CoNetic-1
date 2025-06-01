@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@tanstack/react-query": "^5.79.0",
     "react-table": "^7.8.0",
     "xlsx": "^0.18.5"
   }

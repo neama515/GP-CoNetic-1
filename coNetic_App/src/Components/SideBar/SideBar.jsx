@@ -130,7 +130,7 @@ export default function SideBar() {
                   </Link>
                 </li>
                 <li className="py-2">
-                  <Link to="/FindFreelancers">
+                  <Link to="/client-jobs">
                     <i className="fa-solid w-5 fa-magnifying-glass text-[#93cee0]"></i>
                     <span> Find people</span>
                   </Link>
