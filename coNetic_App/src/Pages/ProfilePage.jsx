@@ -332,7 +332,7 @@ const handleSubmitFeedback = async () => {
 <div className="flex gap-2 justify-center">
 {user?.id && profileData?.id && user.id.toString() === profileData.id.toString() && (
   <p
-    className={`place-self-center text-sm ${styles.connections}`}
+    className={`place-self-center text-sm cursor-pointer ${styles.connections}`}
     onClick={() => navigate("/connections")}
   >
     {profileData?.connections

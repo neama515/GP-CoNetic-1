@@ -9,6 +9,7 @@ import { Dropdown } from 'flowbite-react';
 import axios from 'axios';
 import { debounce } from 'lodash';
 import { Link } from 'react-router-dom';
+import person from '../../Images/image.png'
 
 export default function FriendsRequests() {
    const [tap, setTap] = useState('connections');
@@ -210,7 +211,7 @@ export default function FriendsRequests() {
       <Link to={`/profile/${friend.id}`}>
         <div className={styles.imginfo}>
           <div className={styles.Sec1}>
-            <img className={styles.img} src={`${friend.image}`} alt="Profile" />
+            <img className={styles.img} src={friend.image || person} alt="Person"/>
           </div>
           <div className={styles.Sec2}>
             <div className={styles.namelastseen}>
