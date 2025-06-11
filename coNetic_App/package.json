@@ -55,7 +55,7 @@
     "react-toastify": "^11.0.3",
     "react-tooltip": "^5.28.0",
     "sass": "^1.83.4",
-    "tailwind-scrollbar": "^4.0.2",
+    "tailwind-scrollbar": "^2.0.1",
     "toast": "^0.5.4",
     "xlsx": "^0.18.5",
     "yup": "^1.6.1"
