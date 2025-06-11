@@ -6,6 +6,8 @@ import { usercontext } from "../../Components/UserContext/UserContext";
 import axios from "axios";
 import { Button } from "flowbite-react";
 import { Checkbox, Label, Modal, TextInput } from "flowbite-react";
+import profile from "../../Images/download.jpg";
+import { FaStar, FaRegStar } from "react-icons/fa";
 
 export default function Jobs() {
   const [tap, setTap] = useState("Jobs");
@@ -19,6 +21,7 @@ export default function Jobs() {
   const [openModal, setOpenModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
    const [loading, setLoading] = useState(true);
+  const [check, setCheck] = useState("");
 
   function handleSearchChange(event) {
     const value = event.target.value;
@@ -36,7 +39,9 @@ export default function Jobs() {
       searchJobs(value);
     }
   }
-
+  console.log("====================================");
+  console.log(selectedJob);
+  console.log("====================================");
   function searchJobs(searchTerm) {
     const encodedSearchTerm = encodeURIComponent(searchTerm);
 
@@ -125,6 +130,8 @@ export default function Jobs() {
       setLoading(false);
     });
   }
+  console.log(selectedJob);
+  console.log("selectedJob");
 
   async function similarJobs(jobId) {
     console.log(jobId);
@@ -167,7 +174,7 @@ export default function Jobs() {
   }
   async function apply(jobId) {
     console.log(jobId);
-    
+
     axios
       .post(
         `http://localhost:5017/api/Job/ApplyJob`,
@@ -193,6 +200,34 @@ export default function Jobs() {
         }
       });
   }
+  async function checkApply(jobId) {
+    console.log(jobId);
+
+    axios
+      .post(
+        `http://localhost:5017/api/Job/CheckAppliedJob`,
+        {
+          jobId: jobId,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      )
+      .then((res) => {
+        setToken(token);
+        setCheck(res.data);
+      })
+      .catch((err) => {
+        if (err.response && err.response.status === 400) {
+          // Show the error message returned from backend
+          alert(`⚠️ ${err.response.data}`);
+        } else {
+          // Handle other unexpected errors
+          alert("❌ Something went wrong. Please try again later.");
+          console.error(err);
+        }
+      });
+  }
   useEffect(() => {
     getJobs();
   }, []);
@@ -202,7 +237,6 @@ export default function Jobs() {
       </div>;
   return (
     <>
-      {" "}
       <Profile_nav />
       <div className="text-center">
         {" "}
@@ -276,6 +310,7 @@ export default function Jobs() {
                       setOpenModal(true),
                         setSelectedJob(ob),
                         similarJobs(ob?.id);
+                      checkApply(ob?.id);
                     }}
                     pill
                     className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
@@ -323,6 +358,7 @@ export default function Jobs() {
                         setOpenModal(true),
                           setSelectedJob(ob),
                           similarJobs(ob?.id);
+                        checkApply(ob?.id);
                       }}
                       pill
                       className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
@@ -370,6 +406,7 @@ export default function Jobs() {
                         setOpenModal(true),
                           setSelectedJob(ob),
                           similarJobs(ob?.id);
+                        checkApply(ob?.id);
                       }}
                       pill
                       className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
@@ -388,10 +425,12 @@ export default function Jobs() {
         <p className="text-center  "></p>
       )}
       {openModal && selectedJob && (
-        <div className="fixed inset-0 w-full z-50 bg-black bg-opacity-50 flex justify-center items-center">
-          <div className="bg-white rounded-lg p-6 max-w-7xl max-h-screen w-full relative">
+        <div className="fixed inset-0 w-full z-50 bg-black bg-opacity-50 flex justify-center items-center ">
+          <div className="bg-white rounded-lg p-6 max-w-7xl max-h-screen w-full relative  overflow-y-auto">
             <button
-              onClick={() => setOpenModal(false)}
+              onClick={() => {
+                setOpenModal(false), setSimilarJobs("");
+              }}
               className="absolute  top-0 right-2 text-2xl text-gray-500 hover:text-gray-800"
             >
               x
@@ -402,13 +441,43 @@ export default function Jobs() {
               <p>{selectedJob.startDate}</p>
             </div>
             <p className="mb-2">
-              <strong>Role:</strong> {selectedJob.role}
+              <strong>Role:</strong> {selectedJob.jobRole}
             </p>
+
+            <div className=" flex items-center m-0">
+              <span>
+                <strong>Publisher: </strong>
+              </span>
+              <span>
+                {" "}
+                {selectedJob?.image ? (
+                  <img
+                    src={selectedJob.image}
+                    alt="profilePic"
+                    className="rounded-full  w-10 h-10 "
+                  />
+                ) : (
+                  <img
+                    src={profile}
+                    alt="profilePic"
+                    className="rounded-full  w-10 h-10"
+                  />
+                )}
+              </span>
+              <span className=" text-gray-700 ">{selectedJob.fullName}</span>
+              <span className="flex items-center gap-1 ml-2">
+                <FaStar className="text-yellow-400 text-sm" />
+                <FaStar className="text-yellow-400 text-sm" />
+                <FaStar className="text-yellow-400 text-sm" />
+                <FaStar className="text-yellow-400 text-sm" />
+              </span>
+            </div>
+
             <span className="mb-4">
-              <strong>Publisher: </strong>
+              <strong>Publisher Role: </strong>
+              <span className="mb-2">{selectedJob.role}</span>
             </span>
 
-            <span className="mb-4 text-gray-700">{selectedJob.userName}</span>
             <p className="mb-4">
               {" "}
               <strong>Description: </strong>
@@ -429,6 +498,7 @@ export default function Jobs() {
             </div>
             <Button
               onClick={() => apply(selectedJob.id)}
+              disabled={check ? true : false}
               pill
               className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
             >
@@ -458,14 +528,23 @@ export default function Jobs() {
                                 {ob?.jobTitle}
                               </h5>
                               <h4 className="mb-2 text-2xl tracking-tight text-gray-900 dark:text-white">
-                                <span className="font-medium">{ob?.role}</span>
+                                <span className="font-medium">
+                                  {ob?.jobRole}
+                                </span>
                               </h4>
 
                               <Button
                                 onClick={() => {
                                   setOpenModal(true);
                                   setSelectedJob(ob);
-                                  similarJobs(ob?.id);
+                                  if (ob?.id) {
+                                    similarJobs(ob.id);
+                                  } else {
+                                    console.error(
+                                      "Job ID is invalid or missing."
+                                    );
+                                  }
+                                  setCheck(ob.id);
                                 }}
                                 pill
                                 className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
