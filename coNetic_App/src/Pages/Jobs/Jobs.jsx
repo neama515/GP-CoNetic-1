@@ -66,7 +66,6 @@ export default function Jobs() {
         alert(err.response?.data || err);
       });
   }
-
   async function RecJobs() {
     setLoading(true);
     axios
