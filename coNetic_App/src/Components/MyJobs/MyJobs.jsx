@@ -55,19 +55,32 @@ const handlePageChange = (page) => {
     fetchMyJobs();
   }, []);
 
-  if (loading) return <p className="text-blue-600">Loading your jobs...</p>;
+  if (loading) return   <div className="flex justify-center items-center h-32">
+        <i className="fas fa-spinner fa-spin text-cyan-400 text-2xl"></i>
+      </div>;
   if (error) return <p className="text-red-600">{error}</p>;
 
   return (
     <div className="max-w-5xl mx-auto p-3 ">
-      <h2 className="text-xl font-bold text-gray-800 mb-2"><i class="fa-regular fa-address-card"></i> My Posted Jobs</h2>
+     <div className="flex justify-between items-center mb-4">
+  <h2 className="text-xl font-bold text-gray-800">
+    <i className="fa-regular fa-address-card"></i> My Posted Jobs
+  </h2>
+  <button
+   onClick={() => navigate('/FindFreelancers', { state: { source: 'postNow' } })}
+    className="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded text-sm font-medium shadow"
+  >
+    <i className="fas fa-plus-circle mr-1"></i> Post Now
+  </button>
+</div>
+
       {jobs.length === 0 ? (
        <p className="text-center text-gray-400 mt-10">You haven't posted any jobs yet. Start by creating one!</p>
       ) : (
     paginatedJobs.map((job) => (
   <div
     key={job.id}
-    onClick={() => navigate('/FindFreelancers', { state: { jobId: job.id } })} 
+   onClick={() => navigate('/FindFreelancers', { state: { source: 'jobClick', jobId: job.id } })}
     className="cursor-pointer bg-white border border-gray-200 rounded-lg p-5 shadow-md hover:shadow-lg transition-shadow duration-300 mb-4"
   >
     <h3 className="text-lg font-bold text-cyan-600 capitalize">{job.jobTitle}</h3>

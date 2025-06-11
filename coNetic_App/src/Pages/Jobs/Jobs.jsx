@@ -20,6 +20,7 @@ export default function Jobs() {
   const [similarjobs, setSimilarJobs] = useState("");
   const [openModal, setOpenModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
+   const [loading, setLoading] = useState(true);
   const [check, setCheck] = useState("");
 
   function handleSearchChange(event) {
@@ -72,6 +73,7 @@ export default function Jobs() {
   }
 
   async function RecJobs() {
+    setLoading(true);
     axios
       .get(`http://localhost:5017/api/Recommender/jobs-for-user`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -83,9 +85,13 @@ export default function Jobs() {
       })
       .catch((res) => {
         console.log(res);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }
   async function getJobs() {
+     setLoading(true);
     axios
       .get(`http://localhost:5017/api/Job/GetAllJobs`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -94,12 +100,20 @@ export default function Jobs() {
         setToken(token);
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
         setJobs(sortedProjects);
+       
       })
       .catch((res) => {
         console.log(res);
-      });
+    
+      }
+    )
+    .finally(() => {
+      setLoading(false);
+    });
+
   }
   async function invitedJobs() {
+    setLoading(true);
     axios
       .get(`http://localhost:5017/api/Job/GetInvitedJobs`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -112,14 +126,17 @@ export default function Jobs() {
       })
       .catch((res) => {
         console.log(res);
-      });
+      })
+        .finally(() => {
+      setLoading(false);
+    });
   }
   console.log(selectedJob);
   console.log("selectedJob");
 
   async function similarJobs(jobId) {
     console.log(jobId);
-
+    setLoading(true);
     axios
       .post(
         `http://localhost:5017/api/Recommender/similar-jobs`,
@@ -151,7 +168,10 @@ export default function Jobs() {
           // Something else happened setting up the request
           console.error("Axios error:", error.message);
         }
-      });
+      })  .finally(() => {
+      setLoading(false);
+    });
+    
   }
   async function apply(jobId) {
     console.log(jobId);
@@ -212,6 +232,10 @@ export default function Jobs() {
   useEffect(() => {
     getJobs();
   }, []);
+
+    if (loading) return   <div className="flex justify-center items-center h-32">
+        <i className="fas fa-spinner fa-spin text-cyan-400 text-2xl"></i>
+      </div>;
   return (
     <>
       <Profile_nav />

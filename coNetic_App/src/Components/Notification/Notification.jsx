@@ -6,6 +6,9 @@ export default function Notification() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const dropdownRef = useRef(null);
+  const [visibleCount, setVisibleCount] = useState(5);
+const dropdownContentRef = useRef(null);
+
 
   useEffect(() => {
     async function fetchNotifications() {
@@ -25,17 +28,21 @@ export default function Notification() {
     fetchNotifications();
   }, []);
 
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
+useEffect(() => {
+  const dropdown = dropdownContentRef.current;
+  if (!dropdown) return;
+
+  function handleScroll() {
+    if (dropdown.scrollTop + dropdown.clientHeight >= dropdown.scrollHeight - 10) {
+      // User scrolled to bottom
+      setVisibleCount((prev) => Math.min(prev + 5, notifications.length));
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  }
+
+  dropdown.addEventListener("scroll", handleScroll);
+  return () => dropdown.removeEventListener("scroll", handleScroll);
+}, [notifications]);
+
 
   // Function to calculate "time ago"
   const timeAgo = (timestamp) => {
@@ -79,23 +86,27 @@ export default function Notification() {
             <div className="block px-4 py-2 font-medium text-center text-gray-700 rounded-t-lg bg-gray-100 dark:bg-gray-800 dark:text-white">
               Notifications
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-700">
-              {notifications.length > 0 ? (
-                notifications.map((notification) => (
-                  <div key={notification.id} className="flex px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700">
-                    <div className="shrink-0">
-                      <img className="rounded-full w-11 h-11" src={notification.senderImage || person} alt="Sender" />
-                    </div>
-                    <div className="w-full ps-3">
-                      <div className="text-gray-500 text-sm mb-1.5 dark:text-gray-400">{notification.content}</div>
-                      <div className="text-xs text-blue-600 dark:text-blue-500">{timeAgo(notification.time)}</div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-4 text-gray-500 dark:text-gray-400">No notifications</div>
-              )}
-            </div>
+          <div
+  className="divide-y divide-gray-100 dark:divide-gray-700 max-h-96 overflow-y-auto"
+  ref={dropdownContentRef}
+>
+  {notifications.length > 0 ? (
+    notifications.slice(0, visibleCount).map((notification) => (
+      <div key={notification.id} className="flex px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700">
+        <div className="shrink-0">
+          <img className="rounded-full w-11 h-11" src={notification.senderImage || person} alt="Sender" />
+        </div>
+        <div className="w-full ps-3">
+          <div className="text-gray-500 text-sm mb-1.5 dark:text-gray-400">{notification.content}</div>
+          <div className="text-xs text-blue-600 dark:text-blue-500">{timeAgo(notification.time)}</div>
+        </div>
+      </div>
+    ))
+  ) : (
+    <div className="text-center py-4 text-gray-500 dark:text-gray-400">No notifications</div>
+  )}
+</div>
+
             <a href="#" className="block py-2 text-sm font-medium text-center text-gray-900 rounded-b-lg bg-gray-100 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white">
               View all
             </a>

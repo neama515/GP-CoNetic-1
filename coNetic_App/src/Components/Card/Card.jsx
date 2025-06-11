@@ -108,7 +108,7 @@ invitedStatusResponses.forEach(({ userId, isInvited }) => {
   }
 
   if (isError || !data?.users?.length) {
-    return <p className="text-center text-gray-500">No recommended users found for this job.</p>;
+    return <p className="text-center text-gray-500 my-5">No recommended users found for this job.</p>;
   }
 
   const paginatedUsers = data.users.slice(
@@ -141,7 +141,10 @@ invitedStatusResponses.forEach(({ userId, isInvited }) => {
               <span className="text-cyan-600 font-semibold">
                 <i className="fa-solid fa-check"></i> Available now
               </span>
-              <span className="text-black font-semibold">Rating: {user.rating}</span>
+             <span className="text-black font-semibold">
+  Rating: <i className='fa-solid fa-star text-yellow-300'></i> {Number(user.rating).toFixed(1)}
+</span>
+
             </div>
             <div className="flex flex-wrap mt-2 gap-2">
               {user.skills?.map((skill, idx) => (
