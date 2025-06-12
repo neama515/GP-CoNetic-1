@@ -40,9 +40,6 @@ export default function ProfilePage() {
   const [openReviewsModal, setOpenReviewsModal] = useState(false);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [error, setError] = useState(null);
-  const [openFeedbackModal, setOpenFeedbackModal] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
   const [profileId, setprofileId] = useState(null)
 
 
