@@ -77,11 +77,11 @@ export default function SignUp() {
 
   const handleGoogleSignUp = async (response) => {
     try {
-      const idToken = response.credential; // Google ID Token
-      console.log("Received Google Token:", idToken); // ✅ Log token
+      const idToken = response.credential; 
+      console.log("Received Google Token:", idToken); 
   
-      const requestBody = { idToken }; // ✅ Correct request body
-      console.log("Sending Request Body:", requestBody); // ✅ Log request body
+      const requestBody = { idToken }; 
+      console.log("Sending Request Body:", requestBody); 
   
       const { data } = await axios.post(
         "http://localhost:5017/api/Account/google-login",
@@ -116,7 +116,7 @@ export default function SignUp() {
       onError={() => console.log("Google Sign-In Failed")}
       size="Medium" // ✅ Largest available size
       shape="pill" // ✅ Fully rounded
-      theme="outline" // ✅ Forces a clean style
+      theme="outline" 
 
     />
   </div>
@@ -181,11 +181,11 @@ export default function SignUp() {
          <div className="relative">
             <label htmlFor="password" className={styles.label}>Password</label>
             <input
-              type={showPassword ? "text" : "password"} // Toggle password visibility
+              type={showPassword ? "text" : "password"} 
               name="password"
             id="password"
               placeholder="Enter your password"
-              className="inputField_pass pr-10" // Add padding-right to avoid overlap with icon
+              className="inputField_pass pr-10" 
               required
               onChange={formikRegister.handleChange}
             value={formikRegister.values.password}
@@ -196,7 +196,7 @@ export default function SignUp() {
               className="absolute top-10 right-4 cursor-pointer text-gray-500"
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+              {showPassword ? <FaEye size={18} /> : <FaEyeSlash size={18}  />}
             </span>
           </div>
           {formikRegister.errors.password && formikRegister.touched.password && (
@@ -204,7 +204,6 @@ export default function SignUp() {
             {formikRegister.errors.password}
             </div>
         )}
-
 
           {/* Confirm Password */}
           <div>
@@ -225,14 +224,9 @@ export default function SignUp() {
           <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50">
             {formikRegister.errors.confirmPassword}
             </div>
+            
         )}
-
-           {/* Submit Button with Spinner */}
-           <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className={`${styles.sign_btn} flex items-center justify-center`}>
-                 {isLoading ? <FaSpinner className="animate-spin" size={20}  /> : "Create account"}
-              </button>
-
-          <p className={`text-gray-600 text-center mt-4 font-medium ${styles.helper_txt_sign}`}>
+            <p className={`text-gray-600 text-center mt-4 font-medium ${styles.helper_txt_sign}`}>
       By signing up, I agree to our{" "}
       <Link to="/privacy-policy" className="underline">
         Privacy Policy
@@ -242,6 +236,16 @@ export default function SignUp() {
         Terms of Service
       </Link>.
     </p>
+ 
+           {/* Submit Button with Spinner */}
+           <button type="submit" disabled={!formikRegister.isValid || !formikRegister.dirty} className={`${styles.sign_btn} flex items-center justify-center`}>
+                 {isLoading ? <FaSpinner className="animate-spin" size={20}  /> : "Create account"}
+              </button>
+
+
+       <p class="text-sm font-light text-gray-500 dark:text-gray-400">
+         Already have an account? <Link to="/Signin" class="font-extrabold text-[#93cee0] hover:underline dark:text-[#639eb0]">Login here</Link>
+                  </p>
         </form>
       </div>
     </div>

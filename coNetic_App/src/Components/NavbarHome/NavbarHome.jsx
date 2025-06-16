@@ -4,7 +4,9 @@ import { IoIosNotifications, IoMdArrowDropdown } from "react-icons/io";
 import  {FaGlobe} from "react-icons/fa";
 import  "../../CSS/Navbar/NavbarHome.scss";
 import logoH from "../../Images/LogoHome.jpg";
-
+import communication from "../../Images/communication.png";
+import collaboration from "../../Images/collaboration.png";
+import coordination from "../../Images/coordination.png";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -12,19 +14,16 @@ export default function Navbar() {
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [clicked, setClicked] = useState(false)
-
-
   return (
     <>
       <nav className="bg-white shadow-md border-b border-gray-200 ">
         <div className="flex  justify-between px-6 py-3  ml-auto">
-          {/* Logo */}
+        
           <a href="/">
             <img src={logoH} alt="logo" className="h-14" />
           </a>
           
           <ul id="con" className={clicked ? "#con active" : "#con"} >
-            {/* Features Dropdown */}
             <li className="relative ">
               <button
                 onClick={() => setIsFeaturesOpen(!isFeaturesOpen)}
@@ -36,10 +35,10 @@ export default function Navbar() {
               {isFeaturesOpen && (
                 <div className="absolute left-0 mt-2 w-[700px] bg-white  border-[3px] border-black shadow-lg rounded-md z-50 p-6 flex justify-center">
                   <div className="grid grid-cols-3 gap-6">
-                    {/* Communication Section */}
+                 
                     <div className=" pr-4 border-r-[3px] border-black">
                       <h3 className="text-md font-bold text-black flex items-center">
-                        <img src="Connection 1.svg" className="w-6 h-6 mr-2" alt="connection" />
+                        <img src={communication} className="w-6 h-6 mr-2" alt="communication" />
                         Communication
                       </h3>
                       <ul className="mt-2 space-y-2 text-sm text-gray-700">
@@ -49,10 +48,9 @@ export default function Navbar() {
                       </ul>
                     </div>
 
-                    {/* Collaboration Section */}
                     <div className="border-r-[3px] border-black">
                       <h3 className="text-md font-bold text-black flex items-center">
-                        <img src="Collaborate 1.svg" className="w-6 h-6 mr-2" alt="collaborate" />
+                        <img src={collaboration} className="w-6 h-6 mr-2" alt="collaborate" />
                         Collaboration
                       </h3>
                       <ul className="mt-2 space-y-2 text-sm text-gray-700">
@@ -61,10 +59,10 @@ export default function Navbar() {
                       </ul>
                     </div>
 
-                    {/* Coordination Section */}
+                   
                     <div className="pl-4 ">
                       <h3 className="text-md font-bold text-black flex items-center">
-                        <img src="Coordination 3.svg" className="w-6 h-6 mr-2" alt="coordination" />
+                        <img src={coordination} className="w-6 h-6 mr-2" alt="coordination" />
                         Coordination
                       </h3>
                       <ul className="mt-2 space-y-2 text-sm text-gray-700  grid grid-cols-2 gap-3">
@@ -85,7 +83,7 @@ export default function Navbar() {
             <li><a href="/" className="text-gray-700 hover:text-black active">Pricing</a></li>
             <li><a href="/EditProfile" className="text-gray-700 hover:text-black active">About</a></li>
 
-            {/* Language Dropdown */}
+         
             <li className="relative">
               <button
                 onClick={() => setIsLanguageOpen(!isLanguageOpen)}
@@ -104,28 +102,6 @@ export default function Navbar() {
               )}
             </li>
 
-            {/* User Profile Dropdown */}
-            {/* {user ? (
-              <li className="relative">
-                <button
-                  onClick={() => setIsProfileOpen(!isProfileOpen)}
-                  className="flex items-center text-gray-700 hover:text-black px-4 py-2"
-                >
-                  <img src={user.image} className="w-8 h-8 rounded-full" alt="User" />
-                  <MdArrowDropDown className="ml-2" />
-                </button>
-
-                {isProfileOpen && (
-                  <div className="absolute left-0 mt-2 w-40 bg-white border border-gray-200 shadow-lg rounded-md z-50">
-                    <ul className="py-2 text-sm text-gray-700">
-                      <li><a href={`/profile/${user._id}`} className="block px-4 py-2 hover:bg-gray-100">Profile</a></li>
-                      <li><a href="/Edit" className="block px-4 py-2 hover:bg-gray-100">Settings</a></li>
-                      <li><button onClick={handleLogout} className="block px-4 py-2 w-full text-left hover:bg-gray-100">Logout</button></li>
-                    </ul>
-                  </div>
-                )}
-              </li>
-              */}
                
                 <li><a href="/signin" className="text-gray-700 hover:text-black">Login</a></li>
                 <li><a href="/signup" className=" px-4 py-2 rounded-md nav_btn">Get Started</a></li>
