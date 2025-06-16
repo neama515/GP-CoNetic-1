@@ -40,9 +40,6 @@ export default function ProfilePage() {
   const [openReviewsModal, setOpenReviewsModal] = useState(false);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [error, setError] = useState(null);
-  const [openFeedbackModal, setOpenFeedbackModal] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
   const [profileId, setprofileId] = useState(null)
 
 
@@ -234,41 +231,6 @@ export default function ProfilePage() {
     }
   }, [openReviewsModal, token, profileId]);
 
-// to write feedback
-const handleSubmitFeedback = async () => {
-  console.log(profileId);
-  
-  try {
-    if (!profileId) {
-      console.error("Profile ID is missing.");
-      toast.error("Failed to submit feedback. Profile ID is missing.");
-      return;
-    }
-
-    if (rating === 0) {
-      console.error("Rating is missing.");
-      toast.error("Please provide a rating.");
-      return;
-    }
-
-    const response = await axios.post(
-      "http://localhost:5017/api/Profile/AddComment",
-      { 
-        content: comment, 
-        rating: rating, 
-        receiverId: profileId 
-      }, 
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    toast.success("Feedback submitted successfully!");
-    setOpenFeedbackModal(false);
-    fetchReviews(); 
-  } catch (error) {
-    console.error("Error submitting feedback:", error);
-    toast.error("Failed to submit feedback. Please try again.");
-  }
-};
 
   return (
     <>
@@ -323,9 +285,6 @@ const handleSubmitFeedback = async () => {
 <div className="flex gap-2 justify-center items-center">
 <Link onClick={() => setOpenReviewsModal(true)} className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all">View Reviews</Link>
 
-<Link onClick={() => setOpenFeedbackModal(true)} className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all">
-  Give Feedback
-</Link>
 </div>
 
 
@@ -717,39 +676,6 @@ const handleSubmitFeedback = async () => {
           </Card>
         </div>
         <div>
-
-             {/* Feedback Modal */}
-             <Modal show={openFeedbackModal} onClose={() => setOpenFeedbackModal(false)}>
-  <Modal.Header>Give Feedback</Modal.Header>
-  <Modal.Body>
-    <div className="flex flex-col items-center">
-      <p>How is your experience with the service?</p>
-      <div className="flex mt-4">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <span
-            key={star}
-            onClick={() => setRating(star)}
-            className={`cursor-pointer text-2xl ${
-              star <= rating ? "text-yellow-400" : "text-gray-300"
-            }`}
-          >
-            {star <= rating ? <FaStar /> : <FaRegStar />}
-          </span>
-        ))}
-      </div>
-      <textarea
-        placeholder="What are the main reasons for your rating? (Optional)"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        className={`${styles.inputField_pass}`}
-      />
-      <Button onClick={handleSubmitFeedback} className={`${styles.profile_Button} mt-4`}>
-        Submit
-      </Button>
-    </div>
-  </Modal.Body>
-             </Modal>
-
           {/* reviews modal */}
           <Modal show={openReviewsModal} onClose={() => setOpenReviewsModal(false)} className="rounded-lg shadow-lg">
   <Modal.Header className="text-xl font-semibold text-gray-800 border-b pb-2">
@@ -799,9 +725,6 @@ const handleSubmitFeedback = async () => {
     )}
   </Modal.Body>
           </Modal>
-
-
-          
         </div>
       </section>
       </>

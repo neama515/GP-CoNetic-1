@@ -356,3 +356,46 @@ border-radius: 50%;
       }
 
   }
+  .feedback_Button{
+    background-color: $blue400 !important;
+}
+
+// Input Fields
+@mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive) {
+  font-family: $primary_font;
+  border-radius: 8px; // Slightly rounded corners
+  width: $width;
+  height: $height;
+  color: $color;
+  background-color: $bg;
+  font-size: $paragraph;
+  font-weight: 400;
+  border: 1px solid $border;
+  padding-left: 15px; // Adjusted padding for better spacing
+  margin-top: 4px;
+  outline: none; // Removes default focus outline
+  display:block;
+
+  &::placeholder {
+    color: $grey200;
+    font-size: $copyRightText;
+  }
+
+  &:hover {
+    transition: 0.2s ease-in-out;
+    background-color: $bgHover;
+  }
+
+  &:focus {
+    cursor: text;
+    background-color: $bgActive;
+    border: 1px solid $borderActive; 
+    // outline: 2px solid $green300; 
+    box-shadow: 0 0 5px rgba($blue300, 0.5); // Optional glow effect
+  }
+}
+
+// Applying the mixin to the Full Name input
+.inputField_pass {
+  @include inputField(394px, 70px, $black, $white, $grey200, $grey100, $white, $blue300);
+}
