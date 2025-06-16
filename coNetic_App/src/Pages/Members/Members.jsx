@@ -162,29 +162,50 @@ export default function Members() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {user?.fullName?.trim().toLowerCase() === projectOwner?.trim().toLowerCase() &&
-                    user?.id !== member.id && ( 
-                      <>
-                        {getGivenFeedbacks()[`${projectId}_${member.id}`] ? (
-                          <button 
-                            disabled
-                            className="place-self-center my-3 text-sm text-gray-400 cursor-not-allowed"
-                            title="You have already given feedback to this member"
-                          >
-                            Feedback Given
-                          </button>
-                        ) : (
-                          <button 
-                            onClick={() => {
-                              setSelectedMemberForFeedback(member.id);
-                              setOpenFeedbackModal(true);
-                            }}
-                            className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all"
-                          >
-                            Give Feedback
-                          </button>
-                        )}
-                      </>
+                  {user?.fullName?.trim().toLowerCase() === projectOwner?.trim().toLowerCase() ? (
+                    user?.id !== member.id && (
+                      getGivenFeedbacks()[`${projectId}_${member.id}`] ? (
+                        <button 
+                          disabled
+                          className="place-self-center my-3 text-sm text-gray-400 cursor-not-allowed"
+                          title="You have already given feedback to this member"
+                        >
+                          Feedback Given
+                        </button>
+                      ) : (
+                        <button 
+                          onClick={() => {
+                            setSelectedMemberForFeedback(member.id);
+                            setOpenFeedbackModal(true);
+                          }}
+                          className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all"
+                        >
+                          Give Feedback
+                        </button>
+                      )
+                    )
+                  ) : (
+                    member.fullName?.trim().toLowerCase() === projectOwner?.trim().toLowerCase() && (
+                      getGivenFeedbacks()[`${projectId}_${member.id}`] ? (
+                        <button 
+                          disabled
+                          className="place-self-center my-3 text-sm text-gray-400 cursor-not-allowed"
+                          title="You have already given feedback to this member"
+                        >
+                          Feedback Given
+                        </button>
+                      ) : (
+                        <button 
+                          onClick={() => {
+                            setSelectedMemberForFeedback(member.id);
+                            setOpenFeedbackModal(true);
+                          }}
+                          className="place-self-center my-3 text-sm hover:text-[#639eb0] transition-all"
+                        >
+                          Give Feedback
+                        </button>
+                      )
+                    )
                   )}
 
                   {user?.fullName?.trim().toLowerCase() === projectOwner?.trim().toLowerCase() &&
@@ -297,8 +318,6 @@ export default function Members() {
           </div>
         </div>
       )}
-
-      
     </>
   );
 }
