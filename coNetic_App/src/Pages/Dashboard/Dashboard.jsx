@@ -17,13 +17,13 @@ import { useParams } from "react-router-dom";
 
 ChartJS.register(CategoryScale, LinearScale, ArcElement, BarElement, Tooltip, Legend);
 
-
 export default function Dashboard() {
   const { projectId } = useParams(); 
   const [dashboardData, setDashboardData] = useState(null);
   const [assigneesData, setAssigneesData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     if (projectId) {
@@ -34,7 +34,10 @@ export default function Dashboard() {
 
   const fetchDashboardData = async (id) => {
     try {
-      const response = await axios.get(`http://localhost:5017/api/DashBoard/Overview?ProjectId=${id}`);
+      const response = await axios.get(`http://localhost:5017/api/DashBoard/Overview?ProjectId=${id}`, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },});
       console.log(response.data);  
       setDashboardData(response.data);
       setLoading(false);
@@ -46,13 +49,16 @@ export default function Dashboard() {
   
 const fetchAssigneesData = async (id) => {
   try {
-    const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`);
+    const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
     
 
     const groupedAssignees = response.data.reduce((acc, assignee) => {
       const { name, completeTasks, inCompleteTasks } = assignee;
 
-      
       if (acc[name]) {
         acc[name].completeTasks = completeTasks;
         acc[name].inCompleteTasks = inCompleteTasks;

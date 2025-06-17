@@ -26,6 +26,8 @@ export default function Card({ jobId }) {
       );
 
       const users = userResponse.data || [];
+     
+      
 
 const invitedStatusResponses = await Promise.all(
   users.map((user) =>
@@ -59,8 +61,7 @@ invitedStatusResponses.forEach(({ userId, isInvited }) => {
   invitedStatusMap[userId] = isInvited;
 });
 
-      
-
+    
       return { users, invitedStatus: invitedStatusMap }; 
     },
     enabled: !!jobId && !!token,
@@ -103,6 +104,7 @@ invitedStatusResponses.forEach(({ userId, isInvited }) => {
     return (
       <div className="flex justify-center items-center h-32">
         <i className="fas fa-spinner fa-spin text-cyan-400 text-2xl"></i>
+        
       </div>
     );
   }
@@ -126,10 +128,12 @@ invitedStatusResponses.forEach(({ userId, isInvited }) => {
         >
           <img
             src={user.image || person}
-            alt={user.fullName}
+            
             className="w-20 h-20 rounded-full border object-cover cursor-pointer"
             onClick={() => navigate(`/profile/${user.id}`)}
           />
+         
+
 
           <div className="flex-1">
             <h3 className="text-lg font-extrabold text-cyan-600">{user.fullName}</h3>
