@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { useTable } from "react-table";
@@ -7,12 +7,15 @@ import BoardNav from '../../Components/BoardNav/BoardNav';
 import { FaUserCircle } from "react-icons/fa"; 
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { usercontext } from "../../Components/UserContext/UserContext";
 
 export default function Reports() {
   const { projectId } = useParams();
   const [assigneesData, setAssigneesData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const {token} = useContext(usercontext);
+  
 
   useEffect(() => {
     if (projectId) {
@@ -22,7 +25,11 @@ export default function Reports() {
 
   const fetchAssigneesData = async (id) => {
     try {
-      const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`);
+      const response = await axios.get(`http://localhost:5017/api/DashBoard/Assignees?ProjectId=${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       console.log("Assignees Data:", response.data);
   
       const uniqueAssignees = response.data.reduce((acc, assignee) => {
