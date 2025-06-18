@@ -3,6 +3,10 @@ import React from 'react'
 import TeamCard from '../TeamCard/TeamCard'
 import collaborationImg from '../../Images/Messages.svg';
 import Haidy from '../../Images/Haidy.jpg';
+import Reham from '../../Images/Reham.jpg';
+import Neama from '../../Images/Neama.jpg';
+import Amna from '../../Images/Amna.jpg';
+import Menna from '../../Images/Menna.jpg';
 
 export default function About() {
   return <>
@@ -29,7 +33,7 @@ export default function About() {
             <TeamCard
               name="Amna Ali"
               role="Backend Engineer"
-              avatarUrl={collaborationImg}
+              avatarUrl={Amna}
             />
           </motion.div>
           <motion.div
@@ -42,7 +46,7 @@ export default function About() {
             <TeamCard
               name="Reham Galal"
               role="Backend Engineer"
-                 avatarUrl={collaborationImg}
+              avatarUrl={Reham}
             />
           </motion.div>
           <motion.div
@@ -55,7 +59,7 @@ export default function About() {
             <TeamCard
               name="Menna Tullah Omar"
               role="FrontEnd Engineer"
-               avatarUrl={collaborationImg}
+               avatarUrl={Menna}
             
             />
           </motion.div>
@@ -69,7 +73,7 @@ export default function About() {
             <TeamCard
               name="Neama Tullah Mohamed"
               role="Frontend Engineer "
-                avatarUrl={collaborationImg}
+                avatarUrl={Neama}
             />
           </motion.div>
           <motion.div
@@ -84,14 +88,7 @@ export default function About() {
               role="Frontend Engineer"
               avatarUrl={Haidy}
             /></motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" ,delay : 1.5}}
-            viewport={{ once: true }}
-            className="flex-1 text-center lg:text-left"
-          >
-          </motion.div>
+   
         </div>
       </div>
     </section>
