@@ -50,7 +50,7 @@ body{
 // Input Fields
 @mixin inputField($width, $height, $color, $bg, $border, $bgHover, $bgActive, $borderActive) {
     font-family: $primary_font;
-    border-radius: 8px; // Slightly rounded corners
+    border-radius: 8px; 
     width: $width;
     height: $height;
     color: $color;
@@ -58,9 +58,9 @@ body{
     font-size: $paragraph;
     font-weight: 400;
     border: 1px solid $border;
-    padding-left: 15px; // Adjusted padding for better spacing
+    padding-left: 15px; 
     margin-top: 4px;
-    outline: none; // Removes default focus outline
+    outline: none; 
     display:block;
   
     &::placeholder {
@@ -77,8 +77,7 @@ body{
       cursor: text;
       background-color: $bgActive;
       border: 1px solid $borderActive; 
-      // outline: 2px solid $green300; 
-      box-shadow: 0 0 5px rgba($blue300, 0.5); // Optional glow effect
+      box-shadow: 0 0 5px rgba($blue300, 0.5); 
     }
   }
   
@@ -114,62 +113,69 @@ body{
     @include btn(160px, 45px, $white,$blue400, $paragraph, transparent , $blue500)
   
   }
-  
-  .boardListContainer {
-    padding: 20px;
-    font-family: Arial, sans-serif;
-  }
-  
-  .boardList {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  
-  .boardSection {
-    flex: 1 1 300px;
-    padding: 15px;
-    border-radius: 8px;
-    background-color: #f3f4f6;
+.boardListContainer {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
 
-  }
-  
-  .taskCard {
-    background-color: #ffffff;
-    padding: 10px;
-    margin-bottom: 10px;
-    border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  }
- 
-  
-  input {
-    width: 100%;
-    padding: 8px;
-    margin-top: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-  }
-  
-  .addbutton {
-    margin-top: 10px;
-    padding: 8px 12px;
-    background-color: #639eb0;
-    color: #ffffff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-  
-    &:hover {
-      background-color: #2f5966;
-    }
-  }
-  
-  .addSection {
-    margin-top: 20px;
-    display: flex;
-    gap: 10px;
-  }
+.boardList {
+  display: grid;
+  grid-template-columns: repeat(4, 300px);
+  gap: 15px; 
+}
 
-
+.boardSection {
+  width: 300px; 
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #f3f4f6;
   
+}
+
+.taskCard {
+  background-color: #ffffff;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.addbutton {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background-color: #639eb0;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #2f5966;
+  }
+}
+
+.addSection {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.addSectionButton {
+  width: fit-content; 
+  padding: 10px 20px; 
+  border-radius: 8px;
+  text-align: center;
+  color: #639eb0;
+  font-weight: 300;
+  cursor: button;
+  background-color: transparent; 
+  border: none; 
+}  
