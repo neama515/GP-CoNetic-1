@@ -24,6 +24,36 @@ const handlePageChange = (page) => {
     setCurrentPage(page);
   }
 };
+const markJobAsCompleted = async (jobId) => {
+  const token = localStorage.getItem("token");
+
+  try {
+    await axios.post(
+      "http://localhost:5017/api/Job/CompleteJob",
+      {
+        jobId: jobId,
+        isCompleted: true,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    
+    setJobs((prevJobs) =>
+      prevJobs.map((job) =>
+        job.id === jobId ? { ...job, isCompleted: true } : job
+      )
+    );
+  } catch (err) {
+    console.error(" Failed to mark job as completed:", err.response?.data || err.message);
+    alert("Failed to complete job. Please try again.");
+  }
+};
+
 
 
   useEffect(() => {
@@ -55,6 +85,8 @@ const handlePageChange = (page) => {
     fetchMyJobs();
   }, []);
 
+
+
   if (loading) return   <div className="flex justify-center items-center h-32">
         <i className="fas fa-spinner fa-spin text-cyan-400 text-2xl"></i>
       </div>;
@@ -83,7 +115,29 @@ const handlePageChange = (page) => {
    onClick={() => navigate('/FindFreelancers', { state: { source: 'jobClick', jobId: job.id } })}
     className="cursor-pointer bg-white border border-gray-200 rounded-lg p-5 shadow-md hover:shadow-lg transition-shadow duration-300 mb-4"
   >
-    <h3 className="text-lg font-bold text-cyan-600 capitalize">{job.jobTitle}</h3>
+<div className="flex items-center justify-between">
+  <h3 className="text-lg font-bold text-cyan-600 capitalize">
+    {job.jobTitle}
+  </h3>
+
+  {!job.isCompleted ? (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        markJobAsCompleted(job.id);
+      }}
+      className="text-sm bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700"
+    >
+      Mark as Completed
+    </button>
+  ) : (
+    <span className="text-sm text-green-600 font-semibold flex items-center gap-1">
+      <i className="fa-regular fa-circle-check"></i> Completed
+    </span>
+  )}
+</div>
+
+    
     <p className="text-gray-800 text-sm"><strong>Role:</strong> {job.role}</p>
     <p className="text-gray-700 text-sm mb-2 line-clamp-3"><strong>Description:</strong> {job.jobDescription}</p>
     <div className="flex flex-wrap gap-2 mt-2">

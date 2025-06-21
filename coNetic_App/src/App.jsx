@@ -46,6 +46,7 @@ import AppliedUsers from "./Components/Applied_Users/AppliedUsers";
 import MyJobs from "./Components/MyJobs/MyJobs";
 import ClientJobs from "./Pages/ClientJobs/ClientJobs";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import GantChart from "./Components/GantChart/GantChart";
 
 const queryClient = new QueryClient();
 
@@ -190,6 +191,7 @@ function App() {
     { path: "/applied-users/:jobId", element: <ProtectedRoute><AppliedUsers/></ProtectedRoute> },
     { path: "/Recommend-users", element: <ProtectedRoute><InviteFreelancer/></ProtectedRoute> },
     { path: "/meeting/:meetingId?", element: <ProtectedRoute><Meeting/></ProtectedRoute> },
+    { path: "/GantChart/:projectId", element: <ProtectedRoute><GantChart/></ProtectedRoute> },
     { path: "*", element: <ProtectedRoute><NoFound /></ProtectedRoute> },
     { path: "/", element: <Layout />, children: [
         { index: true, element: <Home /> },
