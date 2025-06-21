@@ -90,7 +90,7 @@ export default function Jobs() {
       });
   }
   async function getJobs() {
-     setLoading(true);
+    //  setLoading(true);
     axios
       .get(`http://localhost:5017/api/Job/GetAllJobs`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -99,7 +99,9 @@ export default function Jobs() {
         setToken(token);
         const sortedProjects = res.data.sort((a, b) => a.id - b.id);
         setJobs(sortedProjects);
-       
+       console.log('====================================');
+       console.log(res.data);
+       console.log('====================================');
       })
       .catch((res) => {
         console.log(res);
@@ -187,16 +189,17 @@ export default function Jobs() {
       )
       .then((res) => {
         setToken(token);
-        alert(res.data);
+        checkApply(jobId);
       })
       .catch((err) => {
         if (err.response && err.response.status === 400) {
           // Show the error message returned from backend
-          alert(`⚠️ ${err.response.data}`);
+          checkApply(jobId);
         } else {
           // Handle other unexpected errors
           alert("❌ Something went wrong. Please try again later.");
           console.error(err);
+          checkApply(jobId);
         }
       });
   }
@@ -216,6 +219,9 @@ export default function Jobs() {
       .then((res) => {
         setToken(token);
         setCheck(res.data);
+        console.log('===========tttttttttttttttttt=========================');
+        console.log(res.data);
+        console.log('====================================');
       })
       .catch((err) => {
         if (err.response && err.response.status === 400) {
@@ -294,9 +300,19 @@ export default function Jobs() {
                   key={index}
                   className="w-11/12 mx-auto  p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
                 >
-                  <h5 className="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-                    {ob?.jobTitle}
-                  </h5>
+                  <div className="flex justify-between">
+                    <h5 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                      {ob?.jobTitle}
+                    </h5>
+                    {ob.isCompleted ? (
+                      <span class="bg-red-100 text-red-800 text-xs font-medium pt-2 px-2.5 py-0.5 rounded-sm dark:bg-red-900 dark:text-red-300">
+                        Completed
+                      </span>
+                    ) : (
+                      ""
+                    )}
+                  </div>
+
                   <h4 className="mb-2 text-2xl tracking-tight text-gray-900 dark:text-white">
                     {/* <span className="font-semibold">Role:</span>{" "} */}
                     <span className="font-medium">{ob?.role}</span>
@@ -435,54 +451,50 @@ export default function Jobs() {
             >
               x
             </button>
+
+            <div className=" flex items-center m-0 justify-between">
+              <div className=" flex items-center m-0 ">
+                {" "}
+                <div>
+                  {selectedJob?.image ? (
+                    <img
+                      src={selectedJob.image}
+                      alt="profilePic"
+                      className="rounded-full mr-2  w-14 h-14 "
+                    />
+                  ) : (
+                    <img
+                      src={profile}
+                      alt="profilePic"
+                      className="rounded-full mr-2  w-14 h-14"
+                    />
+                  )}
+                </div>
+                <div className="">
+                  <span className=" text-gray-700  flex items-center text-xl">
+                    <strong>{selectedJob.fullName} </strong>
+                    <p className="text-gray-500 ml-2">
+                      {selectedJob.rating}
+                    </p>{" "}
+                    <FaStar className="text-yellow-400 text-sm" />
+                  </span>
+                  <p className="text-gray-600 text-sm">
+                    <span className="">{selectedJob.jobRole}</span>
+                  </p>
+                </div>
+              </div>
+              <p className="self-end text-gray-600">{selectedJob.startDate}</p>
+            </div>
+
             <div className="flex justify-between">
               {" "}
               <h2 className="text-xl font-bold mb-2">{selectedJob.jobTitle}</h2>
-              <p>{selectedJob.startDate}</p>
             </div>
             <p className="mb-2">
-              <strong>Role:</strong> {selectedJob.jobRole}
+              <strong>Role:</strong> {selectedJob.role}
             </p>
 
-            <div className=" flex items-center m-0">
-              <span>
-                <strong>Publisher: </strong>
-              </span>
-              <span>
-                {" "}
-                {selectedJob?.image ? (
-                  <img
-                    src={selectedJob.image}
-                    alt="profilePic"
-                    className="rounded-full  w-10 h-10 "
-                  />
-                ) : (
-                  <img
-                    src={profile}
-                    alt="profilePic"
-                    className="rounded-full  w-10 h-10"
-                  />
-                )}
-              </span>
-              <span className=" text-gray-700 ">{selectedJob.fullName}</span>
-              <span className="flex items-center gap-1 ml-2">
-                <FaStar className="text-yellow-400 text-sm" />
-                <FaStar className="text-yellow-400 text-sm" />
-                <FaStar className="text-yellow-400 text-sm" />
-                <FaStar className="text-yellow-400 text-sm" />
-              </span>
-            </div>
-
-            <span className="mb-4">
-              <strong>Publisher Role: </strong>
-              <span className="mb-2">{selectedJob.role}</span>
-            </span>
-
-            <p className="mb-4">
-              {" "}
-              <strong>Description: </strong>
-              {selectedJob.jobDescription}
-            </p>
+            <p className="mb-4">{selectedJob.jobDescription}</p>
             <div>
               <h3 className="font-semibold mb-1">Skills:</h3>
               <ul className="flex flex-wrap gap-2">
@@ -496,14 +508,30 @@ export default function Jobs() {
                 ))}
               </ul>
             </div>
-            <Button
-              onClick={() => apply(selectedJob.id)}
-              disabled={check ? true : false}
-              pill
-              className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
-            >
-              Apply
-            </Button>
+            {selectedJob.isCompleted ? (
+              <Button
+                onClick={() => {
+                  apply(selectedJob.id);
+                }}
+                disabled="true"
+                pill
+                className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+              >
+                Completed
+              </Button>
+            ) : (
+              <Button
+                onClick={() => {
+                  apply(selectedJob.id);
+                }}
+                disabled={check ? true : false}
+                pill
+                className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
+              >
+                Apply
+              </Button>
+            )}
+
             <div>
               <p className="mb-2">
                 <strong>Similar Jobs</strong>
@@ -522,7 +550,7 @@ export default function Jobs() {
                           .map((ob, index) => (
                             <div
                               key={index}
-                              className="w-11/12 mx-auto p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
+                              className="w-11/12 mx-auto p-6  bg-white border border-gray-200 rounded-lg shadow-sm shadow-gray-400 dark:bg-gray-800 dark:border-gray-700"
                             >
                               <h5 className="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
                                 {ob?.jobTitle}
@@ -544,7 +572,7 @@ export default function Jobs() {
                                       "Job ID is invalid or missing."
                                     );
                                   }
-                                  setCheck(ob.id);
+                                  checkApply(ob.id);
                                 }}
                                 pill
                                 className={`place-self-end items-center mx-2 ${styles.profile_Button}`}
