@@ -519,16 +519,15 @@ const handleCopyCode = (code) => {
                         index % 2 == 0 ? "bg-[#93cee0]" : "bg-slate-400"
                       } `}
                     ></div>
-                    <div className="mr-6 ">
-                      <h3 className="w-fit py-1">{ob.name}</h3>
-                      <p className="w-fit py-1">{ob.type}</p>
-                      <p className="w-fit py-1 text-gray-500">
-                        {ob.description}
-                      </p>
-                      <span className="w-fit py-1 text-gray-500">
-                        Created By {ob.createdBy}
-                      </span>
-                    </div>
+           <div className="mr-6 space-y-2">
+  <h3 className="w-fit">{ob.name}</h3>
+  <p className="w-fit">{ob.type}</p>
+  <p className="w-fit text-gray-500">{ob.description}</p>
+  <span className="w-fit text-gray-500">
+    Created By {ob.createdBy}
+  </span>
+</div>
+
                     <Dropdown
                       label=""
                       dismissOnClick={false}
@@ -557,12 +556,13 @@ const handleCopyCode = (code) => {
                       )}
                     </Dropdown>
                   </div>
-                  <Button
-                    onClick={() => goBoard(ob.id, ob.name, ob.createdBy)}
-                    className={`place-self-center ${styles.profile_Button}`}
-                  >
-                    Go to Board
-                  </Button>
+                 <Button
+  onClick={() => goBoard(ob.id, ob.name, ob.createdBy)}
+  className={`place-self-center mt-4 ${styles.profile_Button}`} // ← add `mt-4` here
+>
+  Go to Board
+</Button>
+
                 </Card>
               ))
             ) : (

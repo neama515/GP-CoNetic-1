@@ -15,7 +15,12 @@ export default {
       lg: "1024px",
       xl: "1280px",
     },
-    extend: {},
+    extend: {
+      fontFamily: {
+        raleway: ['Raleway', 'sans-serif'],
+        oxygen: ['Oxygen', 'sans-serif'],
+      },
+    },
   },
   plugins: [
     flowbite.plugin(),

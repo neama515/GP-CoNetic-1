@@ -381,11 +381,12 @@ export default function ProfilePage() {
               </Modal>
             </div>
             <div className=" overflow-hidden h-full ">
-              <ul
-                className={`grid ${
-                  profileData?.skills?.length > 0 ? "grid-cols-3" : "grid-cols-1"
-                } place-content-center place-items-center divide-gray-200 dark:divide-gray-700 overflow-hidden`}
-              >
+       <ul
+  className={`grid ${
+    profileData?.skills?.length > 0 ? "grid-cols-3" : "grid-cols-1"
+  } place-content-center place-items-center gap-x-4 gap-y-4`}
+>
+
                 {profileData?.skills?.length > 0 ? (
                   profileData?.skills?.map((skill, index) => (
                     <li className="  col-span-1">
@@ -663,10 +664,22 @@ export default function ProfilePage() {
                 <div className="flex items-center space-x-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                      <a href={Pdf} target="_blank" download>
-                        {" "}
-                        Preview & Download
-                      </a>
+ {profileData?.cvFile ? (
+  <a
+    href={profileData.cvFile}
+    target="_blank"
+    rel="noopener noreferrer"
+    download
+    className="flex items-center text-cyan-600 hover:underline"
+  >
+    
+    {profileData.cvFile.split(/[\\/]/).pop().replace(/Haidy-Hesham-Resume/, "Haidy") || "CV"} 
+  </a>
+) : (
+  <p className="text-sm text-gray-500">No CV uploaded.</p>
+)}
+
+
                     </p>
                   </div>
                 </div>
