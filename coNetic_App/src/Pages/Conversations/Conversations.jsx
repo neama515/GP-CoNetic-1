@@ -983,7 +983,7 @@ export default function Conversations() {
                         </p>
                       </div>
                       <div className="text-gray-500 w-28 pr-4 lg:pr-2 text-center">
-                        {ob?.lastMessage?.sentAt}
+                        {ob?.lastMessage?.sentAt?.split(" ")[1]}
                         {ob.id == chatId || ob.unReadedCount == 0 ? (
                           <span></span>
                         ) : (
